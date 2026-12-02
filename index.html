@@ -33,11 +33,11 @@
 
         <!-- Selector de Páginas -->
         <nav class="flex gap-6 border-t md:border-t-0 pt-2 md:pt-0">
-          <button id="nav-page-1" onclick="switchPage(1)" class="tab-active py-2 px-1 text-sm flex items-center gap-2 transition">
+          <button id="nav-page-1" type="button" onclick="switchPage(1)" class="tab-active py-2 px-1 text-sm flex items-center gap-2 transition">
             <span>📂</span>
-            <span>Página 1: Registro Mensual y Promedios</span>
+            <span>Página 1: Registro Mensual e Infografía</span>
           </button>
-          <button id="nav-page-2" onclick="switchPage(2)" class="tab-inactive py-2 px-1 text-sm flex items-center gap-2 transition">
+          <button id="nav-page-2" type="button" onclick="switchPage(2)" class="tab-inactive py-2 px-1 text-sm flex items-center gap-2 transition">
             <span>🧮</span>
             <span>Página 2: Calculadora y Tabla ($2,4M – $5,6M)</span>
           </button>
@@ -49,7 +49,7 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
 
     <!-- =====================================================================
-         PÁGINA 1: REGISTRO MENSUAL, CARGA DE PDF, GASTOS FIJOS Y PROMEDIOS
+         PÁGINA 1: REGISTRO MENSUAL, INFOGRAFÍA, CARGA DE PDF Y PROMEDIOS
          ===================================================================== -->
     <section id="page-1" class="space-y-6">
 
@@ -68,12 +68,112 @@
         <div class="bg-blue-50 p-5 rounded-xl border border-blue-200 shadow-sm">
           <p class="text-xs font-semibold uppercase tracking-wider text-blue-700">% Promedio Gasto Variable / Neto</p>
           <p id="kpi-prom-var-pct" class="text-2xl font-extrabold text-blue-900 mt-1">0,0%</p>
-          <p id="kpi-desglose-pct" class="text-xs text-blue-700 mt-1">Comb: 0,0% | TAG: 0,0% (Se envía a Pág. 2)</p>
+          <p id="kpi-desglose-pct" class="text-xs text-blue-700 mt-1">Comb: 0,0% | TAG: 0,0%</p>
         </div>
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Gastos Fijos Mensuales Base</p>
           <p id="kpi-fijos-mensual" class="text-2xl font-bold text-slate-900 mt-1">$948.370</p>
           <p class="text-xs text-emerald-600 font-medium mt-1">Sincronizado con Calculadora</p>
+        </div>
+      </div>
+
+      <!-- Infografía Visual de Acumulados y Promedios -->
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">📊 Infografía Operativa: Acumulados y Promedios Históricos</h2>
+            <p class="text-xs text-slate-500">Resumen visual del comportamiento mensual del vehículo y distribución promedio del ingreso neto</p>
+          </div>
+          <span id="info-badge-equilibrio" class="text-xs bg-slate-100 text-slate-700 font-semibold px-3 py-1 rounded-full">
+            Promedio Neto / Mes: $0
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Bloque 1: Promedios Mensuales -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Promedios Mensuales</p>
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-600">Neto App Promedio:</span>
+                <span id="info-prom-neto" class="font-bold text-slate-900">$0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Combustible Promedio:</span>
+                <span id="info-prom-comb" class="font-semibold text-amber-700">$0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">TAG Autopistas Promedio:</span>
+                <span id="info-prom-tag" class="font-semibold text-slate-700">$0</span>
+              </div>
+              <div class="flex justify-between pt-1.5 border-t border-slate-200">
+                <span class="text-slate-600">Anticipos / Efectivo Prom.:</span>
+                <span id="info-prom-anticipo" class="font-semibold text-blue-700">$0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloque 2: Acumulados Totales -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Totales Acumulados</p>
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-600">Bruto Estimado Acumulado:</span>
+                <span id="info-tot-bruto" class="font-bold text-slate-900">$0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Combustible Acumulado:</span>
+                <span id="info-tot-comb" class="font-semibold text-amber-700">$0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">TAG Acumulado:</span>
+                <span id="info-tot-tag" class="font-semibold text-slate-700">$0</span>
+              </div>
+              <div class="flex justify-between pt-1.5 border-t border-slate-200">
+                <span class="text-slate-600">Fijos Acumulados:</span>
+                <span id="info-tot-fijos" class="font-semibold text-rose-700">$0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloque 3: Estructura Porcentual del Ingreso Neto Promedio -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Peso Promedio sobre Ingreso Neto</p>
+              <div class="space-y-2.5 text-xs">
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="font-medium text-amber-800">Combustible + TAG</span>
+                    <span id="bar-pct-var-label" class="font-bold text-amber-800">0,0%</span>
+                  </div>
+                  <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="bar-pct-var" class="bg-amber-500 h-2.5 rounded-full" style="width: 0%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="font-medium text-rose-800">Gastos Fijos Mensuales</span>
+                    <span id="bar-pct-fijos-label" class="font-bold text-rose-800">0,0%</span>
+                  </div>
+                  <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="bar-pct-fijos" class="bg-rose-500 h-2.5 rounded-full" style="width: 0%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="font-medium text-blue-800">Comisión Cond. Ref. (30,7%)</span>
+                    <span class="font-bold text-blue-800">30,7%</span>
+                  </div>
+                  <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div class="bg-blue-600 h-2.5 rounded-full" style="width: 30.7%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p id="info-margen-libre" class="text-xs font-bold text-emerald-700 mt-3 pt-2 border-t border-slate-200">
+              Remanente promedio antes de comisión: $0
+            </p>
+          </div>
         </div>
       </div>
 
@@ -115,14 +215,14 @@
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-bold text-slate-900">2. Ingresar Liquidación del Mes</h2>
-              <button onclick="resetDemoData()" class="text-xs text-blue-600 hover:underline">Restaurar Oct/Nov 2026</button>
+              <button type="button" onclick="resetDemoData()" class="text-xs text-blue-600 hover:underline">Restaurar Oct/Nov 2026</button>
             </div>
 
             <!-- Zona Drop PDF -->
             <div id="drop-zone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-4 text-center cursor-pointer hover:bg-blue-50 transition">
-              <input type="file" id="pdf-input" accept=".pdf" class="hidden" onchange="handlePdfUpload(event)" />
+              <input type="file" id="pdf-input" accept=".pdf,application/pdf" class="hidden" onchange="handlePdfUpload(event)" />
               <p class="text-sm font-semibold text-blue-800">📄 Arrastra aquí el PDF de Transvip o haz clic</p>
-              <p class="text-xs text-slate-500 mt-1">Extrae automáticamente producción neta, Copec, 7 TAGs, leasing y anticipos</p>
+              <p class="text-xs text-slate-500 mt-1">Extrae producción neta, Copec, autopistas TAG y anticipos (puedes ajustar manualmente si el PDF es escaneado)</p>
               <p id="pdf-status" class="text-xs font-medium text-emerald-700 mt-1 hidden"></p>
             </div>
 
@@ -149,7 +249,7 @@
               </div>
             </div>
 
-            <button onclick="addMonthlyRecord()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-sm">
+            <button type="button" onclick="addMonthlyRecord()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-sm">
               + Guardar Mes en el Registro Histórico
             </button>
           </div>
@@ -163,7 +263,7 @@
                 <h2 class="text-base font-bold text-slate-900">Historial Mensual y Seguimiento de Variables</h2>
                 <p class="text-xs text-slate-500">El promedio histórico de Combustible + TAG alimenta automáticamente la Página 2</p>
               </div>
-              <button onclick="exportHistoryCSV()" class="text-xs bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg font-medium">
+              <button type="button" onclick="exportHistoryCSV()" class="text-xs bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg font-medium">
                 Exportar Historial (CSV)
               </button>
             </div>
@@ -211,13 +311,13 @@
             <p class="text-xs text-slate-500">Tabla escalonada cada $100.000 desde $2.400.000 hasta $5.600.000 netos</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="applyPresetRules('estandar')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg border border-slate-300">
+            <button type="button" onclick="applyPresetRules('estandar')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg border border-slate-300">
               Trato Base ($3,75M / $4,5M)
             </button>
-            <button onclick="applyPresetRules('34m')" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold px-3 py-1.5 rounded-lg border border-amber-300">
+            <button type="button" onclick="applyPresetRules('34m')" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold px-3 py-1.5 rounded-lg border border-amber-300">
               Simular 30,7% desde $3,4M
             </button>
-            <button onclick="useHistoricalAvgVar()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg">
+            <button type="button" onclick="useHistoricalAvgVar()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg">
               Usar % Variable Promedio Pág. 1 (<span id="btn-avg-pct">40,5%</span>)
             </button>
           </div>
@@ -297,7 +397,7 @@
               Costos Fijos aplicados: <strong id="lbl-tabla-fijos">$948.370</strong> • Gasto Variable aplicado: <strong id="lbl-tabla-var">40,5%</strong> sobre neto
             </p>
           </div>
-          <button onclick="exportTableCSV()" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg font-medium">
+          <button type="button" onclick="exportTableCSV()" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg font-medium">
             Descargar Tabla Excel (CSV)
           </button>
         </div>
@@ -324,13 +424,12 @@
   </main>
 
   <script>
-    // Configuración PDF.js
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const STORAGE_KEY_RECORDS = 'suv_transfer_records_v1';
-    const STORAGE_KEY_FIXED = 'suv_transfer_fixed_v1';
+    const STORAGE_KEY_RECORDS = 'suv_transfer_records_v2';
+    const STORAGE_KEY_FIXED = 'suv_transfer_fixed_v2';
 
     const DEFAULT_RECORDS = [
       { id: 1, mes: 'Octubre 2026', neto: 3676170, comb: 784205, tag: 705024, anticipo: 635275, fijos: 948370 },
@@ -349,12 +448,12 @@
     let historyChartInstance = null;
 
     function fmtCLP(num) {
-      const val = Math.round(num || 0);
+      const val = Math.round(Number(num) || 0);
       return (val < 0 ? '-$' : '$') + Math.abs(val).toLocaleString('es-CL');
     }
 
     function fmtPct(num) {
-      return (num || 0).toFixed(1).replace('.', ',') + '%';
+      return (Number(num) || 0).toFixed(1).replace('.', ',') + '%';
     }
 
     function getTotalFixed() {
@@ -364,7 +463,6 @@
              (Number(fixedCosts.mant) || 0);
     }
 
-    // Navegación entre las 2 páginas
     function switchPage(pageNum) {
       document.getElementById('page-1').classList.toggle('hidden', pageNum !== 1);
       document.getElementById('page-2').classList.toggle('hidden', pageNum !== 2);
@@ -379,17 +477,23 @@
       } else {
         nav2.className = 'tab-active py-2 px-1 text-sm flex items-center gap-2 transition';
         nav1.className = 'tab-inactive py-2 px-1 text-sm flex items-center gap-2 transition';
+        syncMonthSelector();
         recalcPage2();
       }
     }
 
-    // Inicialización
     function initApp() {
-      const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
-      const savedFixed = localStorage.getItem(STORAGE_KEY_FIXED);
+      try {
+        const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
+        const savedFixed = localStorage.getItem(STORAGE_KEY_FIXED);
+        records = savedRecords ? JSON.parse(savedRecords) : [...DEFAULT_RECORDS];
+        fixedCosts = savedFixed ? JSON.parse(savedFixed) : { ...DEFAULT_FIXED };
+      } catch (e) {
+        records = [...DEFAULT_RECORDS];
+        fixedCosts = { ...DEFAULT_FIXED };
+      }
 
-      records = savedRecords ? JSON.parse(savedRecords) : [...DEFAULT_RECORDS];
-      fixedCosts = savedFixed ? JSON.parse(savedFixed) : { ...DEFAULT_FIXED };
+      if (!Array.isArray(records)) records = [...DEFAULT_RECORDS];
 
       document.getElementById('fix-leasing').value = fixedCosts.leasing;
       document.getElementById('fix-seguro').value = fixedCosts.seguro;
@@ -403,8 +507,12 @@
     }
 
     function saveData() {
-      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
-      localStorage.setItem(STORAGE_KEY_FIXED, JSON.stringify(fixedCosts));
+      try {
+        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+        localStorage.setItem(STORAGE_KEY_FIXED, JSON.stringify(fixedCosts));
+      } catch (e) {
+        // Ignorar errores de almacenamiento privado
+      }
     }
 
     function updateFixedCosts(shouldSave = true) {
@@ -419,63 +527,104 @@
       document.getElementById('lbl-tabla-fijos').textContent = fmtCLP(total);
 
       if (shouldSave) saveData();
+      renderHistory();
       recalcPage2();
     }
 
-    // Cálculo de promedios históricos
     function getHistoricalStats() {
-      if (!records.length) {
-        return { totalNeto: 0, totalComb: 0, totalTag: 0, totalVar: 0, avgVarPct: 40.5, avgCombPct: 21.9, avgTagPct: 18.6, avgVarClp: 0 };
+      const count = records.length;
+      if (!count) {
+        return {
+          count: 0, totalNeto: 0, totalComb: 0, totalTag: 0, totalVar: 0, totalAnticipo: 0, totalFijos: 0,
+          avgNeto: 0, avgComb: 0, avgTag: 0, avgVarClp: 0, avgAnticipo: 0,
+          avgVarPct: 40.5, avgCombPct: 21.9, avgTagPct: 18.6, avgFijosPct: 0
+        };
       }
-      const totalNeto = records.reduce((acc, r) => acc + r.neto, 0);
-      const totalComb = records.reduce((acc, r) => acc + r.comb, 0);
-      const totalTag = records.reduce((acc, r) => acc + r.tag, 0);
+
+      const totalNeto = records.reduce((acc, r) => acc + (Number(r.neto) || 0), 0);
+      const totalComb = records.reduce((acc, r) => acc + (Number(r.comb) || 0), 0);
+      const totalTag = records.reduce((acc, r) => acc + (Number(r.tag) || 0), 0);
+      const totalAnticipo = records.reduce((acc, r) => acc + (Number(r.anticipo) || 0), 0);
+      const totalFijos = records.reduce((acc, r) => acc + (Number(r.fijos) || getTotalFixed()), 0);
       const totalVar = totalComb + totalTag;
+
+      const avgNeto = totalNeto / count;
+      const avgComb = totalComb / count;
+      const avgTag = totalTag / count;
+      const avgVarClp = totalVar / count;
+      const avgAnticipo = totalAnticipo / count;
+
       const avgVarPct = totalNeto > 0 ? (totalVar / totalNeto) * 100 : 0;
       const avgCombPct = totalNeto > 0 ? (totalComb / totalNeto) * 100 : 0;
       const avgTagPct = totalNeto > 0 ? (totalTag / totalNeto) * 100 : 0;
-      const avgVarClp = totalVar / records.length;
+      const avgFijosPct = avgNeto > 0 ? (getTotalFixed() / avgNeto) * 100 : 0;
 
-      return { totalNeto, totalComb, totalTag, totalVar, avgVarPct, avgCombPct, avgTagPct, avgVarClp };
+      return {
+        count, totalNeto, totalComb, totalTag, totalVar, totalAnticipo, totalFijos,
+        avgNeto, avgComb, avgTag, avgVarClp, avgAnticipo,
+        avgVarPct, avgCombPct, avgTagPct, avgFijosPct
+      };
+    }
+
+    function syncMonthSelector() {
+      const selectSim = document.getElementById('select-month-sim');
+      if (!selectSim) return;
+      const prevIdx = Number(selectSim.value);
+      selectSim.innerHTML = '';
+
+      if (!records.length) {
+        const opt = document.createElement('option');
+        opt.value = '-1';
+        opt.textContent = 'Sin meses registrados';
+        selectSim.appendChild(opt);
+        return;
+      }
+
+      records.forEach((r, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${r.mes} (${fmtCLP(r.neto)})`;
+        if (prevIdx >= 0 && prevIdx < records.length) {
+          if (idx === prevIdx) opt.selected = true;
+        } else if (idx === records.length - 1) {
+          opt.selected = true;
+        }
+        selectSim.appendChild(opt);
+      });
     }
 
     function renderHistory() {
       const tbody = document.getElementById('history-tbody');
       const tfoot = document.getElementById('history-tfoot');
-      const selectSim = document.getElementById('select-month-sim');
-
       tbody.innerHTML = '';
-      selectSim.innerHTML = '';
 
       records.forEach((r, idx) => {
-        const totVar = r.comb + r.tag;
-        const pctVar = r.neto > 0 ? (totVar / r.neto) * 100 : 0;
+        const neto = Number(r.neto) || 0;
+        const comb = Number(r.comb) || 0;
+        const tag = Number(r.tag) || 0;
+        const fijos = Number(r.fijos) || getTotalFixed();
+        const totVar = comb + tag;
+        const pctVar = neto > 0 ? (totVar / neto) * 100 : 0;
 
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50';
         tr.innerHTML = `
           <td class="py-2.5 px-3 font-semibold text-slate-900">${r.mes}</td>
-          <td class="py-2.5 px-3 text-right font-medium">${fmtCLP(r.neto)}</td>
-          <td class="py-2.5 px-3 text-right text-slate-600">${fmtCLP(r.comb)}</td>
-          <td class="py-2.5 px-3 text-right text-slate-600">${fmtCLP(r.tag)}</td>
+          <td class="py-2.5 px-3 text-right font-medium">${fmtCLP(neto)}</td>
+          <td class="py-2.5 px-3 text-right text-slate-600">${fmtCLP(comb)}</td>
+          <td class="py-2.5 px-3 text-right text-slate-600">${fmtCLP(tag)}</td>
           <td class="py-2.5 px-3 text-right font-semibold text-amber-700">${fmtCLP(totVar)} (${fmtPct(pctVar)})</td>
-          <td class="py-2.5 px-3 text-right text-slate-500">${fmtCLP(r.fijos)}</td>
+          <td class="py-2.5 px-3 text-right text-slate-500">${fmtCLP(fijos)}</td>
           <td class="py-2.5 px-3 text-center">
-            <button onclick="deleteRecord(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-semibold">Eliminar</button>
+            <button type="button" onclick="deleteRecord(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-semibold">Eliminar</button>
           </td>
         `;
         tbody.appendChild(tr);
-
-        const opt = document.createElement('option');
-        opt.value = idx;
-        opt.textContent = `${r.mes} (${fmtCLP(r.neto)})`;
-        if (idx === records.length - 1) opt.selected = true;
-        selectSim.appendChild(opt);
       });
 
-      const stats = getHistoricalStats();
-      const totalFijosHist = records.reduce((acc, r) => acc + r.fijos, 0);
+      syncMonthSelector();
 
+      const stats = getHistoricalStats();
       tfoot.innerHTML = `
         <tr>
           <td class="py-2.5 px-3">TOTAL / PROMEDIO</td>
@@ -483,26 +632,48 @@
           <td class="py-2.5 px-3 text-right">${fmtCLP(stats.totalComb)}</td>
           <td class="py-2.5 px-3 text-right">${fmtCLP(stats.totalTag)}</td>
           <td class="py-2.5 px-3 text-right text-blue-800">${fmtCLP(stats.totalVar)} (${fmtPct(stats.avgVarPct)})</td>
-          <td class="py-2.5 px-3 text-right">${fmtCLP(totalFijosHist)}</td>
+          <td class="py-2.5 px-3 text-right">${fmtCLP(stats.totalFijos)}</td>
           <td></td>
         </tr>
       `;
 
-      // Actualizar KPIs Pág. 1
+      // KPIs
       document.getElementById('kpi-total-neto').textContent = fmtCLP(stats.totalNeto);
-      document.getElementById('kpi-meses-count').textContent = `${records.length} ${records.length === 1 ? 'mes registrado' : 'meses registrados'}`;
+      document.getElementById('kpi-meses-count').textContent = `${stats.count} ${stats.count === 1 ? 'mes registrado' : 'meses registrados'}`;
       document.getElementById('kpi-total-var').textContent = fmtCLP(stats.totalVar);
       document.getElementById('kpi-prom-var-clp').textContent = `Promedio mensual: ${fmtCLP(stats.avgVarClp)}`;
       document.getElementById('kpi-prom-var-pct').textContent = fmtPct(stats.avgVarPct);
       document.getElementById('kpi-desglose-pct').textContent = `Comb: ${fmtPct(stats.avgCombPct)} | TAG: ${fmtPct(stats.avgTagPct)}`;
       document.getElementById('btn-avg-pct').textContent = fmtPct(stats.avgVarPct);
 
+      // Infografía
+      document.getElementById('info-badge-equilibrio').textContent = `Promedio Neto / Mes: ${fmtCLP(stats.avgNeto)}`;
+      document.getElementById('info-prom-neto').textContent = fmtCLP(stats.avgNeto);
+      document.getElementById('info-prom-comb').textContent = fmtCLP(stats.avgComb);
+      document.getElementById('info-prom-tag').textContent = fmtCLP(stats.avgTag);
+      document.getElementById('info-prom-anticipo').textContent = fmtCLP(stats.avgAnticipo);
+
+      document.getElementById('info-tot-bruto').textContent = fmtCLP(stats.totalNeto / 0.75);
+      document.getElementById('info-tot-comb').textContent = fmtCLP(stats.totalComb);
+      document.getElementById('info-tot-tag').textContent = fmtCLP(stats.totalTag);
+      document.getElementById('info-tot-fijos').textContent = fmtCLP(stats.totalFijos);
+
+      const varClamped = Math.min(100, Math.max(0, stats.avgVarPct));
+      const fijosClamped = Math.min(100, Math.max(0, stats.avgFijosPct));
+      document.getElementById('bar-pct-var-label').textContent = fmtPct(stats.avgVarPct);
+      document.getElementById('bar-pct-var').style.width = `${varClamped}%`;
+      document.getElementById('bar-pct-fijos-label').textContent = fmtPct(stats.avgFijosPct);
+      document.getElementById('bar-pct-fijos').style.width = `${fijosClamped}%`;
+
+      const remanenteProm = stats.avgNeto - stats.avgVarClp - getTotalFixed();
+      document.getElementById('info-margen-libre').textContent = `Remanente prom. antes de comisión: ${fmtCLP(remanenteProm)}`;
+
       renderHistoryChart();
     }
 
     function renderHistoryChart() {
       const ctx = document.getElementById('historyChart');
-      if (!ctx) return;
+      if (!ctx || !window.Chart) return;
 
       if (historyChartInstance) {
         historyChartInstance.destroy();
@@ -515,19 +686,19 @@
           datasets: [
             {
               label: 'Producción Neta App',
-              data: records.map(r => r.neto),
+              data: records.map(r => Number(r.neto) || 0),
               backgroundColor: '#2563eb',
               borderRadius: 6
             },
             {
               label: 'Combustible',
-              data: records.map(r => r.comb),
+              data: records.map(r => Number(r.comb) || 0),
               backgroundColor: '#f59e0b',
               borderRadius: 6
             },
             {
               label: 'Autopistas TAG',
-              data: records.map(r => r.tag),
+              data: records.map(r => Number(r.tag) || 0),
               backgroundColor: '#64748b',
               borderRadius: 6
             }
@@ -603,7 +774,7 @@
       useHistoricalAvgVar();
     }
 
-    // Lector de PDF de Transvip
+    // Lector de PDF mejorado y tolerante a variaciones de formato
     const dropZone = document.getElementById('drop-zone');
     dropZone.addEventListener('click', () => document.getElementById('pdf-input').click());
     dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('bg-blue-100'); });
@@ -611,73 +782,131 @@
     dropZone.addEventListener('drop', e => {
       e.preventDefault();
       dropZone.classList.remove('bg-blue-100');
-      if (e.dataTransfer.files.length) {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
         processPdfFile(e.dataTransfer.files[0]);
       }
     });
 
     function handlePdfUpload(e) {
-      if (e.target.files.length) {
+      if (e.target && e.target.files && e.target.files.length) {
         processPdfFile(e.target.files[0]);
       }
     }
 
+    function parseMoneyToken(str) {
+      if (!str) return 0;
+      const cleaned = String(str).replace(/[^\d.,-]/g, '').trim();
+      if (!cleaned) return 0;
+      // Formato chileno: puntos como miles (ej: 3.676.170) o coma decimal
+      if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
+        return Math.round(Number(cleaned.replace(/\./g, '').replace(',', '.'))) || 0;
+      }
+      return Math.round(Number(cleaned.replace(/\./g, '').replace(',', '.'))) || 0;
+    }
+
     async function processPdfFile(file) {
       const statusEl = document.getElementById('pdf-status');
-      statusEl.classList.remove('hidden');
-      statusEl.textContent = 'Leyendo liquidación PDF...';
+      statusEl.classList.remove('hidden', 'text-rose-700');
+      statusEl.classList.add('text-emerald-700');
+      statusEl.textContent = 'Leyendo archivo PDF...';
+
+      if (!window.pdfjsLib) {
+        statusEl.classList.remove('text-emerald-700');
+        statusEl.classList.add('text-rose-700');
+        statusEl.textContent = 'Error al cargar la librería PDF. Ingresa los datos manualmente.';
+        return;
+      }
 
       try {
         const arrayBuffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        let fullText = '';
+        const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+        const pdf = await loadingTask.promise;
+
+        let combinedText = '';
         for (let i = 1; i <= pdf.numPages; i++) {
           const page = await pdf.getPage(i);
           const content = await page.getTextContent();
-          fullText += content.items.map(item => item.str).join(' ') + '\n';
+          const linesMap = {};
+          content.items.forEach(item => {
+            const y = Math.round(item.transform[5] / 4) * 4;
+            if (!linesMap[y]) linesMap[y] = [];
+            linesMap[y].push({ x: item.transform[4], str: item.str });
+          });
+          const sortedYs = Object.keys(linesMap).map(Number).sort((a, b) => b - a);
+          const pageLines = sortedYs.map(y =>
+            linesMap[y].sort((a, b) => a.x - b.x).map(t => t.str).join(' ')
+          );
+          combinedText += pageLines.join('\n') + '\n';
         }
 
-        const parseChileanNumber = (regex) => {
-          const match = fullText.match(regex);
-          if (!match) return 0;
-          return Number(match[1].replace(/\./g, '').replace(/,/g, '')) || 0;
+        const normalized = combinedText.replace(/\s+/g, ' ');
+
+        const extractAfterLabel = (patterns) => {
+          for (const rx of patterns) {
+            const m = normalized.match(rx);
+            if (m && m[1]) {
+              const val = parseMoneyToken(m[1]);
+              if (val > 0) return val;
+            }
+          }
+          return 0;
         };
 
-        // Extracción de campos clave de Liquidación Transvip
-        const neto = parseChileanNumber(/Total Ingresos del Mes\s+([\d\.]+)/i) ||
-                     parseChileanNumber(/Produccion mensual enlace\s+([\d\.]+)/i);
-        const comb = parseChileanNumber(/Copec\s+[A-Za-z]+\s+\d{4}\s+([\d\.]+)/i) ||
-                     parseChileanNumber(/Combustible[^\d]+([\d\.]+)/i);
+        const neto = extractAfterLabel([
+          /Total\s+Ingresos\s+del\s+Mes[^$\d-]*\$?\s*([\d.,]+)/i,
+          /Producci[oó]n\s+mensual\s+enlace[^$\d-]*\$?\s*([\d.,]+)/i,
+          /Total\s+Haberes[^$\d-]*\$?\s*([\d.,]+)/i
+        ]);
 
-        // Sumar todas las autopistas TAG que aparezcan
-        const tagMatches = [...fullText.matchAll(/Tag\s+[A-Za-z0-9\s]+?\d{2}-\d{2}-\d{4}\s+al\s+\d{2}-\d{2}-\d{4}\s+([\d\.]+)/gi)];
+        const comb = extractAfterLabel([
+          /Copec[^$\d\n]{0,30}\$?\s*([\d.,]+)/i,
+          /Combustible[^$\d\n]{0,30}\$?\s*([\d.,]+)/i,
+          /Petroleo|Petr[oó]leo[^$\d\n]{0,20}\$?\s*([\d.,]+)/i
+        ]);
+
+        // Sumar líneas asociadas a TAG / autopistas
         let tagSum = 0;
-        if (tagMatches.length > 0) {
-          tagMatches.forEach(m => { tagSum += Number(m[1].replace(/\./g, '')) || 0; });
-        } else {
-          const simpleTags = [...fullText.matchAll(/Tag\s+[A-Za-z0-9\s]+?([\d]{2,3}\.[\d]{3})/gi)];
-          simpleTags.forEach(m => { tagSum += Number(m[1].replace(/\./g, '')) || 0; });
+        const tagLineMatches = [...combinedText.matchAll(/.*\b(tag|autopista|costanera|vespucio|ruta\s*78|maipo|central)\b.*/gi)];
+        if (tagLineMatches.length > 0) {
+          tagLineMatches.forEach(m => {
+            const nums = [...m[0].matchAll(/\b\d{1,3}(?:\.\d{3})+\b/g)];
+            if (nums.length > 0) {
+              const lastNum = parseMoneyToken(nums[nums.length - 1][0]);
+              if (lastNum > 0 && lastNum < 2000000) tagSum += lastNum;
+            }
+          });
         }
 
-        const anticipoProd = parseChileanNumber(/Anticipo producci[oó]n[^\d]+([\d\.]+)/i);
-        const efectivoAnt = parseChileanNumber(/Efectivo Anticipado[^\d]+([\d\.]+)/i);
+        const anticipoProd = extractAfterLabel([/Anticipo\s+producci[oó]n[^$\d-]*\$?\s*([\d.,]+)/i]);
+        const efectivoAnt = extractAfterLabel([/Efectivo\s+Anticipado[^$\d-]*\$?\s*([\d.,]+)/i]);
 
-        // Período
-        const periodoMatch = fullText.match(/(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Octubre|Noviembre|Diciembre)\s+20\d{2}/i);
-        if (periodoMatch) document.getElementById('in-mes').value = periodoMatch[0];
+        const periodoMatch = normalized.match(/(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Octubre|Noviembre|Diciembre)\s*(?:de\s*)?(20\d{2})/i);
+        if (periodoMatch) {
+          document.getElementById('in-mes').value = `${periodoMatch[1]} ${periodoMatch[2]}`;
+        } else if (file.name) {
+          const fileDateMatch = file.name.match(/(20\d{2})[-_](0[1-9]|1[0-2])/);
+          if (fileDateMatch) document.getElementById('in-mes').value = `${fileDateMatch[2]}/${fileDateMatch[1]}`;
+        }
+
         if (neto > 0) document.getElementById('in-neto').value = neto;
         if (comb > 0) document.getElementById('in-comb').value = comb;
         if (tagSum > 0) document.getElementById('in-tag').value = tagSum;
         document.getElementById('in-anticipo').value = anticipoProd + efectivoAnt;
 
-        statusEl.textContent = `✓ PDF procesado: Neto ${fmtCLP(neto)} | Combustible ${fmtCLP(comb)} | TAG ${fmtCLP(tagSum)}`;
+        if (neto > 0 || comb > 0 || tagSum > 0) {
+          statusEl.textContent = `✓ PDF leído: Neto ${fmtCLP(neto)} | Combustible ${fmtCLP(comb)} | TAG ${fmtCLP(tagSum)}`;
+        } else {
+          statusEl.textContent = 'PDF abierto, pero no se detectaron montos automáticos (revise si es imagen escaneada y complete los campos).';
+        }
       } catch (err) {
-        statusEl.textContent = 'No se pudo leer el PDF automáticamente; puedes ingresar los valores manualmente.';
+        statusEl.classList.remove('text-emerald-700');
+        statusEl.classList.add('text-rose-700');
+        statusEl.textContent = 'No se pudo procesar el PDF. Puedes ingresar los valores manualmente en el formulario.';
       }
     }
 
     // =========================================================================
-    // LÓGICA PÁGINA 2: TABLA $2,4M A $5,6M Y CALCULADORA DE LIQUIDACIÓN
+    // PÁGINA 2: TABLA $2,4M A $5,6M Y CALCULADORA DE LIQUIDACIÓN
     // =========================================================================
     function useHistoricalAvgVar() {
       const stats = getHistoricalStats();
@@ -715,11 +944,13 @@
     }
 
     function loadMonthIntoSim() {
-      const idx = Number(document.getElementById('select-month-sim').value);
+      const selectEl = document.getElementById('select-month-sim');
+      if (!selectEl) return;
+      const idx = Number(selectEl.value);
+      if (idx < 0 || idx >= records.length) return;
       const rec = records[idx];
-      if (!rec) return;
-      document.getElementById('sim-neto').value = rec.neto;
-      document.getElementById('sim-anticipo').value = rec.anticipo || 0;
+      document.getElementById('sim-neto').value = Number(rec.neto) || 0;
+      document.getElementById('sim-anticipo').value = Number(rec.anticipo) || 0;
       updateSingleSim();
     }
 
@@ -736,7 +967,6 @@
       const gastosTotales = fijos + gastoVar;
       const utilidad = neto - comision - gastosTotales;
 
-      // Punto de equilibrio con la tasa actual
       const margenContrib = 1 - (pctCond / 100) - varPct;
       const breakEven = margenContrib > 0 ? fijos / margenContrib : 0;
 
@@ -746,7 +976,9 @@
       document.getElementById('sim-gastos-totales').textContent = fmtCLP(gastosTotales);
       document.getElementById('sim-gastos-detalle').textContent = `Fijos ${fmtCLP(fijos)} + Var. ${fmtCLP(gastoVar)}`;
       document.getElementById('sim-utilidad').textContent = fmtCLP(utilidad);
-      document.getElementById('sim-be-info').textContent = `Equilibrio en tramo: ${fmtCLP(breakEven)} netos`;
+      document.getElementById('sim-be-info').textContent = margenContrib > 0
+        ? `Equilibrio en tramo: ${fmtCLP(breakEven)} netos`
+        : 'Margen negativo en este tramo';
 
       const utilBox = document.getElementById('sim-util-box');
       if (utilidad < 0) {
@@ -760,6 +992,8 @@
 
     function recalcPage2() {
       const tbody = document.getElementById('schedule-tbody');
+      if (!tbody) return;
+
       const varPct = (Number(document.getElementById('calc-var-pct').value) || 0) / 100;
       const fijos = getTotalFixed();
       const m1 = Number(document.getElementById('calc-meta-1').value) || 0;
@@ -806,7 +1040,7 @@
     function exportHistoryCSV() {
       let csv = 'Periodo;Produccion_Neta_App;Combustible;TAG;Total_Variable;Gastos_Fijos\n';
       records.forEach(r => {
-        csv += `${r.mes};${r.neto};${r.comb};${r.tag};${r.comb + r.tag};${r.fijos}\n`;
+        csv += `${r.mes};${r.neto};${r.comb};${r.tag};${(Number(r.comb) || 0) + (Number(r.tag) || 0)};${r.fijos}\n`;
       });
       downloadCSV(csv, 'Registro_Mensual_Movil_6326.csv');
     }
