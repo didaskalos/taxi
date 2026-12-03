@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SUV TRANSFER SpA — Control Mensual, Liquidación y Carreras (Móvil 6.326)</title>
+  <title>SUV TRANSFER SpA — Control Financiero, Liquidación y Carreras</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -11,9 +11,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    .tab-active { border-bottom: 3px solid #2563eb; color: #1d4ed8; font-weight: 700; }
-    .tab-inactive { border-bottom: 3px solid transparent; color: #64748b; }
-    .tab-inactive:hover { color: #0f172a; }
+    .tab-active { background: #eff6ff; color: #1d4ed8; border-color: #2563eb; font-weight: 700; }
+    .tab-inactive { background: #ffffff; color: #64748b; border-color: #e2e8f0; }
+    .tab-inactive:hover { color: #0f172a; background: #f8fafc; }
     input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
     @media print {
       header, .no-print { display: none !important; }
@@ -23,320 +23,276 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-100/70 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Barra de Navegación Principal (3 Páginas) -->
+  <!-- Barra Superior Alineada -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
-        <div class="flex items-center gap-3">
-          <div class="bg-blue-600 text-white font-bold px-3 py-1.5 rounded-lg text-sm tracking-wide">
-            MÓVIL 6.326
-          </div>
-          <div>
-            <h1 class="text-lg font-bold text-slate-900 leading-tight">SUV TRANSFER SpA</h1>
-            <p class="text-xs text-slate-500">Patente KDFG16-C • Gestión Financiera, Liquidación y Carreras</p>
-          </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-auto lg:h-16 py-2.5 lg:py-0 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <div class="h-9 px-3 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-xs tracking-wider flex items-center shadow-sm">
+          SaaS FLOTA
         </div>
-
-        <nav class="flex flex-wrap gap-3 sm:gap-5 border-t lg:border-t-0 pt-2 lg:pt-0">
-          <button id="nav-page-1" type="button" onclick="switchPage(1)" class="tab-active py-2 px-1 text-sm flex items-center gap-2 transition">
-            <span>📂</span>
-            <span>Página 1: Registro Mensual e Infografía</span>
-          </button>
-          <button id="nav-page-2" type="button" onclick="switchPage(2)" class="tab-inactive py-2 px-1 text-sm flex items-center gap-2 transition">
-            <span>🧮</span>
-            <span>Página 2: Calculadora y Tabla ($2,4M – $5,6M)</span>
-          </button>
-          <button id="nav-page-3" type="button" onclick="switchPage(3)" class="tab-inactive py-2 px-1 text-sm flex items-center gap-2 transition">
-            <span>🚕</span>
-            <span>Página 3: Análisis de Carreras (CSV)</span>
-          </button>
-        </nav>
+        <div>
+          <h1 class="text-base font-extrabold text-slate-900 leading-none">SUV TRANSFER SpA</h1>
+          <p class="text-[11px] text-slate-500 mt-1">Control mensual, liquidación y auditoría de carreras</p>
+        </div>
       </div>
+
+      <nav class="flex items-center gap-2">
+        <button id="nav-page-1" type="button" onclick="switchPage(1)" class="tab-active h-9 px-3.5 rounded-lg border text-xs flex items-center gap-1.5 transition">
+          <span>📂</span><span>Historial</span>
+        </button>
+        <button id="nav-page-2" type="button" onclick="switchPage(2)" class="tab-inactive h-9 px-3.5 rounded-lg border text-xs flex items-center gap-1.5 transition">
+          <span>🧮</span><span>Calculadora</span>
+        </button>
+        <button id="nav-page-3" type="button" onclick="switchPage(3)" class="tab-inactive h-9 px-3.5 rounded-lg border text-xs flex items-center gap-1.5 transition">
+          <span>🚕</span><span>Carreras</span>
+        </button>
+      </nav>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- Barra Global de Conductor / Móvil y Nube Firebase -->
+    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3 no-print">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+        <span id="cloud-status-text" class="text-xs font-medium text-slate-600">Conectando a nube...</span>
+        <span class="text-slate-300 hidden sm:inline">|</span>
+        <label for="driver-select" class="text-xs font-bold text-slate-700">Móvil / Conductor:</label>
+        <select id="driver-select" onchange="switchDriverProfile()" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs font-bold bg-slate-50 text-slate-900"></select>
+        <input type="text" id="new-driver-name" placeholder="Nuevo móvil / chofer (ej. Móvil 6.410)" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs w-44" />
+        <button type="button" onclick="addDriverProfile()" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">
+          + Móvil
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="toggleAuthPanel()" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold transition">
+          🔐 Login
+        </button>
+        <button type="button" onclick="syncFromFirebase()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
+          ↻ Sincronizar
+        </button>
+        <label for="filter-year-p1" class="text-xs font-bold text-slate-700 ml-1">Año:</label>
+        <select id="filter-year-p1" onchange="renderHistory()" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs font-bold bg-slate-50 text-slate-800">
+          <option value="ALL">Todos</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Login Opcional -->
+    <div id="firebase-auth-panel" class="hidden bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 no-print">
+      <p class="text-xs text-slate-600">Login opcional de prueba (la app conecta automáticamente a Firestore sin bloquear si las reglas lo permiten):</p>
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+        <input type="email" id="auth-email" placeholder="correo@ejemplo.com" class="h-9 border border-slate-300 rounded-lg px-3 bg-slate-50" />
+        <input type="password" id="auth-password" placeholder="Contraseña" class="h-9 border border-slate-300 rounded-lg px-3 bg-slate-50" />
+        <button type="button" onclick="signInFirebaseUser()" class="h-9 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg">Entrar</button>
+        <button type="button" onclick="signOutFirebaseUser()" class="h-9 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold rounded-lg">Salir</button>
+      </div>
+      <p id="auth-status-msg" class="text-xs font-medium text-slate-600"></p>
+    </div>
+
+    <!-- Alertas Automáticas de Errores y Diagnóstico -->
+    <div id="alerts-panel" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm no-print">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">🚨 Alertas y Diagnóstico Automático</h2>
+        <span id="alerts-count-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 alertas</span>
+      </div>
+      <ul id="alerts-list" class="space-y-1.5 text-xs"></ul>
+    </div>
 
     <!-- =====================================================================
-         PÁGINA 1: REGISTRO MENSUAL, FIREBASE, FILTRO POR AÑO, INFOGRAFÍA
+         PÁGINA 1: HISTORIAL MENSUAL, PDF E INFOGRAFÍA
          ===================================================================== -->
     <section id="page-1" class="space-y-6">
 
-      <!-- Estado Nube Firebase + Auth + Filtro por Año -->
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
-            <div>
-              <h2 class="text-sm font-bold text-slate-900">Nube Firebase (suv-transfer-6326) &amp; Vista Cronológica</h2>
-              <p id="cloud-status-text" class="text-xs text-slate-500">Inicializando conexión con Firestore...</p>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="toggleAuthPanel()" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold px-3 py-1.5 rounded-lg">
-              🔐 Acceso Usuario
-            </button>
-            <button type="button" onclick="syncFromFirebase()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg">
-              ↻ Sincronizar
-            </button>
-            <label for="filter-year-p1" class="text-xs font-semibold text-slate-600 ml-1">Año:</label>
-            <select id="filter-year-p1" onchange="renderHistory()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold bg-slate-50 text-slate-800">
-              <option value="ALL">Todos los años</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="firebase-auth-panel" class="pt-3 border-t border-slate-100 space-y-2.5">
-          <p class="text-xs text-slate-600">
-            Inicia sesión con tu correo y contraseña habilitados en <strong>Firebase Authentication</strong> para leer y guardar en la nube:
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-            <input type="email" id="auth-email" placeholder="correo@ejemplo.com" class="border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50" />
-            <input type="password" id="auth-password" placeholder="Contraseña" class="border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50" />
-            <div class="flex gap-2">
-              <button type="button" onclick="signInFirebaseUser()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 rounded-lg">
-                Entrar
-              </button>
-              <button type="button" onclick="signOutFirebaseUser()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold px-3 py-1.5 rounded-lg">
-                Salir
-              </button>
-            </div>
-          </div>
-          <p id="auth-status-msg" class="text-xs font-medium text-slate-600"></p>
-        </div>
-      </div>
-
-      <!-- KPIs Históricos -->
+      <!-- KPIs -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Producción Neta Acumulada</p>
-          <p id="kpi-total-neto" class="text-2xl font-bold text-slate-900 mt-1">$0</p>
-          <p id="kpi-meses-count" class="text-xs text-slate-500 mt-1">0 meses registrados</p>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Neto Acumulado</p>
+          <p id="kpi-total-neto" class="text-2xl font-extrabold text-slate-900 mt-1">$0</p>
+          <p id="kpi-meses-count" class="text-xs text-slate-500 mt-1">0 meses</p>
         </div>
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Gasto Variable Total (Comb. + TAG)</p>
-          <p id="kpi-total-var" class="text-2xl font-bold text-amber-600 mt-1">$0</p>
-          <p id="kpi-prom-var-clp" class="text-xs text-slate-500 mt-1">Promedio mensual: $0</p>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Variable Total (Comb. + TAG)</p>
+          <p id="kpi-total-var" class="text-2xl font-extrabold text-amber-600 mt-1">$0</p>
+          <p id="kpi-prom-var-clp" class="text-xs text-slate-500 mt-1">Prom.: $0</p>
         </div>
-        <div class="bg-blue-50 p-5 rounded-xl border border-blue-200 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-blue-700">% Promedio Gasto Variable / Neto</p>
-          <p id="kpi-prom-var-pct" class="text-2xl font-extrabold text-blue-900 mt-1">0,0%</p>
-          <p id="kpi-desglose-pct" class="text-xs text-blue-700 mt-1">Comb: 0,0% | TAG: 0,0%</p>
+        <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 rounded-2xl shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-100">% Variable Promedio</p>
+          <p id="kpi-prom-var-pct" class="text-2xl font-extrabold mt-1">0,0%</p>
+          <p id="kpi-desglose-pct" class="text-xs text-blue-100 mt-1">Comb: 0,0% | TAG: 0,0%</p>
         </div>
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Gastos Fijos Mensuales Base</p>
-          <p id="kpi-fijos-mensual" class="text-2xl font-bold text-slate-900 mt-1">$948.370</p>
-          <p class="text-xs text-emerald-600 font-medium mt-1">Sincronizado con Calculadora</p>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fijos Base Mensuales</p>
+          <p id="kpi-fijos-mensual" class="text-2xl font-extrabold text-slate-900 mt-1">$948.370</p>
+          <p class="text-xs text-emerald-600 font-semibold mt-1">Activo en calculadora</p>
         </div>
       </div>
 
-      <!-- Infografía Visual -->
-      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+      <!-- Infografía -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">📊 Infografía Operativa: Acumulados y Promedios</h2>
-            <p class="text-xs text-slate-500">Resumen del comportamiento mensual del vehículo según el filtro de año seleccionado</p>
+            <h2 class="text-sm font-extrabold text-slate-900">📊 Infografía Operativa y Estructura de Costos</h2>
+            <p class="text-xs text-slate-500">Promedios, acumulados y peso porcentual del móvil seleccionado</p>
           </div>
-          <span id="info-badge-equilibrio" class="text-xs bg-slate-100 text-slate-700 font-semibold px-3 py-1 rounded-full">
-            Promedio Neto / Mes: $0
+          <span id="info-badge-equilibrio" class="text-xs bg-blue-50 text-blue-800 font-bold px-3 py-1 rounded-full">
+            Prom. Neto: $0
           </span>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Promedios Mensuales</p>
-            <div class="space-y-2 text-sm">
-              <div class="flex justify-between">
-                <span class="text-slate-600">Neto App Promedio:</span>
-                <span id="info-prom-neto" class="font-bold text-slate-900">$0</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-600">Combustible Promedio:</span>
-                <span id="info-prom-comb" class="font-semibold text-amber-700">$0</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-600">TAG Autopistas Promedio:</span>
-                <span id="info-prom-tag" class="font-semibold text-slate-700">$0</span>
-              </div>
-              <div class="flex justify-between pt-1.5 border-t border-slate-200">
-                <span class="text-slate-600">Gasto Variable Promedio:</span>
-                <span id="info-prom-var" class="font-semibold text-blue-700">$0</span>
-              </div>
-            </div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs">
+            <p class="font-bold uppercase tracking-wider text-slate-500">Promedios Mensuales</p>
+            <div class="flex justify-between"><span class="text-slate-600">Neto App:</span><span id="info-prom-neto" class="font-bold text-slate-900">$0</span></div>
+            <div class="flex justify-between"><span class="text-slate-600">Combustible:</span><span id="info-prom-comb" class="font-semibold text-amber-700">$0</span></div>
+            <div class="flex justify-between"><span class="text-slate-600">TAG:</span><span id="info-prom-tag" class="font-semibold text-slate-700">$0</span></div>
+            <div class="flex justify-between pt-1.5 border-t border-slate-200"><span class="text-slate-600">Variable Total:</span><span id="info-prom-var" class="font-bold text-blue-700">$0</span></div>
           </div>
 
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Totales Acumulados</p>
-            <div class="space-y-2 text-sm">
-              <div class="flex justify-between">
-                <span class="text-slate-600">Bruto Estimado Acumulado:</span>
-                <span id="info-tot-bruto" class="font-bold text-slate-900">$0</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-600">Combustible Acumulado:</span>
-                <span id="info-tot-comb" class="font-semibold text-amber-700">$0</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-600">TAG Acumulado:</span>
-                <span id="info-tot-tag" class="font-semibold text-slate-700">$0</span>
-              </div>
-              <div class="flex justify-between pt-1.5 border-t border-slate-200">
-                <span class="text-slate-600">Fijos Acumulados:</span>
-                <span id="info-tot-fijos" class="font-semibold text-rose-700">$0</span>
-              </div>
-            </div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs">
+            <p class="font-bold uppercase tracking-wider text-slate-500">Acumulados</p>
+            <div class="flex justify-between"><span class="text-slate-600">Bruto Est. (÷0,75):</span><span id="info-tot-bruto" class="font-bold text-slate-900">$0</span></div>
+            <div class="flex justify-between"><span class="text-slate-600">Combustible:</span><span id="info-tot-comb" class="font-semibold text-amber-700">$0</span></div>
+            <div class="flex justify-between"><span class="text-slate-600">TAG:</span><span id="info-tot-tag" class="font-semibold text-slate-700">$0</span></div>
+            <div class="flex justify-between pt-1.5 border-t border-slate-200"><span class="text-slate-600">Fijos Acum.:</span><span id="info-tot-fijos" class="font-semibold text-rose-700">$0</span></div>
           </div>
 
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between">
-            <div>
-              <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Peso Promedio sobre Ingreso Neto</p>
-              <div class="space-y-2.5 text-xs">
-                <div>
-                  <div class="flex justify-between mb-1">
-                    <span class="font-medium text-amber-800">Combustible + TAG</span>
-                    <span id="bar-pct-var-label" class="font-bold text-amber-800">0,0%</span>
-                  </div>
-                  <div class="w-full bg-slate-200 rounded-full h-2.5">
-                    <div id="bar-pct-var" class="bg-amber-500 h-2.5 rounded-full" style="width: 0%"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between mb-1">
-                    <span class="font-medium text-rose-800">Gastos Fijos Mensuales</span>
-                    <span id="bar-pct-fijos-label" class="font-bold text-rose-800">0,0%</span>
-                  </div>
-                  <div class="w-full bg-slate-200 rounded-full h-2.5">
-                    <div id="bar-pct-fijos" class="bg-rose-500 h-2.5 rounded-full" style="width: 0%"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between mb-1">
-                    <span class="font-medium text-blue-800">Comisión Cond. Ref. (30,7%)</span>
-                    <span class="font-bold text-blue-800">30,7%</span>
-                  </div>
-                  <div class="w-full bg-slate-200 rounded-full h-2.5">
-                    <div class="bg-blue-600 h-2.5 rounded-full" style="width: 30.7%"></div>
-                  </div>
-                </div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between text-xs">
+            <div class="space-y-2.5">
+              <p class="font-bold uppercase tracking-wider text-slate-500">Peso Promedio / Neto</p>
+              <div>
+                <div class="flex justify-between mb-1"><span class="font-medium text-amber-800">Comb. + TAG</span><span id="bar-pct-var-label" class="font-bold text-amber-800">0,0%</span></div>
+                <div class="w-full bg-slate-200 rounded-full h-2"><div id="bar-pct-var" class="bg-amber-500 h-2 rounded-full" style="width: 0%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="font-medium text-rose-800">Gastos Fijos</span><span id="bar-pct-fijos-label" class="font-bold text-rose-800">0,0%</span></div>
+                <div class="w-full bg-slate-200 rounded-full h-2"><div id="bar-pct-fijos" class="bg-rose-500 h-2 rounded-full" style="width: 0%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="font-medium text-blue-800">Conductor Ref.</span><span class="font-bold text-blue-800">30,7%</span></div>
+                <div class="w-full bg-slate-200 rounded-full h-2"><div class="bg-blue-600 h-2 rounded-full" style="width: 30.7%"></div></div>
               </div>
             </div>
-            <p id="info-margen-libre" class="text-xs font-bold text-emerald-700 mt-3 pt-2 border-t border-slate-200">
-              Remanente prom. antes de comisión: $0
-            </p>
+            <p id="info-margen-libre" class="text-xs font-bold text-emerald-700 mt-3 pt-2 border-t border-slate-200">Remanente prom.: $0</p>
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 space-y-6">
-
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-base font-bold text-slate-900">1. Gastos Fijos Mensuales (Base)</h2>
-              <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">Se mantienen mes a mes</span>
+          <!-- Gastos Fijos Base -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold text-slate-900">1. Gastos Fijos Base</h2>
+              <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Mensual</span>
             </div>
-            <div class="grid grid-cols-2 gap-3 text-sm">
+            <div class="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Cuota Leasing Taxi</label>
-                <input type="number" id="fix-leasing" value="749999" onchange="updateFixedCosts()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <label class="block font-medium text-slate-600 mb-1">Leasing Taxi</label>
+                <input type="number" id="fix-leasing" value="749999" onchange="updateFixedCosts()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Seguro y GPS</label>
-                <input type="number" id="fix-seguro" value="78371" onchange="updateFixedCosts()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <label class="block font-medium text-slate-600 mb-1">Seguro y GPS</label>
+                <input type="number" id="fix-seguro" value="78371" onchange="updateFixedCosts()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Adm. Tarjeta Combustible</label>
-                <input type="number" id="fix-tarjeta" value="20000" onchange="updateFixedCosts()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <label class="block font-medium text-slate-600 mb-1">Adm. Combustible</label>
+                <input type="number" id="fix-tarjeta" value="20000" onchange="updateFixedCosts()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Provisión Mantenimiento</label>
-                <input type="number" id="fix-mant" value="100000" onchange="updateFixedCosts()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <label class="block font-medium text-slate-600 mb-1">Mantención</label>
+                <input type="number" id="fix-mant" value="100000" onchange="updateFixedCosts()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5" />
               </div>
             </div>
-            <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between items-center text-sm">
-              <span class="font-semibold text-slate-600">Total Fijos Mensuales:</span>
-              <span id="fix-total-label" class="font-bold text-slate-900 text-base">$948.370</span>
+            <div class="pt-2.5 border-t border-slate-100 flex justify-between items-center text-xs">
+              <span class="font-semibold text-slate-600">Total Fijos Base:</span>
+              <span id="fix-total-label" class="font-extrabold text-slate-900 text-sm">$948.370</span>
             </div>
           </div>
 
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <!-- Carga PDF y Registro Mensual -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
-              <h2 class="text-base font-bold text-slate-900">2. Ingresar Liquidación del Mes</h2>
-              <button type="button" onclick="resetDemoData()" class="text-xs text-blue-600 hover:underline">Restaurar Historial Base</button>
+              <h2 class="text-sm font-extrabold text-slate-900">2. Cargar PDF o Mes</h2>
+              <button type="button" onclick="resetDemoData()" class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                Restaurar
+              </button>
             </div>
 
             <div id="drop-zone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-4 text-center cursor-pointer hover:bg-blue-50 transition">
               <input type="file" id="pdf-input" accept=".pdf,application/pdf" class="hidden" onchange="handlePdfUpload(event)" />
-              <p class="text-sm font-semibold text-blue-800">📄 Arrastra aquí el PDF de Transvip o haz clic</p>
-              <p class="text-xs text-slate-500 mt-1">Extrae producción neta, Copec, 7 autopistas TAG, leasing aplicado y anticipos</p>
-              <p id="pdf-status" class="text-xs font-medium text-emerald-700 mt-1 hidden"></p>
+              <p class="text-xs font-bold text-blue-800">📄 Subir PDF de liquidación (sin escribir a mano)</p>
+              <p class="text-[11px] text-slate-500 mt-1">Lee neto, Copec, 7 TAGs, leasing aplicado y anticipos</p>
+              <p id="pdf-status" class="text-xs font-semibold text-emerald-700 mt-1 hidden"></p>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 text-sm">
+            <div class="grid grid-cols-2 gap-3 text-xs">
               <div class="col-span-2">
-                <label class="block text-xs font-medium text-slate-600 mb-1">Período / Mes (ej. Junio 2026, Julio 2026, Agosto 2026)</label>
-                <input type="text" id="in-mes" placeholder="Ej: Junio 2026" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <label class="block font-medium text-slate-600 mb-1">Período</label>
+                <input type="text" id="in-mes" placeholder="Ej: Junio 2026" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Producción Neta App ($)</label>
-                <input type="number" id="in-neto" placeholder="3425607" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <label class="block font-medium text-slate-600 mb-1">Neto App ($)</label>
+                <input type="number" id="in-neto" placeholder="3425607" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Combustible Copec ($)</label>
-                <input type="number" id="in-comb" placeholder="891762" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <label class="block font-medium text-slate-600 mb-1">Combustible ($)</label>
+                <input type="number" id="in-comb" placeholder="891762" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Total Autopistas TAG ($)</label>
-                <input type="number" id="in-tag" placeholder="578692" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <label class="block font-medium text-slate-600 mb-1">Total TAG ($)</label>
+                <input type="number" id="in-tag" placeholder="578692" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Fijos Descontados Mes ($)</label>
-                <input type="number" id="in-fijos-mes" placeholder="948370" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <label class="block font-medium text-slate-600 mb-1">Fijos Mes ($)</label>
+                <input type="number" id="in-fijos-mes" placeholder="948370" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
               </div>
               <div class="col-span-2">
-                <label class="block text-xs font-medium text-slate-600 mb-1">Efectivo / Anticipos Cond. ($)</label>
-                <input type="number" id="in-anticipo" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <label class="block font-medium text-slate-600 mb-1">Anticipos / Efectivo ($)</label>
+                <input type="number" id="in-anticipo" value="0" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
               </div>
             </div>
 
-            <button type="button" onclick="addMonthlyRecord()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-sm">
-              + Guardar Mes en el Registro Histórico
+            <button type="button" onclick="addMonthlyRecord()" class="h-10 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition shadow-sm">
+              + Guardar Mes
             </button>
           </div>
         </div>
 
         <div class="lg:col-span-7 space-y-6">
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
               <div>
-                <h2 class="text-base font-bold text-slate-900">Historial Mensual (Ordenado Cronológicamente)</h2>
-                <p class="text-xs text-slate-500">Carga o exporta tu CSV de respaldo (2025 / 2026)</p>
+                <h2 class="text-sm font-extrabold text-slate-900">Historial Cronológico</h2>
+                <p class="text-xs text-slate-500">Ordenado por año y mes</p>
               </div>
-              <div class="flex flex-wrap gap-2">
+              <div class="flex items-center gap-2">
                 <input type="file" id="import-history-csv-input" accept=".csv,text/csv" class="hidden" onchange="handleImportHistoryCSV(event)" />
-                <button type="button" onclick="document.getElementById('import-history-csv-input').click()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-semibold">
-                  ⬆ Cargar Respaldo (CSV)
+                <button type="button" onclick="document.getElementById('import-history-csv-input').click()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+                  ⬆ Importar CSV
                 </button>
-                <button type="button" onclick="exportHistoryCSV()" class="text-xs bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg font-medium">
-                  ⬇ Exportar Historial (CSV)
+                <button type="button" onclick="exportHistoryCSV()" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
+                  ⬇ Exportar CSV
                 </button>
               </div>
             </div>
-            <p id="history-csv-feedback" class="text-xs font-medium text-emerald-700 mb-3 hidden"></p>
+            <p id="history-csv-feedback" class="text-xs font-semibold text-emerald-700 mb-2 hidden"></p>
 
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
-                    <th class="py-2.5 px-3 font-semibold">Período</th>
-                    <th class="py-2.5 px-3 font-semibold text-right">Neto App</th>
-                    <th class="py-2.5 px-3 font-semibold text-right">Combustible</th>
-                    <th class="py-2.5 px-3 font-semibold text-right">TAG</th>
-                    <th class="py-2.5 px-3 font-semibold text-right">Total Var. (%)</th>
-                    <th class="py-2.5 px-3 font-semibold text-right">Fijos</th>
-                    <th class="py-2.5 px-3 font-semibold text-center">Acción</th>
+                    <th class="py-2.5 px-3 font-bold">Período</th>
+                    <th class="py-2.5 px-3 font-bold text-right">Neto</th>
+                    <th class="py-2.5 px-3 font-bold text-right">Comb.</th>
+                    <th class="py-2.5 px-3 font-bold text-right">TAG</th>
+                    <th class="py-2.5 px-3 font-bold text-right">Variable</th>
+                    <th class="py-2.5 px-3 font-bold text-right">Fijos</th>
+                    <th class="py-2.5 px-3 font-bold text-center">Acción</th>
                   </tr>
                 </thead>
                 <tbody id="history-tbody" class="divide-y divide-slate-100"></tbody>
@@ -345,10 +301,10 @@
             </div>
           </div>
 
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-sm font-bold text-slate-800">Evolución Mensual: Ingreso Neto vs. Combustible y TAG</h3>
-              <span class="text-xs bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-medium">Ordenado por año y mes</span>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-extrabold text-slate-800">Evolución: Neto vs. Combustible y TAG</h3>
+              <span class="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-bold">Cronológico</span>
             </div>
             <div id="history-chart-container" class="w-full overflow-x-auto"></div>
           </div>
@@ -361,119 +317,118 @@
          ===================================================================== -->
     <section id="page-2" class="hidden space-y-6">
 
-      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm no-print">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm no-print">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Parámetros de Pago al Conductor y Costos Operacionales</h2>
-            <p class="text-xs text-slate-500">Tabla escalonada cada $100.000 desde $2.400.000 hasta $5.600.000 netos</p>
+            <h2 class="text-sm font-extrabold text-slate-900">Tramos de Comisión y Costos</h2>
+            <p class="text-xs text-slate-500">Escala cada $100.000 desde $2.400.000 hasta $5.600.000 netos</p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="applyPresetRules('estandar')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg border border-slate-300">
-              Trato Base ($3,75M / $4,5M)
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="applyPresetRules('estandar')" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold">
+              Base ($3,75M/$4,5M)
             </button>
-            <button type="button" onclick="applyPresetRules('34m')" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold px-3 py-1.5 rounded-lg border border-amber-300">
-              Simular 30,7% desde $3,4M
+            <button type="button" onclick="applyPresetRules('34m')" class="h-9 px-3 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold">
+              Desde $3,4M
             </button>
-            <button type="button" onclick="useHistoricalAvgVar()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg">
-              Usar % Variable Promedio Pág. 1 (<span id="btn-avg-pct">36,9%</span>)
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4 text-sm">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">% Piso (Tramo 1)</label>
-            <input type="number" step="0.1" id="calc-pct-1" value="26.7" oninput="recalcPage2()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Meta 1 Neto ($)</label>
-            <input type="number" step="50000" id="calc-meta-1" value="3750000" oninput="recalcPage2()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">% Tramo 2</label>
-            <input type="number" step="0.1" id="calc-pct-2" value="30.7" oninput="recalcPage2()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-blue-700" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Meta 2 Neto ($)</label>
-            <input type="number" step="50000" id="calc-meta-2" value="4500000" oninput="recalcPage2()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">% Tramo 3 (Tope)</label>
-            <input type="number" step="0.1" id="calc-pct-3" value="33.3" oninput="recalcPage2()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-emerald-700" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">% Gasto Var. / Neto</label>
-            <input type="number" step="0.1" id="calc-var-pct" value="36.9" oninput="recalcPage2()" class="w-full border border-amber-400 bg-amber-50 rounded-lg px-2.5 py-1.5 font-bold text-amber-900" />
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <div>
-            <h3 class="text-base font-bold text-slate-900">Liquidación del Mes — SUV TRANSFER SpA (Móvil 6.326)</h3>
-            <p class="text-xs text-slate-500">Calcula comisión, descuenta efectivo/anticipos y genera comprobante imprimible</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs no-print">
-            <span class="text-slate-500">Cargar mes:</span>
-            <select id="select-month-sim" onchange="loadMonthIntoSim()" class="border border-slate-300 rounded-lg px-2.5 py-1 bg-white font-medium"></select>
-            <button type="button" onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg font-semibold">
-              🖨 Imprimir / PDF Liquidación
+            <button type="button" onclick="useHistoricalAvgVar()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+              Var. Prom. (<span id="btn-avg-pct">36,9%</span>)
             </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4 text-xs">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Ganancia Neta App ($)</label>
-            <input type="number" id="sim-neto" value="3888822" oninput="updateSingleSim()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold text-slate-900" />
+            <label class="block font-medium text-slate-600 mb-1">% Piso</label>
+            <input type="number" step="0.1" id="calc-pct-1" value="26.7" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Efectivo / Anticipos ($)</label>
-            <input type="number" id="sim-anticipo" value="56005" oninput="updateSingleSim()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold text-slate-700" />
+            <label class="block font-medium text-slate-600 mb-1">Meta 1 ($)</label>
+            <input type="number" step="50000" id="calc-meta-1" value="3750000" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
           </div>
-          <div class="bg-blue-50 p-3 rounded-lg border border-blue-200">
-            <p class="text-xs text-blue-700 font-medium">Comisión Conductor (<span id="sim-pct-applied">30,7%</span>)</p>
-            <p id="sim-comision" class="text-lg font-bold text-blue-900">$1.193.868</p>
-            <p class="text-xs text-blue-800 mt-0.5">Líquido a transferir: <strong id="sim-transferir">$1.137.863</strong></p>
+          <div>
+            <label class="block font-medium text-slate-600 mb-1">% Tramo 2</label>
+            <input type="number" step="0.1" id="calc-pct-2" value="30.7" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold text-blue-700" />
           </div>
-          <div class="bg-amber-50 p-3 rounded-lg border border-amber-200">
-            <p class="text-xs text-amber-800 font-medium">Gastos Fijos + Var. Est.</p>
-            <p id="sim-gastos-totales" class="text-lg font-bold text-amber-900">$2.383.247</p>
-            <p id="sim-gastos-detalle" class="text-xs text-amber-800 mt-0.5">Fijos $948.370 + Var. $1.434.877</p>
+          <div>
+            <label class="block font-medium text-slate-600 mb-1">Meta 2 ($)</label>
+            <input type="number" step="50000" id="calc-meta-2" value="4500000" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
           </div>
-          <div id="sim-util-box" class="bg-emerald-50 p-3 rounded-lg border border-emerald-200">
-            <p class="text-xs text-emerald-800 font-medium">Utilidad Líquida Dueño</p>
-            <p id="sim-utilidad" class="text-lg font-extrabold text-emerald-900">$311.707</p>
-            <p id="sim-be-info" class="text-xs text-emerald-700 mt-0.5">Equilibrio: $2.927.068 netos</p>
+          <div>
+            <label class="block font-medium text-slate-600 mb-1">% Tope</label>
+            <input type="number" step="0.1" id="calc-pct-3" value="33.3" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold text-emerald-700" />
+          </div>
+          <div>
+            <label class="block font-medium text-slate-600 mb-1">% Variable</label>
+            <input type="number" step="0.1" id="calc-var-pct" value="36.9" oninput="recalcPage2()" class="h-9 w-full border border-amber-400 bg-amber-50 rounded-lg px-2.5 font-bold text-amber-900" />
           </div>
         </div>
       </div>
 
-      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm no-print">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Tabla de Liquidación ($2.400.000 a $5.600.000 Netos — Tramos de $100.000)</h3>
+            <h3 id="sim-driver-title" class="text-sm font-extrabold text-slate-900">Liquidación del Mes</h3>
+            <p class="text-xs text-slate-500">Comisión, descuento de anticipos y utilidad líquida</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs no-print">
+            <select id="select-month-sim" onchange="loadMonthIntoSim()" class="h-9 border border-slate-300 rounded-lg px-2.5 bg-white font-medium"></select>
+            <button type="button" onclick="window.print()" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold">
+              🖨 Imprimir
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end text-xs">
+          <div>
+            <label class="block font-medium text-slate-600 mb-1">Neto App ($)</label>
+            <input type="number" id="sim-neto" value="3888822" oninput="updateSingleSim()" class="h-10 w-full border border-slate-300 rounded-lg px-3 font-bold text-slate-900" />
+          </div>
+          <div>
+            <label class="block font-medium text-slate-600 mb-1">Anticipos ($)</label>
+            <input type="number" id="sim-anticipo" value="56005" oninput="updateSingleSim()" class="h-10 w-full border border-slate-300 rounded-lg px-3 font-semibold text-slate-700" />
+          </div>
+          <div class="bg-blue-50 p-3 rounded-xl border border-blue-200">
+            <p class="text-blue-700 font-semibold">Conductor (<span id="sim-pct-applied">30,7%</span>)</p>
+            <p id="sim-comision" class="text-base font-extrabold text-blue-900 mt-0.5">$1.193.868</p>
+            <p class="text-[11px] text-blue-800 mt-0.5">Transferir: <strong id="sim-transferir">$1.137.863</strong></p>
+          </div>
+          <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+            <p class="text-amber-800 font-semibold">Fijos + Variable</p>
+            <p id="sim-gastos-totales" class="text-base font-extrabold text-amber-900 mt-0.5">$2.383.247</p>
+            <p id="sim-gastos-detalle" class="text-[11px] text-amber-800 mt-0.5">Fijos $948.370 + Var.</p>
+          </div>
+          <div id="sim-util-box" class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+            <p class="text-emerald-800 font-semibold">Utilidad Dueño</p>
+            <p id="sim-utilidad" class="text-base font-extrabold text-emerald-900 mt-0.5">$311.707</p>
+            <p id="sim-be-info" class="text-[11px] text-emerald-700 mt-0.5">Equilibrio: $0</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Tabla de Tramos ($2,4M – $5,6M)</h3>
             <p class="text-xs text-slate-500">
-              Costos Fijos aplicados: <strong id="lbl-tabla-fijos">$948.370</strong> • Gasto Variable aplicado: <strong id="lbl-tabla-var">36,9%</strong> sobre neto
+              Fijos: <strong id="lbl-tabla-fijos">$948.370</strong> • Variable: <strong id="lbl-tabla-var">36,9%</strong>
             </p>
           </div>
-          <button type="button" onclick="exportTableCSV()" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg font-medium">
-            Descargar Tabla Excel (CSV)
+          <button type="button" onclick="exportTableCSV()" class="h-9 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
+            ⬇ Tabla CSV
           </button>
         </div>
 
-        <div class="overflow-x-auto max-h-[600px] overflow-y-auto border border-slate-200 rounded-lg">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <div class="overflow-x-auto max-h-[560px] overflow-y-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
             <thead class="sticky top-0 bg-slate-100 text-slate-700 border-b border-slate-300 z-10">
               <tr>
-                <th class="py-2.5 px-3 font-bold">Ganancia App (Neto)</th>
-                <th class="py-2.5 px-3 font-semibold text-right">Prod. Bruta Est. (÷0,75)</th>
-                <th class="py-2.5 px-3 font-semibold text-center">% Neto (% Bruto)</th>
-                <th class="py-2.5 px-3 font-semibold text-right">Pago Conductor</th>
-                <th class="py-2.5 px-3 font-semibold text-right">Comb. + TAG Est.</th>
-                <th class="py-2.5 px-3 font-semibold text-right">Gastos Fijos</th>
-                <th class="py-2.5 px-3 font-bold text-right">Utilidad Líquida Dueño</th>
+                <th class="py-2.5 px-3 font-bold">Neto App</th>
+                <th class="py-2.5 px-3 font-bold text-right">Bruto Est.</th>
+                <th class="py-2.5 px-3 font-bold text-center">% Neto (% Bruto)</th>
+                <th class="py-2.5 px-3 font-bold text-right">Conductor</th>
+                <th class="py-2.5 px-3 font-bold text-right">Var. Est.</th>
+                <th class="py-2.5 px-3 font-bold text-right">Fijos</th>
+                <th class="py-2.5 px-3 font-bold text-right">Utilidad</th>
               </tr>
             </thead>
             <tbody id="schedule-tbody" class="divide-y divide-slate-100"></tbody>
@@ -483,50 +438,49 @@
     </section>
 
     <!-- =====================================================================
-         PÁGINA 3: ANÁLISIS AVANZADO DE CARRERAS (ARCHIVOS CSV)
+         PÁGINA 3: ANÁLISIS DE CARRERAS (CSV)
          ===================================================================== -->
     <section id="page-3" class="hidden space-y-6">
 
-      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">🚕 Análisis Avanzado de Carreras y Servicios (CSV)</h2>
-            <p class="text-xs text-slate-500">Sube tu archivo de viajes (<code class="bg-slate-100 px-1.5 py-0.5 rounded">ganancias-conductor-AAAA-MM-....csv</code>) para analizar sentidos, métodos de pago, franjas horarias y duración</p>
+            <h2 class="text-sm font-extrabold text-slate-900">🚕 Análisis de Carreras (CSV)</h2>
+            <p class="text-xs text-slate-500">Sentidos, métodos de pago, franjas horarias, eficiencia y alertas</p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="sendTripTotalToCalc()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-semibold">
-              Enviar Ganancia Total a Pág. 2
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="sendTripTotalToCalc()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+              A Calculadora
             </button>
-            <button type="button" onclick="clearTripAnalysis()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium border border-slate-300">
-              Limpiar Carreras
+            <button type="button" onclick="clearTripAnalysis()" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold">
+              Limpiar
             </button>
           </div>
         </div>
 
         <div id="csv-drop-zone" class="border-2 border-dashed border-emerald-300 bg-emerald-50/40 rounded-xl p-5 text-center cursor-pointer hover:bg-emerald-50 transition">
           <input type="file" id="csv-trip-input" accept=".csv,text/csv" multiple class="hidden" onchange="handleTripCsvUpload(event)" />
-          <p class="text-sm font-semibold text-emerald-900">📊 Arrastra aquí uno o más CSV de carreras o haz clic para seleccionar</p>
-          <p class="text-xs text-slate-500 mt-1">Lee tickets, fechas de inicio/finalización, sentido del viaje, método de pago, efectivo recibido, ganancia del viaje, adicionales y ganancia total</p>
-          <p id="csv-trip-status" class="text-xs font-semibold text-emerald-700 mt-2">Esperando archivo CSV...</p>
+          <p class="text-xs font-bold text-emerald-900">📊 Arrastra o selecciona uno o más CSV de carreras</p>
+          <p id="csv-trip-status" class="text-xs font-semibold text-emerald-700 mt-1.5">Sin archivo cargado</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Filtrar por Sentido</label>
-            <select id="filter-sentido" onchange="renderTripAnalysis()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
-              <option value="ALL">Todos los sentidos</option>
+            <label class="block font-semibold text-slate-600 mb-1">Sentido</label>
+            <select id="filter-sentido" onchange="renderTripAnalysis()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 bg-white">
+              <option value="ALL">Todos</option>
             </select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Filtrar por Método de Pago</label>
-            <select id="filter-pago" onchange="renderTripAnalysis()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
-              <option value="ALL">Todos los métodos</option>
+            <label class="block font-semibold text-slate-600 mb-1">Pago</label>
+            <select id="filter-pago" onchange="renderTripAnalysis()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 bg-white">
+              <option value="ALL">Todos</option>
             </select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Filtrar por Franja Horaria</label>
-            <select id="filter-franja" onchange="renderTripAnalysis()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
-              <option value="ALL">Todas las franjas</option>
+            <label class="block font-semibold text-slate-600 mb-1">Franja</label>
+            <select id="filter-franja" onchange="renderTripAnalysis()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 bg-white">
+              <option value="ALL">Todas</option>
               <option value="Madrugada (00-04h)">Madrugada (00-04h)</option>
               <option value="Mañana (05-11h)">Mañana (05-11h)</option>
               <option value="Tarde (12-17h)">Tarde (12-17h)</option>
@@ -534,52 +488,52 @@
             </select>
           </div>
           <div class="flex items-end">
-            <button type="button" onclick="resetTripFilters()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-1.5 px-3 rounded-lg border border-slate-300">
-              Restablecer Filtros
+            <button type="button" onclick="resetTripFilters()" class="h-9 w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg border border-slate-300">
+              Reset Filtros
             </button>
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Viajes Filtrados</p>
-          <p id="trip-kpi-count" class="text-2xl font-bold text-slate-900 mt-1">0</p>
-          <p id="trip-kpi-rango" class="text-xs text-slate-500 mt-1">Sin período cargado</p>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Viajes</p>
+          <p id="trip-kpi-count" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          <p id="trip-kpi-rango" class="text-xs text-slate-500 mt-1">-</p>
         </div>
-        <div class="bg-blue-50 p-4 rounded-xl border border-blue-200 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-blue-700">Ganancia Total</p>
+        <div class="bg-blue-50 p-4 rounded-2xl border border-blue-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Ganancia Total</p>
           <p id="trip-kpi-total" class="text-2xl font-extrabold text-blue-900 mt-1">$0</p>
           <p id="trip-kpi-base-add" class="text-xs text-blue-700 mt-1">Viajes: $0 | Adic.: $0</p>
         </div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ticket Prom. / Mediana</p>
-          <p id="trip-kpi-avg" class="text-2xl font-bold text-slate-900 mt-1">$0</p>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ticket Prom.</p>
+          <p id="trip-kpi-avg" class="text-2xl font-extrabold text-slate-900 mt-1">$0</p>
           <p id="trip-kpi-median" class="text-xs text-slate-500 mt-1">Mediana: $0</p>
         </div>
-        <div class="bg-amber-50 p-4 rounded-xl border border-amber-200 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-amber-800">Efectivo Recibido</p>
-          <p id="trip-kpi-efectivo" class="text-2xl font-bold text-amber-900 mt-1">$0</p>
-          <p id="trip-kpi-ef-count" class="text-xs text-amber-800 mt-1">0 viajes en efectivo</p>
+        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Efectivo</p>
+          <p id="trip-kpi-efectivo" class="text-2xl font-extrabold text-amber-900 mt-1">$0</p>
+          <p id="trip-kpi-ef-count" class="text-xs text-amber-800 mt-1">0 viajes</p>
         </div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Eficiencia / Duración</p>
-          <p id="trip-kpi-rate-min" class="text-xl font-bold text-emerald-700 mt-1">$0 / min</p>
-          <p id="trip-kpi-dur-avg" class="text-xs text-slate-500 mt-1">Duración prom.: 0 min</p>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ritmo / Min</p>
+          <p id="trip-kpi-rate-min" class="text-xl font-extrabold text-emerald-700 mt-1">$0 / min</p>
+          <p id="trip-kpi-dur-avg" class="text-xs text-slate-500 mt-1">Prom.: 0 min</p>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-900 mb-3">Desglose por Sentido del Viaje</h3>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-3">Por Sentido</h3>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
-                  <th class="py-2 px-3 font-semibold">Sentido</th>
-                  <th class="py-2 px-3 font-semibold text-right">Viajes</th>
-                  <th class="py-2 px-3 font-semibold text-right">Prom. Viaje</th>
-                  <th class="py-2 px-3 font-semibold text-right">Total</th>
+                  <th class="py-2 px-3 font-bold">Sentido</th>
+                  <th class="py-2 px-3 font-bold text-right">Viajes</th>
+                  <th class="py-2 px-3 font-bold text-right">Prom.</th>
+                  <th class="py-2 px-3 font-bold text-right">Total</th>
                 </tr>
               </thead>
               <tbody id="trip-sentido-tbody" class="divide-y divide-slate-100"></tbody>
@@ -587,16 +541,16 @@
           </div>
         </div>
 
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-900 mb-3">Desglose por Método de Pago</h3>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-3">Por Método de Pago</h3>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
-                  <th class="py-2 px-3 font-semibold">Método de Pago</th>
-                  <th class="py-2 px-3 font-semibold text-right">Viajes</th>
-                  <th class="py-2 px-3 font-semibold text-right">Efectivo</th>
-                  <th class="py-2 px-3 font-semibold text-right">Ganancia Total</th>
+                  <th class="py-2 px-3 font-bold">Método</th>
+                  <th class="py-2 px-3 font-bold text-right">Viajes</th>
+                  <th class="py-2 px-3 font-bold text-right">Efectivo</th>
+                  <th class="py-2 px-3 font-bold text-right">Total</th>
                 </tr>
               </thead>
               <tbody id="trip-pago-tbody" class="divide-y divide-slate-100"></tbody>
@@ -606,22 +560,22 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-6 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-900 mb-3">Ganancia por Franja Horaria</h3>
+        <div class="lg:col-span-6 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-3">Por Franja Horaria</h3>
           <div id="trip-hour-chart-container" class="w-full overflow-x-auto"></div>
         </div>
 
-        <div class="lg:col-span-6 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-900 mb-3">Top 5 Carreras de Mayor Ingreso</h3>
-          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+        <div class="lg:col-span-6 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-3">Top 5 Carreras</h3>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse text-xs">
               <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
                 <tr>
-                  <th class="py-2 px-2.5 font-semibold">Ticket</th>
-                  <th class="py-2 px-2.5 font-semibold">Fecha</th>
-                  <th class="py-2 px-2.5 font-semibold">Sentido</th>
-                  <th class="py-2 px-2.5 font-semibold">Método</th>
-                  <th class="py-2 px-2.5 font-semibold text-right">Ganancia</th>
+                  <th class="py-2 px-2.5 font-bold">Ticket</th>
+                  <th class="py-2 px-2.5 font-bold">Fecha</th>
+                  <th class="py-2 px-2.5 font-bold">Sentido</th>
+                  <th class="py-2 px-2.5 font-bold">Pago</th>
+                  <th class="py-2 px-2.5 font-bold text-right">Ganancia</th>
                 </tr>
               </thead>
               <tbody id="trip-top5-tbody" class="divide-y divide-slate-100"></tbody>
@@ -630,22 +584,22 @@
         </div>
       </div>
 
-      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-bold text-slate-900">Detalle de Viajes Cargados</h3>
-          <span id="trip-table-counter" class="text-xs text-slate-500">0 registros</span>
+          <h3 class="text-sm font-extrabold text-slate-900">Detalle de Carreras</h3>
+          <span id="trip-table-counter" class="text-xs text-slate-500">0</span>
         </div>
-        <div class="overflow-x-auto max-h-72 overflow-y-auto border border-slate-200 rounded-lg">
+        <div class="overflow-x-auto max-h-72 overflow-y-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse text-xs">
             <thead class="sticky top-0 bg-slate-100 text-slate-700 border-b border-slate-200">
               <tr>
-                <th class="py-2 px-2.5 font-semibold">Ticket</th>
-                <th class="py-2 px-2.5 font-semibold">Fecha Inicio</th>
-                <th class="py-2 px-2.5 font-semibold">Sentido</th>
-                <th class="py-2 px-2.5 font-semibold">Método</th>
-                <th class="py-2 px-2.5 font-semibold text-right">Efectivo</th>
-                <th class="py-2 px-2.5 font-semibold text-right">Adic.</th>
-                <th class="py-2 px-2.5 font-semibold text-right">Ganancia</th>
+                <th class="py-2 px-2.5 font-bold">Ticket</th>
+                <th class="py-2 px-2.5 font-bold">Inicio</th>
+                <th class="py-2 px-2.5 font-bold">Sentido</th>
+                <th class="py-2 px-2.5 font-bold">Pago</th>
+                <th class="py-2 px-2.5 font-bold text-right">Efectivo</th>
+                <th class="py-2 px-2.5 font-bold text-right">Adic.</th>
+                <th class="py-2 px-2.5 font-bold text-right">Ganancia</th>
               </tr>
             </thead>
             <tbody id="trip-detail-tbody" class="divide-y divide-slate-100"></tbody>
@@ -672,11 +626,15 @@
       measurementId: "G-5HDD6T2NPH"
     };
 
-    const STORAGE_KEY_RECORDS = 'suv_transfer_records_v6';
-    const STORAGE_KEY_FIXED = 'suv_transfer_fixed_v6';
-    const STORAGE_KEY_TRIPS = 'suv_transfer_trips_v6';
+    const STORAGE_KEY_STATE = 'suv_transfer_saas_v1';
     const FIRESTORE_COLLECTION = 'suv_transfer_movil_6326';
-    const FIRESTORE_DOC_ID = 'estado_principal';
+
+    const DEFAULT_FIXED = {
+      leasing: 749999,
+      seguro: 78371,
+      tarjeta: 20000,
+      mant: 100000
+    };
 
     const DEFAULT_RECORDS = [
       { id: 101, mes: 'Enero 2026', neto: 2928011, comb: 457158, tag: 505458, anticipo: 0, fijos: 948370 },
@@ -691,34 +649,33 @@
       { id: 110, mes: 'Noviembre 2026', neto: 3888822, comb: 875000, tag: 700000, anticipo: 56005, fijos: 948370 }
     ];
 
-    const DEFAULT_FIXED = {
-      leasing: 749999,
-      seguro: 78371,
-      tarjeta: 20000,
-      mant: 100000
-    };
-
     const SPANISH_MONTHS = {
-      enero: 1, ene: 1,
-      febrero: 2, feb: 2,
-      marzo: 3, mar: 3,
-      abril: 4, abr: 4,
-      mayo: 5, may: 5,
-      junio: 6, jun: 6,
-      julio: 7, jul: 7,
-      agosto: 8, ago: 8,
-      septiembre: 9, setiembre: 9, sep: 9, set: 9,
-      octubre: 10, oct: 10,
-      noviembre: 11, nov: 11,
-      diciembre: 12, dic: 12
+      enero: 1, ene: 1, febrero: 2, feb: 2, marzo: 3, mar: 3, abril: 4, abr: 4,
+      mayo: 5, may: 5, junio: 6, jun: 6, julio: 7, jul: 7, agosto: 8, ago: 8,
+      septiembre: 9, setiembre: 9, sep: 9, set: 9, octubre: 10, oct: 10,
+      noviembre: 11, nov: 11, diciembre: 12, dic: 12
     };
 
-    let records = [];
-    let fixedCosts = { ...DEFAULT_FIXED };
-    let tripRows = [];
-    let tripFilesLoaded = [];
+    let currentDriverId = 'movil_6326';
+    let driversMap = {
+      movil_6326: {
+        name: 'Móvil 6.326 (KDFG16-C)',
+        records: [...DEFAULT_RECORDS],
+        fixedCosts: { ...DEFAULT_FIXED },
+        tripRows: [],
+        tripFilesLoaded: []
+      }
+    };
+
     let firestoreDb = null;
     let firebaseAuth = null;
+
+    function getActiveDriver() {
+      if (!driversMap[currentDriverId]) {
+        currentDriverId = Object.keys(driversMap)[0] || 'movil_6326';
+      }
+      return driversMap[currentDriverId];
+    }
 
     function fmtCLP(num) {
       const val = Math.round(Number(num) || 0);
@@ -730,10 +687,67 @@
     }
 
     function getTotalFixed() {
-      return (Number(fixedCosts.leasing) || 0) +
-             (Number(fixedCosts.seguro) || 0) +
-             (Number(fixedCosts.tarjeta) || 0) +
-             (Number(fixedCosts.mant) || 0);
+      const fc = getActiveDriver().fixedCosts || DEFAULT_FIXED;
+      return (Number(fc.leasing) || 0) + (Number(fc.seguro) || 0) + (Number(fc.tarjeta) || 0) + (Number(fc.mant) || 0);
+    }
+
+    function syncDriverSelector() {
+      const sel = document.getElementById('driver-select');
+      if (!sel) return;
+      sel.innerHTML = '';
+      Object.entries(driversMap).forEach(([id, d]) => {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = d.name || id;
+        if (id === currentDriverId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      const titleEl = document.getElementById('sim-driver-title');
+      if (titleEl) {
+        titleEl.textContent = `Liquidación del Mes — ${getActiveDriver().name || currentDriverId}`;
+      }
+    }
+
+    function addDriverProfile() {
+      const inp = document.getElementById('new-driver-name');
+      const rawName = (inp?.value || '').trim();
+      if (!rawName) return;
+      const slug = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('movil_' + Date.now());
+      if (!driversMap[slug]) {
+        driversMap[slug] = {
+          name: rawName,
+          records: [],
+          fixedCosts: { ...DEFAULT_FIXED },
+          tripRows: [],
+          tripFilesLoaded: []
+        };
+      }
+      currentDriverId = slug;
+      inp.value = '';
+      syncDriverSelector();
+      loadDriverIntoInputs();
+      saveData();
+      renderAllViews();
+    }
+
+    function switchDriverProfile() {
+      const sel = document.getElementById('driver-select');
+      if (!sel || !sel.value) return;
+      currentDriverId = sel.value;
+      loadDriverIntoInputs();
+      saveData();
+      renderAllViews();
+    }
+
+    function loadDriverIntoInputs() {
+      const d = getActiveDriver();
+      const fc = d.fixedCosts || DEFAULT_FIXED;
+      document.getElementById('fix-leasing').value = fc.leasing;
+      document.getElementById('fix-seguro').value = fc.seguro;
+      document.getElementById('fix-tarjeta').value = fc.tarjeta;
+      document.getElementById('fix-mant').value = fc.mant;
+      document.getElementById('in-fijos-mes').value = getTotalFixed();
+      syncDriverSelector();
     }
 
     function updateCloudBadge(connected, msg) {
@@ -744,9 +758,7 @@
           ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block'
           : 'w-2.5 h-2.5 rounded-full bg-amber-400 inline-block';
       }
-      if (txt && msg) {
-        txt.textContent = msg;
-      }
+      if (txt && msg) txt.textContent = msg;
     }
 
     function toggleAuthPanel() {
@@ -764,14 +776,10 @@
       }
       try {
         await firebaseAuth.signInWithEmailAndPassword(email, pass);
-        msgEl.textContent = `Sesión iniciada como ${email}.`;
+        msgEl.textContent = `Sesión iniciada: ${email}`;
         await syncFromFirebase();
       } catch (err) {
-        if (err.code === 'auth/configuration-not-found') {
-          msgEl.textContent = 'Falta activar "Correo electrónico/contraseña" en Firebase Console -> Authentication -> Sign-in method.';
-        } else {
-          msgEl.textContent = `Error de acceso: ${err.message}`;
-        }
+        msgEl.textContent = `Aviso: ${err.message}`;
       }
     }
 
@@ -786,97 +794,82 @@
 
     async function connectFirebase() {
       if (!window.firebase || !EMBEDDED_FIREBASE_CONFIG.apiKey) {
-        updateCloudBadge(false, 'Modo local activo — Guardado en localStorage');
-        return false;
+        updateCloudBadge(false, 'Modo local (localStorage)');
+        return;
       }
       try {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
-        }
+        if (!firebase.apps.length) firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
         firestoreDb = firebase.firestore();
         firebaseAuth = firebase.auth ? firebase.auth() : null;
-
         if (firebaseAuth) {
           firebaseAuth.onAuthStateChanged(user => {
             const msgEl = document.getElementById('auth-status-msg');
-            if (msgEl) {
-              msgEl.textContent = user ? `Conectado como ${user.email}` : 'Sin sesión iniciada.';
-            }
+            if (msgEl) msgEl.textContent = user ? `Conectado: ${user.email}` : 'Modo sin login activo.';
           });
         }
-
         await syncFromFirebase();
-        return true;
       } catch (err) {
         firestoreDb = null;
-        updateCloudBadge(false, `Sin conexión con nube (${err.message || 'revisa Firestore'}) — Guardado en localStorage`);
-        return false;
+        updateCloudBadge(false, 'Modo local — Revisa Firestore');
       }
     }
 
     async function pushStateToFirebase() {
       if (!firestoreDb) return;
       try {
-        await firestoreDb.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC_ID).set({
-          records,
-          fixedCosts,
-          tripRows,
-          tripFilesLoaded,
+        await firestoreDb.collection(FIRESTORE_COLLECTION).doc('flota_saas').set({
+          currentDriverId,
+          driversMap,
           updatedAt: new Date().toISOString()
         }, { merge: true });
-        updateCloudBadge(true, 'Sincronizado en Firebase Firestore (suv-transfer-6326)');
+        updateCloudBadge(true, 'Nube Firebase sincronizada');
       } catch (err) {
-        updateCloudBadge(false, `Guardado local — Inicia sesión arriba para sincronizar con Firestore (${err.code || 'permisos'})`);
+        updateCloudBadge(false, `Local — Revisa reglas Firestore (${err.code || 'permisos'})`);
       }
     }
 
     async function syncFromFirebase() {
       if (!firestoreDb) return;
       try {
-        const doc = await firestoreDb.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC_ID).get();
+        const doc = await firestoreDb.collection(FIRESTORE_COLLECTION).doc('flota_saas').get();
         if (doc.exists) {
           const data = doc.data() || {};
-          if (Array.isArray(data.records) && data.records.length > 0) {
-            records = data.records;
-          }
-          if (data.fixedCosts && typeof data.fixedCosts === 'object') {
-            fixedCosts = { ...DEFAULT_FIXED, ...data.fixedCosts };
-            document.getElementById('fix-leasing').value = fixedCosts.leasing;
-            document.getElementById('fix-seguro').value = fixedCosts.seguro;
-            document.getElementById('fix-tarjeta').value = fixedCosts.tarjeta;
-            document.getElementById('fix-mant').value = fixedCosts.mant;
-          }
-          if (Array.isArray(data.tripRows)) {
-            tripRows = data.tripRows;
-            tripFilesLoaded = Array.isArray(data.tripFilesLoaded) ? data.tripFilesLoaded : [];
+          if (data.driversMap && typeof data.driversMap === 'object' && Object.keys(data.driversMap).length > 0) {
+            driversMap = data.driversMap;
+            if (data.currentDriverId && driversMap[data.currentDriverId]) {
+              currentDriverId = data.currentDriverId;
+            }
           }
           saveLocalOnly();
-          updateFixedCosts(false);
-          renderHistory();
-          useHistoricalAvgVar();
-          recalcPage2();
-          populateTripFilterOptions();
-          renderTripAnalysis();
-          updateCloudBadge(true, 'Datos cargados desde Firebase Firestore (suv-transfer-6326)');
+          loadDriverIntoInputs();
+          renderAllViews();
+          updateCloudBadge(true, 'Nube Firebase sincronizada');
         } else {
           await pushStateToFirebase();
         }
       } catch (err) {
-        updateCloudBadge(false, `Guardado local — Inicia sesión arriba para leer Firestore (${err.code || 'permisos'})`);
+        updateCloudBadge(false, `Local — Revisa reglas Firestore (${err.code || 'permisos'})`);
       }
     }
 
     function saveLocalOnly() {
       try {
-        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
-        localStorage.setItem(STORAGE_KEY_FIXED, JSON.stringify(fixedCosts));
-        localStorage.setItem(STORAGE_KEY_TRIPS, JSON.stringify({ rows: tripRows, files: tripFilesLoaded }));
+        localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify({ currentDriverId, driversMap }));
       } catch (e) {}
     }
 
     function saveData() {
       saveLocalOnly();
       pushStateToFirebase();
+    }
+
+    function renderAllViews() {
+      renderAlerts();
+      renderHistory();
+      useHistoricalAvgVar();
+      recalcPage2();
+      populateTripFilterOptions();
+      renderTripAnalysis();
     }
 
     function extractYearFromLabel(label) {
@@ -890,27 +883,23 @@
       const year = yearMatch ? Number(yearMatch[1]) : 9999;
 
       const slashOrDashMatch = text.match(/(?:^|[^\d])(0?[1-9]|1[0-2])[\/\-](20\d{2})(?:$|[^\d])/);
-      if (slashOrDashMatch) {
-        return Number(slashOrDashMatch[2]) * 100 + Number(slashOrDashMatch[1]);
-      }
+      if (slashOrDashMatch) return Number(slashOrDashMatch[2]) * 100 + Number(slashOrDashMatch[1]);
 
       let month = 99;
       for (const [mName, mNum] of Object.entries(SPANISH_MONTHS)) {
         const rx = new RegExp(`(^|[^a-záéíóúñ])${mName}([^a-záéíóúñ]|$)`, 'i');
-        if (rx.test(text)) {
-          month = mNum;
-          break;
-        }
+        if (rx.test(text)) { month = mNum; break; }
       }
       return year * 100 + month;
     }
 
     function syncYearFilterOptions() {
+      const recs = getActiveDriver().records || [];
       const sel = document.getElementById('filter-year-p1');
       if (!sel) return;
       const cur = sel.value || 'ALL';
-      const years = [...new Set(records.map(r => extractYearFromLabel(r.mes)))].sort();
-      sel.innerHTML = '<option value="ALL">Todos los años</option>';
+      const years = [...new Set(recs.map(r => extractYearFromLabel(r.mes)))].sort();
+      sel.innerHTML = '<option value="ALL">Todos</option>';
       years.forEach(y => {
         const opt = document.createElement('option');
         opt.value = y;
@@ -921,8 +910,9 @@
     }
 
     function getSortedRecords(applyYearFilter = false) {
+      const recs = getActiveDriver().records || [];
       const selectedYear = applyYearFilter ? (document.getElementById('filter-year-p1')?.value || 'ALL') : 'ALL';
-      return [...records]
+      return [...recs]
         .map((rec, originalIdx) => ({ rec, originalIdx }))
         .filter(({ rec }) => selectedYear === 'ALL' || extractYearFromLabel(rec.mes) === selectedYear)
         .sort((a, b) => {
@@ -933,98 +923,117 @@
         });
     }
 
-    function switchPage(pageNum) {
-      const p1 = document.getElementById('page-1');
-      const p2 = document.getElementById('page-2');
-      const p3 = document.getElementById('page-3');
+    // Alertas Automáticas de Errores y Operación
+    function renderAlerts() {
+      const d = getActiveDriver();
+      const recs = d.records || [];
+      const trips = d.tripRows || [];
+      const baseFixed = getTotalFixed();
+      const alerts = [];
 
-      if (p1) p1.classList.toggle('hidden', pageNum !== 1);
-      if (p2) p2.classList.toggle('hidden', pageNum !== 2);
-      if (p3) p3.classList.toggle('hidden', pageNum !== 3);
+      const seenPeriods = new Set();
+      recs.forEach(r => {
+        const key = String(r.mes || '').trim().toLowerCase();
+        if (key && seenPeriods.has(key)) {
+          alerts.push({ level: 'warn', text: `Período repetido en historial: "${r.mes}". Verifica si corresponde a una rectificación.` });
+        }
+        seenPeriods.add(key);
 
-      const inactiveClass = 'tab-inactive py-2 px-1 text-sm flex items-center gap-2 transition';
-      const activeClass = 'tab-active py-2 px-1 text-sm flex items-center gap-2 transition';
+        const neto = Number(r.neto) || 0;
+        const varTot = (Number(r.comb) || 0) + (Number(r.tag) || 0);
+        if (neto > 0 && (varTot / neto) > 0.45) {
+          alerts.push({ level: 'warn', text: `${r.mes}: gasto variable alto (${fmtPct((varTot / neto) * 100)} del neto).` });
+        }
 
-      document.getElementById('nav-page-1').className = pageNum === 1 ? activeClass : inactiveClass;
-      document.getElementById('nav-page-2').className = pageNum === 2 ? activeClass : inactiveClass;
-      document.getElementById('nav-page-3').className = pageNum === 3 ? activeClass : inactiveClass;
+        const fijosMes = Number(r.fijos) || 0;
+        if (baseFixed > 0 && fijosMes > 0 && fijosMes < baseFixed * 0.5) {
+          alerts.push({ level: 'info', text: `${r.mes}: fijos descontados (${fmtCLP(fijosMes)}) bajo la base (${fmtCLP(baseFixed)}). Posible mes sin cuota de leasing.` });
+        }
+      });
 
-      if (pageNum === 1) {
-        renderHistory();
-      } else if (pageNum === 2) {
-        syncMonthSelector();
-        recalcPage2();
-      } else if (pageNum === 3) {
-        populateTripFilterOptions();
-        renderTripAnalysis();
+      const badDurCount = trips.filter(t => (Number(t.durMin) || 0) <= 0).length;
+      if (badDurCount > 0) {
+        alerts.push({ level: 'warn', text: `Carreras CSV: ${badDurCount} ${badDurCount === 1 ? 'viaje' : 'viajes'} sin duración válida o con fecha de fin menor/igual a inicio.` });
       }
+
+      const listEl = document.getElementById('alerts-list');
+      const badgeEl = document.getElementById('alerts-count-badge');
+      if (!listEl || !badgeEl) return;
+
+      badgeEl.textContent = `${alerts.length} ${alerts.length === 1 ? 'alerta' : 'alertas'}`;
+      if (!alerts.length) {
+        badgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        listEl.innerHTML = '<li class="text-emerald-700 font-medium">✓ Sin alertas de error en los registros actuales.</li>';
+        return;
+      }
+
+      badgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900';
+      listEl.innerHTML = alerts.map(a => {
+        const cls = a.level === 'warn'
+          ? 'bg-amber-50 border-amber-200 text-amber-900'
+          : 'bg-sky-50 border-sky-200 text-sky-900';
+        return `<li class="px-3 py-2 rounded-lg border ${cls}">${a.text}</li>`;
+      }).join('');
+    }
+
+    function switchPage(pageNum) {
+      document.getElementById('page-1').classList.toggle('hidden', pageNum !== 1);
+      document.getElementById('page-2').classList.toggle('hidden', pageNum !== 2);
+      document.getElementById('page-3').classList.toggle('hidden', pageNum !== 3);
+
+      const active = 'tab-active h-9 px-3.5 rounded-lg border text-xs flex items-center gap-1.5 transition';
+      const inactive = 'tab-inactive h-9 px-3.5 rounded-lg border text-xs flex items-center gap-1.5 transition';
+
+      document.getElementById('nav-page-1').className = pageNum === 1 ? active : inactive;
+      document.getElementById('nav-page-2').className = pageNum === 2 ? active : inactive;
+      document.getElementById('nav-page-3').className = pageNum === 3 ? active : inactive;
+
+      if (pageNum === 1) renderHistory();
+      else if (pageNum === 2) { syncMonthSelector(); recalcPage2(); }
+      else if (pageNum === 3) { populateTripFilterOptions(); renderTripAnalysis(); }
     }
 
     async function initApp() {
       try {
-        const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
-        const savedFixed = localStorage.getItem(STORAGE_KEY_FIXED);
-        const savedTrips = localStorage.getItem(STORAGE_KEY_TRIPS);
-
-        if (savedRecords) {
-          const parsed = JSON.parse(savedRecords);
-          records = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_RECORDS];
-        } else {
-          records = [...DEFAULT_RECORDS];
-        }
-
-        if (savedFixed) {
-          fixedCosts = { ...DEFAULT_FIXED, ...JSON.parse(savedFixed) };
-        } else {
-          fixedCosts = { ...DEFAULT_FIXED };
-        }
-
-        if (savedTrips) {
-          const tParsed = JSON.parse(savedTrips);
-          if (tParsed && Array.isArray(tParsed.rows)) {
-            tripRows = tParsed.rows;
-            tripFilesLoaded = tParsed.files || [];
+        const raw = localStorage.getItem(STORAGE_KEY_STATE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.driversMap && Object.keys(parsed.driversMap).length > 0) {
+            driversMap = parsed.driversMap;
+            if (parsed.currentDriverId && driversMap[parsed.currentDriverId]) {
+              currentDriverId = parsed.currentDriverId;
+            }
           }
         }
-      } catch (e) {
-        records = [...DEFAULT_RECORDS];
-        fixedCosts = { ...DEFAULT_FIXED };
-      }
+      } catch (e) {}
 
-      document.getElementById('fix-leasing').value = fixedCosts.leasing;
-      document.getElementById('fix-seguro').value = fixedCosts.seguro;
-      document.getElementById('fix-tarjeta').value = fixedCosts.tarjeta;
-      document.getElementById('fix-mant').value = fixedCosts.mant;
-      document.getElementById('in-fijos-mes').value = getTotalFixed();
-
-      updateFixedCosts(false);
-      renderHistory();
-      useHistoricalAvgVar();
-      recalcPage2();
-      populateTripFilterOptions();
-      renderTripAnalysis();
-
+      loadDriverIntoInputs();
+      renderAllViews();
       await connectFirebase();
     }
 
     function updateFixedCosts(shouldSave = true) {
-      fixedCosts.leasing = Number(document.getElementById('fix-leasing').value) || 0;
-      fixedCosts.seguro = Number(document.getElementById('fix-seguro').value) || 0;
-      fixedCosts.tarjeta = Number(document.getElementById('fix-tarjeta').value) || 0;
-      fixedCosts.mant = Number(document.getElementById('fix-mant').value) || 0;
-
+      const d = getActiveDriver();
+      d.fixedCosts = {
+        leasing: Number(document.getElementById('fix-leasing').value) || 0,
+        seguro: Number(document.getElementById('fix-seguro').value) || 0,
+        tarjeta: Number(document.getElementById('fix-tarjeta').value) || 0,
+        mant: Number(document.getElementById('fix-mant').value) || 0
+      };
       const total = getTotalFixed();
       document.getElementById('fix-total-label').textContent = fmtCLP(total);
       document.getElementById('kpi-fijos-mensual').textContent = fmtCLP(total);
       document.getElementById('lbl-tabla-fijos').textContent = fmtCLP(total);
 
       if (shouldSave) saveData();
+      renderAlerts();
       renderHistory();
       recalcPage2();
     }
 
-    function getHistoricalStats(targetRecords = records) {
-      const count = targetRecords.length;
+    function getHistoricalStats(targetRecords) {
+      const list = targetRecords || [];
+      const count = list.length;
       if (!count) {
         return {
           count: 0, totalNeto: 0, totalComb: 0, totalTag: 0, totalVar: 0, totalAnticipo: 0, totalFijos: 0,
@@ -1032,12 +1041,11 @@
           avgVarPct: 36.9, avgCombPct: 21.1, avgTagPct: 15.8, avgFijosPct: 0
         };
       }
-
-      const totalNeto = targetRecords.reduce((acc, r) => acc + (Number(r.neto) || 0), 0);
-      const totalComb = targetRecords.reduce((acc, r) => acc + (Number(r.comb) || 0), 0);
-      const totalTag = targetRecords.reduce((acc, r) => acc + (Number(r.tag) || 0), 0);
-      const totalAnticipo = targetRecords.reduce((acc, r) => acc + (Number(r.anticipo) || 0), 0);
-      const totalFijos = targetRecords.reduce((acc, r) => acc + (Number(r.fijos) || 0), 0);
+      const totalNeto = list.reduce((a, r) => a + (Number(r.neto) || 0), 0);
+      const totalComb = list.reduce((a, r) => a + (Number(r.comb) || 0), 0);
+      const totalTag = list.reduce((a, r) => a + (Number(r.tag) || 0), 0);
+      const totalAnticipo = list.reduce((a, r) => a + (Number(r.anticipo) || 0), 0);
+      const totalFijos = list.reduce((a, r) => a + (Number(r.fijos) || 0), 0);
       const totalVar = totalComb + totalTag;
 
       const avgNeto = totalNeto / count;
@@ -1059,29 +1067,24 @@
     }
 
     function syncMonthSelector() {
+      const recs = getActiveDriver().records || [];
       const selectSim = document.getElementById('select-month-sim');
       if (!selectSim) return;
       const prevIdx = Number(selectSim.value);
       selectSim.innerHTML = '';
-
-      if (!records.length) {
+      if (!recs.length) {
         const opt = document.createElement('option');
-        opt.value = '-1';
-        opt.textContent = 'Sin meses registrados';
+        opt.value = '-1'; opt.textContent = 'Sin meses';
         selectSim.appendChild(opt);
         return;
       }
-
       const sorted = getSortedRecords(false);
       sorted.forEach(({ rec, originalIdx }, pos) => {
         const opt = document.createElement('option');
         opt.value = originalIdx;
         opt.textContent = `${rec.mes} (${fmtCLP(rec.neto)})`;
-        if (prevIdx >= 0 && prevIdx < records.length) {
-          if (originalIdx === prevIdx) opt.selected = true;
-        } else if (pos === sorted.length - 1) {
-          opt.selected = true;
-        }
+        if (prevIdx >= 0 && prevIdx < recs.length && originalIdx === prevIdx) opt.selected = true;
+        else if (prevIdx < 0 && pos === sorted.length - 1) opt.selected = true;
         selectSim.appendChild(opt);
       });
     }
@@ -1113,7 +1116,7 @@
           <td class="py-2.5 px-3 text-right font-semibold text-amber-700">${fmtCLP(totVar)} (${fmtPct(pctVar)})</td>
           <td class="py-2.5 px-3 text-right text-slate-500">${fmtCLP(fijos)}</td>
           <td class="py-2.5 px-3 text-center">
-            <button type="button" onclick="deleteRecord(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-semibold">Eliminar</button>
+            <button type="button" onclick="deleteRecord(${idx})" class="text-rose-600 hover:text-rose-800 font-semibold">Borrar</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -1124,7 +1127,7 @@
       const stats = getHistoricalStats(filteredList);
       tfoot.innerHTML = `
         <tr>
-          <td class="py-2.5 px-3">TOTAL / PROMEDIO</td>
+          <td class="py-2.5 px-3">TOTAL / PROM.</td>
           <td class="py-2.5 px-3 text-right">${fmtCLP(stats.totalNeto)}</td>
           <td class="py-2.5 px-3 text-right">${fmtCLP(stats.totalComb)}</td>
           <td class="py-2.5 px-3 text-right">${fmtCLP(stats.totalTag)}</td>
@@ -1135,14 +1138,14 @@
       `;
 
       document.getElementById('kpi-total-neto').textContent = fmtCLP(stats.totalNeto);
-      document.getElementById('kpi-meses-count').textContent = `${stats.count} ${stats.count === 1 ? 'mes mostrado' : 'meses mostrados'}`;
+      document.getElementById('kpi-meses-count').textContent = `${stats.count} ${stats.count === 1 ? 'mes' : 'meses'}`;
       document.getElementById('kpi-total-var').textContent = fmtCLP(stats.totalVar);
-      document.getElementById('kpi-prom-var-clp').textContent = `Promedio mensual: ${fmtCLP(stats.avgVarClp)}`;
+      document.getElementById('kpi-prom-var-clp').textContent = `Prom.: ${fmtCLP(stats.avgVarClp)}`;
       document.getElementById('kpi-prom-var-pct').textContent = fmtPct(stats.avgVarPct);
       document.getElementById('kpi-desglose-pct').textContent = `Comb: ${fmtPct(stats.avgCombPct)} | TAG: ${fmtPct(stats.avgTagPct)}`;
       document.getElementById('btn-avg-pct').textContent = fmtPct(stats.avgVarPct);
 
-      document.getElementById('info-badge-equilibrio').textContent = `Promedio Neto / Mes: ${fmtCLP(stats.avgNeto)}`;
+      document.getElementById('info-badge-equilibrio').textContent = `Prom. Neto: ${fmtCLP(stats.avgNeto)}`;
       document.getElementById('info-prom-neto').textContent = fmtCLP(stats.avgNeto);
       document.getElementById('info-prom-comb').textContent = fmtCLP(stats.avgComb);
       document.getElementById('info-prom-tag').textContent = fmtCLP(stats.avgTag);
@@ -1153,37 +1156,28 @@
       document.getElementById('info-tot-tag').textContent = fmtCLP(stats.totalTag);
       document.getElementById('info-tot-fijos').textContent = fmtCLP(stats.totalFijos);
 
-      const varClamped = Math.min(100, Math.max(0, stats.avgVarPct));
-      const fijosClamped = Math.min(100, Math.max(0, stats.avgFijosPct));
       document.getElementById('bar-pct-var-label').textContent = fmtPct(stats.avgVarPct);
-      document.getElementById('bar-pct-var').style.width = `${varClamped}%`;
+      document.getElementById('bar-pct-var').style.width = `${Math.min(100, Math.max(0, stats.avgVarPct))}%`;
       document.getElementById('bar-pct-fijos-label').textContent = fmtPct(stats.avgFijosPct);
-      document.getElementById('bar-pct-fijos').style.width = `${fijosClamped}%`;
+      document.getElementById('bar-pct-fijos').style.width = `${Math.min(100, Math.max(0, stats.avgFijosPct))}%`;
 
       const avgFijosReal = stats.count > 0 ? stats.totalFijos / stats.count : getTotalFixed();
-      const remanenteProm = stats.avgNeto - stats.avgVarClp - avgFijosReal;
-      document.getElementById('info-margen-libre').textContent = `Remanente prom. antes de comisión: ${fmtCLP(remanenteProm)}`;
+      document.getElementById('info-margen-libre').textContent = `Remanente prom.: ${fmtCLP(stats.avgNeto - stats.avgVarClp - avgFijosReal)}`;
 
       renderHistoryChart(filteredList);
     }
 
-    function renderHistoryChart(orderedRecords) {
+    function renderHistoryChart(data) {
       const container = document.getElementById('history-chart-container');
       if (!container) return;
-
-      const data = Array.isArray(orderedRecords) ? orderedRecords : getSortedRecords(true).map(x => x.rec);
-      if (!data.length) {
-        container.innerHTML = '<p class="text-xs text-slate-400 py-8 text-center">Sin datos para graficar</p>';
+      if (!data || !data.length) {
+        container.innerHTML = '<p class="text-xs text-slate-400 py-8 text-center">Sin datos</p>';
         return;
       }
-
       const maxVal = Math.max(...data.map(r => Math.max(Number(r.neto) || 0, (Number(r.comb) || 0) + (Number(r.tag) || 0))), 1);
       const colWidth = 68;
       const svgWidth = Math.max(520, data.length * colWidth + 60);
-      const svgHeight = 220;
-      const plotTop = 20;
-      const plotBottom = 175;
-      const plotH = plotBottom - plotTop;
+      const plotTop = 20, plotBottom = 175, plotH = plotBottom - plotTop;
 
       const barsHtml = data.map((r, i) => {
         const neto = Number(r.neto) || 0;
@@ -1192,47 +1186,28 @@
         const hNeto = Math.round((neto / maxVal) * plotH);
         const hComb = Math.round((comb / maxVal) * plotH);
         const hTag = Math.round((tag / maxVal) * plotH);
-
         const xBase = 40 + i * colWidth;
-        const yNeto = plotBottom - hNeto;
         const yComb = plotBottom - hComb;
-        const yTag = yComb - hTag;
-
         const yearSuffix = extractYearFromLabel(r.mes).slice(-2);
         const shortMonth = String(r.mes).replace(/\s*20\d{2}.*/, '').slice(0, 4);
         const shortLabel = yearSuffix && yearSuffix !== 'ño' ? `${shortMonth} '${yearSuffix}` : shortMonth;
 
         return `
           <g>
-            <rect x="${xBase}" y="${yNeto}" width="18" height="${hNeto}" rx="3" fill="#2563eb">
-              <title>${r.mes} — Neto: ${fmtCLP(neto)}</title>
-            </rect>
-            <rect x="${xBase + 22}" y="${yComb}" width="18" height="${hComb}" rx="3" fill="#f59e0b">
-              <title>${r.mes} — Combustible: ${fmtCLP(comb)}</title>
-            </rect>
-            <rect x="${xBase + 22}" y="${yTag}" width="18" height="${hTag}" rx="3" fill="#64748b">
-              <title>${r.mes} — TAG: ${fmtCLP(tag)}</title>
-            </rect>
+            <rect x="${xBase}" y="${plotBottom - hNeto}" width="18" height="${hNeto}" rx="3" fill="#2563eb"><title>${r.mes}: ${fmtCLP(neto)}</title></rect>
+            <rect x="${xBase + 22}" y="${yComb}" width="18" height="${hComb}" rx="3" fill="#f59e0b"><title>Comb.: ${fmtCLP(comb)}</title></rect>
+            <rect x="${xBase + 22}" y="${yComb - hTag}" width="18" height="${hTag}" rx="3" fill="#64748b"><title>TAG: ${fmtCLP(tag)}</title></rect>
             <text x="${xBase + 20}" y="195" text-anchor="middle" font-size="10" fill="#475569">${shortLabel}</text>
           </g>
         `;
       }).join('');
 
-      container.innerHTML = `
-        <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-56">
-          <line x1="30" y1="${plotBottom}" x2="${svgWidth - 10}" y2="${plotBottom}" stroke="#cbd5e1" stroke-width="1.5" />
-          ${barsHtml}
-        </svg>
-        <div class="flex flex-wrap gap-4 text-xs text-slate-600 mt-2">
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-600 inline-block"></span>Neto App</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span>Combustible</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-500 inline-block"></span>TAG (apilado)</span>
-        </div>
-      `;
+      container.innerHTML = `<svg viewBox="0 0 ${svgWidth} 220" class="w-full h-56"><line x1="30" y1="${plotBottom}" x2="${svgWidth - 10}" y2="${plotBottom}" stroke="#cbd5e1" stroke-width="1.5" />${barsHtml}</svg>`;
     }
 
     function addMonthlyRecord() {
-      const mes = document.getElementById('in-mes').value.trim() || `Mes ${records.length + 1}`;
+      const d = getActiveDriver();
+      const mes = document.getElementById('in-mes').value.trim() || `Mes ${(d.records.length || 0) + 1}`;
       const neto = Number(document.getElementById('in-neto').value) || 0;
       const comb = Number(document.getElementById('in-comb').value) || 0;
       const tag = Number(document.getElementById('in-tag').value) || 0;
@@ -1240,52 +1215,29 @@
       const fijos = fijosInput !== '' ? (Number(fijosInput) || 0) : getTotalFixed();
       const anticipo = Number(document.getElementById('in-anticipo').value) || 0;
 
-      if (neto <= 0) {
-        alert('Ingresa un monto válido de Producción Neta App.');
-        return;
-      }
-
-      records.push({
-        id: Date.now(),
-        mes,
-        neto,
-        comb,
-        tag,
-        anticipo,
-        fijos
-      });
-
+      if (neto <= 0) { alert('Ingresa un monto neto válido.'); return; }
+      d.records.push({ id: Date.now(), mes, neto, comb, tag, anticipo, fijos });
       saveData();
-      renderHistory();
-      useHistoricalAvgVar();
+      renderAllViews();
 
-      document.getElementById('in-mes').value = '';
-      document.getElementById('in-neto').value = '';
-      document.getElementById('in-comb').value = '';
-      document.getElementById('in-tag').value = '';
+      ['in-mes', 'in-neto', 'in-comb', 'in-tag'].forEach(id => { document.getElementById(id).value = ''; });
       document.getElementById('in-fijos-mes').value = getTotalFixed();
       document.getElementById('in-anticipo').value = '0';
     }
 
     function deleteRecord(index) {
-      records.splice(index, 1);
+      getActiveDriver().records.splice(index, 1);
       saveData();
-      renderHistory();
-      useHistoricalAvgVar();
+      renderAllViews();
     }
 
     function resetDemoData() {
-      records = [...DEFAULT_RECORDS];
-      fixedCosts = { ...DEFAULT_FIXED };
-      document.getElementById('fix-leasing').value = fixedCosts.leasing;
-      document.getElementById('fix-seguro').value = fixedCosts.seguro;
-      document.getElementById('fix-tarjeta').value = fixedCosts.tarjeta;
-      document.getElementById('fix-mant').value = fixedCosts.mant;
-      document.getElementById('in-fijos-mes').value = getTotalFixed();
+      const d = getActiveDriver();
+      d.records = [...DEFAULT_RECORDS];
+      d.fixedCosts = { ...DEFAULT_FIXED };
+      loadDriverIntoInputs();
       saveData();
-      updateFixedCosts(false);
-      renderHistory();
-      useHistoricalAvgVar();
+      renderAllViews();
     }
 
     function parseMoneyToken(str) {
@@ -1297,27 +1249,19 @@
 
     function splitCsvLine(line, delimiter) {
       const result = [];
-      let cur = '';
-      let inQuotes = false;
+      let cur = '', inQuotes = false;
       for (let i = 0; i < line.length; i++) {
         const ch = line[i];
-        if (ch === '"') {
-          inQuotes = !inQuotes;
-        } else if (ch === delimiter && !inQuotes) {
-          result.push(cur.trim());
-          cur = '';
-        } else {
-          cur += ch;
-        }
+        if (ch === '"') inQuotes = !inQuotes;
+        else if (ch === delimiter && !inQuotes) { result.push(cur.trim()); cur = ''; }
+        else cur += ch;
       }
       result.push(cur.trim());
       return result;
     }
 
     function detectDelimiter(headerLine) {
-      const commas = (headerLine.match(/,/g) || []).length;
-      const semis = (headerLine.match(/;/g) || []).length;
-      return semis > commas ? ';' : ',';
+      return ((headerLine.match(/;/g) || []).length > (headerLine.match(/,/g) || []).length) ? ';' : ',';
     }
 
     async function handleImportHistoryCSV(e) {
@@ -1329,14 +1273,10 @@
       try {
         const text = await file.text();
         const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim().length > 0);
-        if (lines.length < 2) {
-          fb.textContent = 'El archivo CSV no contiene filas de datos.';
-          return;
-        }
+        if (lines.length < 2) { fb.textContent = 'CSV vacío.'; return; }
 
         const delim = detectDelimiter(lines[0]);
         const headers = splitCsvLine(lines[0], delim).map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
-
         const idxMes = headers.findIndex(h => h.includes('periodo') || h.includes('período') || h.includes('mes'));
         const idxNeto = headers.findIndex(h => h.includes('neto'));
         const idxComb = headers.findIndex(h => h.includes('comb'));
@@ -1348,71 +1288,52 @@
         for (let i = 1; i < lines.length; i++) {
           const cols = splitCsvLine(lines[i], delim).map(c => c.replace(/^"|"$/g, '').trim());
           if (!cols.length) continue;
-
           const baseMes = idxMes >= 0 && cols[idxMes] ? cols[idxMes] : `Período ${i}`;
           const neto = idxNeto >= 0 ? parseMoneyToken(cols[idxNeto]) : 0;
           const comb = idxComb >= 0 ? parseMoneyToken(cols[idxComb]) : 0;
           const tag = idxTag >= 0 ? parseMoneyToken(cols[idxTag]) : 0;
           const fijos = idxFijos >= 0 ? parseMoneyToken(cols[idxFijos]) : getTotalFixed();
           const anticipo = idxAnt >= 0 ? parseMoneyToken(cols[idxAnt]) : 0;
-
           if (neto > 0) {
-            const already = importedList.some(item => item.mes.toLowerCase() === baseMes.toLowerCase());
-            const finalMes = already ? `${baseMes} (TAG ${fmtCLP(tag)})` : baseMes;
-            importedList.push({
-              id: Date.now() + i,
-              mes: finalMes,
-              neto,
-              comb,
-              tag,
-              anticipo,
-              fijos
-            });
+            const dup = importedList.some(item => item.mes.toLowerCase() === baseMes.toLowerCase());
+            importedList.push({ id: Date.now() + i, mes: dup ? `${baseMes} (${fmtCLP(tag)})` : baseMes, neto, comb, tag, anticipo, fijos });
           }
         }
 
         if (importedList.length > 0) {
-          records = importedList;
+          getActiveDriver().records = importedList;
           saveData();
-          renderHistory();
-          useHistoricalAvgVar();
-          fb.textContent = `✓ Respaldo cargado: ${importedList.length} registros importados desde ${file.name}.`;
+          renderAllViews();
+          fb.textContent = `✓ Importados ${importedList.length} meses desde ${file.name}.`;
         }
       } catch (err) {
-        fb.textContent = 'No se pudo leer el CSV de historial.';
+        fb.textContent = 'Error al importar CSV.';
       }
       e.target.value = '';
     }
 
-    // PDF Transvip calibrado (extrae neto, combustible, 7 TAGs, leasing aplicado y anticipos)
+    // PDF Transvip
     const dropZone = document.getElementById('drop-zone');
     dropZone.addEventListener('click', () => document.getElementById('pdf-input').click());
     dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('bg-blue-100'); });
     dropZone.addEventListener('dragleave', () => dropZone.classList.remove('bg-blue-100'));
     dropZone.addEventListener('drop', e => {
-      e.preventDefault();
-      dropZone.classList.remove('bg-blue-100');
-      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-        processPdfFile(e.dataTransfer.files[0]);
-      }
+      e.preventDefault(); dropZone.classList.remove('bg-blue-100');
+      if (e.dataTransfer?.files?.length) processPdfFile(e.dataTransfer.files[0]);
     });
 
     function handlePdfUpload(e) {
-      if (e.target && e.target.files && e.target.files.length) {
-        processPdfFile(e.target.files[0]);
-      }
+      if (e.target?.files?.length) processPdfFile(e.target.files[0]);
     }
 
     async function processPdfFile(file) {
       const statusEl = document.getElementById('pdf-status');
       statusEl.classList.remove('hidden', 'text-rose-700');
       statusEl.classList.add('text-emerald-700');
-      statusEl.textContent = 'Leyendo archivo PDF...';
+      statusEl.textContent = 'Leyendo PDF...';
 
       if (!window.pdfjsLib) {
-        statusEl.classList.remove('text-emerald-700');
-        statusEl.classList.add('text-rose-700');
-        statusEl.textContent = 'Librería PDF no disponible. Completa los campos manualmente.';
+        statusEl.textContent = 'PDF.js no disponible; completa manualmente.';
         return;
       }
 
@@ -1420,7 +1341,6 @@
         const arrayBuffer = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
         let linesAll = [];
-
         for (let i = 1; i <= pdf.numPages; i++) {
           const page = await pdf.getPage(i);
           const content = await page.getTextContent();
@@ -1430,30 +1350,24 @@
             if (!linesMap[y]) linesMap[y] = [];
             linesMap[y].push({ x: item.transform[4], str: item.str });
           });
-          const sortedYs = Object.keys(linesMap).map(Number).sort((a, b) => b - a);
-          sortedYs.forEach(y => {
+          Object.keys(linesMap).map(Number).sort((a, b) => b - a).forEach(y => {
             const lineStr = linesMap[y].sort((a, b) => a.x - b.x).map(t => t.str).join(' ').replace(/\s+/g, ' ').trim();
             if (lineStr) linesAll.push(lineStr);
           });
         }
 
-        const normalized = joinedText = linesAll.join('\n').replace(/\s+/g, ' ');
-
+        const normalized = linesAll.join('\n').replace(/\s+/g, ' ');
         const extractNumberFromLine = (rx) => {
           for (const line of linesAll) {
             if (rx.test(line)) {
               const nums = [...line.matchAll(/\b\d{1,3}(?:\.\d{3})+\b/g)];
-              if (nums.length > 0) {
-                return parseMoneyToken(nums[nums.length - 1][0]);
-              }
+              if (nums.length > 0) return parseMoneyToken(nums[nums.length - 1][0]);
             }
           }
           return 0;
         };
 
-        let neto = extractNumberFromLine(/Total\s+Ingresos\s+del\s+Mes/i);
-        if (!neto) neto = extractNumberFromLine(/Producci[oó]n\s+mensual\s+enlace/i);
-
+        const neto = extractNumberFromLine(/Total\s+Ingresos\s+del\s+Mes/i) || extractNumberFromLine(/Producci[oó]n\s+mensual\s+enlace/i);
         const leasingPdf = extractNumberFromLine(/Cuota\s+Contrato\s+Leasing/i);
         const seguroPdf = extractNumberFromLine(/Seguro\s+y\s+GPS/i);
         const comb = extractNumberFromLine(/\bCopec\b/i) || extractNumberFromLine(/\bCombustible\b/i);
@@ -1466,31 +1380,26 @@
           if (/\bTag\b/i.test(line)) {
             const beforeAl = line.split(/\s+al\s+/i)[0];
             const nums = [...beforeAl.matchAll(/\b\d{1,3}(?:\.\d{3})+\b/g)];
-            if (nums.length > 0) {
-              tagSum += parseMoneyToken(nums[nums.length - 1][0]);
-            }
+            if (nums.length > 0) tagSum += parseMoneyToken(nums[nums.length - 1][0]);
           }
         });
 
-        const mantBase = Number(fixedCosts.mant) || 0;
+        const mantBase = Number(getActiveDriver().fixedCosts?.mant) || 0;
         const fijosDetectados = leasingPdf + seguroPdf + adminComb + mantBase;
 
         const periodoMatch = normalized.match(/(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Octubre|Noviembre|Diciembre)\s*(?:de\s*)?(20\d{2})/i);
-        if (periodoMatch) {
-          document.getElementById('in-mes').value = `${periodoMatch[1]} ${periodoMatch[2]}`;
-        }
+        if (periodoMatch) document.getElementById('in-mes').value = `${periodoMatch[1]} ${periodoMatch[2]}`;
         if (neto > 0) document.getElementById('in-neto').value = neto;
         if (comb > 0) document.getElementById('in-comb').value = comb;
         if (tagSum > 0) document.getElementById('in-tag').value = tagSum;
         document.getElementById('in-fijos-mes').value = fijosDetectados > 0 ? fijosDetectados : getTotalFixed();
         document.getElementById('in-anticipo').value = antProd + efAnt;
 
-        const leasingNota = leasingPdf > 0 ? `Leasing ${fmtCLP(leasingPdf)}` : 'Sin leasing descontado';
-        statusEl.textContent = `✓ PDF leído: Neto ${fmtCLP(neto)} | Comb. ${fmtCLP(comb)} | TAG ${fmtCLP(tagSum)} | ${leasingNota}`;
+        statusEl.textContent = `✓ PDF: Neto ${fmtCLP(neto)} | Comb. ${fmtCLP(comb)} | TAG ${fmtCLP(tagSum)}`;
       } catch (err) {
         statusEl.classList.remove('text-emerald-700');
         statusEl.classList.add('text-rose-700');
-        statusEl.textContent = 'No se pudo extraer texto del PDF. Ingresa los montos manualmente.';
+        statusEl.textContent = 'No se pudo leer el PDF; ingresa manual.';
       }
     }
 
@@ -1509,7 +1418,7 @@
         document.getElementById('calc-pct-2').value = '30.7';
         document.getElementById('calc-meta-2').value = '4500000';
         document.getElementById('calc-pct-3').value = '33.3';
-      } else if (type === '34m') {
+      } else {
         document.getElementById('calc-pct-1').value = '26.7';
         document.getElementById('calc-meta-1').value = '3400000';
         document.getElementById('calc-pct-2').value = '30.7';
@@ -1531,13 +1440,11 @@
     }
 
     function loadMonthIntoSim() {
-      const selectEl = document.getElementById('select-month-sim');
-      if (!selectEl) return;
-      const idx = Number(selectEl.value);
-      if (idx < 0 || idx >= records.length) return;
-      const rec = records[idx];
-      document.getElementById('sim-neto').value = Number(rec.neto) || 0;
-      document.getElementById('sim-anticipo').value = Number(rec.anticipo) || 0;
+      const recs = getActiveDriver().records || [];
+      const idx = Number(document.getElementById('select-month-sim')?.value);
+      if (idx < 0 || idx >= recs.length) return;
+      document.getElementById('sim-neto').value = Number(recs[idx].neto) || 0;
+      document.getElementById('sim-anticipo').value = Number(recs[idx].anticipo) || 0;
       updateSingleSim();
     }
 
@@ -1562,24 +1469,20 @@
       document.getElementById('sim-gastos-totales').textContent = fmtCLP(gastosTotales);
       document.getElementById('sim-gastos-detalle').textContent = `Fijos ${fmtCLP(fijos)} + Var. ${fmtCLP(gastoVar)}`;
       document.getElementById('sim-utilidad').textContent = fmtCLP(utilidad);
-      document.getElementById('sim-be-info').textContent = margenContrib > 0
-        ? `Equilibrio en tramo: ${fmtCLP(breakEven)} netos`
-        : 'Margen negativo en este tramo';
+      document.getElementById('sim-be-info').textContent = margenContrib > 0 ? `Equilibrio: ${fmtCLP(breakEven)}` : 'Margen negativo';
 
       const utilBox = document.getElementById('sim-util-box');
-      if (utilidad < 0) {
-        utilBox.className = 'bg-rose-50 p-3 rounded-lg border border-rose-200';
-        document.getElementById('sim-utilidad').className = 'text-lg font-extrabold text-rose-800';
-      } else {
-        utilBox.className = 'bg-emerald-50 p-3 rounded-lg border border-emerald-200';
-        document.getElementById('sim-utilidad').className = 'text-lg font-extrabold text-emerald-900';
-      }
+      utilBox.className = utilidad < 0
+        ? 'bg-rose-50 p-3 rounded-xl border border-rose-200'
+        : 'bg-emerald-50 p-3 rounded-xl border border-emerald-200';
+      document.getElementById('sim-utilidad').className = utilidad < 0
+        ? 'text-base font-extrabold text-rose-800 mt-0.5'
+        : 'text-base font-extrabold text-emerald-900 mt-0.5';
     }
 
     function recalcPage2() {
       const tbody = document.getElementById('schedule-tbody');
       if (!tbody) return;
-
       const varPct = (Number(document.getElementById('calc-var-pct').value) || 0) / 100;
       const fijos = getTotalFixed();
       const m1 = Number(document.getElementById('calc-meta-1').value) || 0;
@@ -1587,7 +1490,6 @@
 
       document.getElementById('lbl-tabla-fijos').textContent = fmtCLP(fijos);
       document.getElementById('lbl-tabla-var').textContent = fmtPct(varPct * 100);
-
       tbody.innerHTML = '';
 
       for (let neto = 2400000; neto <= 5600000; neto += 100000) {
@@ -1601,23 +1503,17 @@
 
         const tr = document.createElement('tr');
         tr.className = isMilestone ? 'bg-blue-50/70 font-semibold' : 'hover:bg-slate-50';
-        const utilClass = utilidad < 0 ? 'text-rose-600 font-bold' : 'text-emerald-700 font-bold';
-
         tr.innerHTML = `
           <td class="py-2 px-3 text-slate-900">${fmtCLP(neto)}</td>
           <td class="py-2 px-3 text-right text-slate-500">${fmtCLP(bruto)}</td>
-          <td class="py-2 px-3 text-center">
-            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-semibold">${fmtPct(pctNeto)}</span>
-            <span class="text-xs text-slate-400">(${fmtPct(pctBruto)})</span>
-          </td>
+          <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-semibold">${fmtPct(pctNeto)}</span> <span class="text-[11px] text-slate-400">(${fmtPct(pctBruto)})</span></td>
           <td class="py-2 px-3 text-right text-blue-800 font-medium">${fmtCLP(pagoCond)}</td>
           <td class="py-2 px-3 text-right text-amber-700">${fmtCLP(gastoVar)}</td>
           <td class="py-2 px-3 text-right text-slate-500">${fmtCLP(fijos)}</td>
-          <td class="py-2 px-3 text-right ${utilClass}">${fmtCLP(utilidad)}</td>
+          <td class="py-2 px-3 text-right ${utilidad < 0 ? 'text-rose-600 font-bold' : 'text-emerald-700 font-bold'}">${fmtCLP(utilidad)}</td>
         `;
         tbody.appendChild(tr);
       }
-
       updateSingleSim();
     }
 
@@ -1627,31 +1523,22 @@
     csvDropZone.addEventListener('dragover', e => { e.preventDefault(); csvDropZone.classList.add('bg-emerald-100'); });
     csvDropZone.addEventListener('dragleave', () => csvDropZone.classList.remove('bg-emerald-100'));
     csvDropZone.addEventListener('drop', e => {
-      e.preventDefault();
-      csvDropZone.classList.remove('bg-emerald-100');
-      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-        processTripCsvFiles(Array.from(e.dataTransfer.files));
-      }
+      e.preventDefault(); csvDropZone.classList.remove('bg-emerald-100');
+      if (e.dataTransfer?.files?.length) processTripCsvFiles(Array.from(e.dataTransfer.files));
     });
 
     function handleTripCsvUpload(e) {
-      if (e.target && e.target.files && e.target.files.length) {
-        processTripCsvFiles(Array.from(e.target.files));
-      }
+      if (e.target?.files?.length) processTripCsvFiles(Array.from(e.target.files));
     }
 
     function parseTripDate(str) {
       if (!str) return null;
-      const cleaned = String(str).trim();
-      const m = cleaned.match(/([a-záéíóúñ]+)\.?\s+(\d{1,2})\s+(20\d{2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/i);
+      const m = String(str).trim().match(/([a-záéíóúñ]+)\.?\s+(\d{1,2})\s+(20\d{2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/i);
       if (m) {
-        const mKey = m[1].toLowerCase().replace('.', '');
-        const monthNum = SPANISH_MONTHS[mKey];
-        if (monthNum) {
-          return new Date(Number(m[3]), monthNum - 1, Number(m[2]), Number(m[4]), Number(m[5]), Number(m[6] || 0));
-        }
+        const monthNum = SPANISH_MONTHS[m[1].toLowerCase().replace('.', '')];
+        if (monthNum) return new Date(Number(m[3]), monthNum - 1, Number(m[2]), Number(m[4]), Number(m[5]), Number(m[6] || 0));
       }
-      const d = new Date(cleaned);
+      const d = new Date(str);
       return Number.isNaN(d.getTime()) ? null : d;
     }
 
@@ -1665,8 +1552,9 @@
     }
 
     async function processTripCsvFiles(files) {
+      const d = getActiveDriver();
       const statusEl = document.getElementById('csv-trip-status');
-      statusEl.textContent = 'Procesando archivo(s) CSV...';
+      statusEl.textContent = 'Procesando CSV...';
       let addedCount = 0;
 
       for (const file of files) {
@@ -1677,7 +1565,6 @@
 
           const delim = detectDelimiter(lines[0]);
           const headers = splitCsvLine(lines[0], delim).map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
-
           const idxTicket = headers.findIndex(h => h.includes('ticket'));
           const idxInicio = headers.findIndex(h => h.includes('fecha de inicio') || h.includes('inicio'));
           const idxFin = headers.findIndex(h => h.includes('fecha de finalizacion') || h.includes('finalización') || h.includes('fin'));
@@ -1691,7 +1578,6 @@
           for (let i = 1; i < lines.length; i++) {
             const cols = splitCsvLine(lines[i], delim).map(c => c.replace(/^"|"$/g, '').trim());
             if (cols.length < 4) continue;
-
             const efectivo = idxEfectivo >= 0 ? parseMoneyToken(cols[idxEfectivo]) : 0;
             const gananciaViaje = idxViaje >= 0 ? parseMoneyToken(cols[idxViaje]) : 0;
             const adicionales = idxAdic >= 0 ? parseMoneyToken(cols[idxAdic]) : 0;
@@ -1704,7 +1590,7 @@
             const dtEnd = parseTripDate(fechaFinStr);
             const durMin = (dtStart && dtEnd && dtEnd >= dtStart) ? Math.max(1, (dtEnd.getTime() - dtStart.getTime()) / 60000) : 0;
 
-            tripRows.push({
+            d.tripRows.push({
               archivo: file.name,
               ticket: idxTicket >= 0 ? cols[idxTicket] : `#${i}`,
               fechaInicio: fechaInicioStr,
@@ -1713,51 +1599,45 @@
               franja: getHourBucket(dtStart),
               sentido: (idxSentido >= 0 && cols[idxSentido]) ? cols[idxSentido] : 'No especificado',
               metodoPago: (idxPago >= 0 && cols[idxPago]) ? cols[idxPago] : 'No especificado',
-              efectivo,
-              gananciaViaje,
-              adicionales,
-              gananciaTotal
+              efectivo, gananciaViaje, adicionales, gananciaTotal
             });
             addedCount++;
           }
-
-          if (!tripFilesLoaded.includes(file.name)) tripFilesLoaded.push(file.name);
+          if (!d.tripFilesLoaded.includes(file.name)) d.tripFilesLoaded.push(file.name);
         } catch (err) {}
       }
 
-      tripRows.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      d.tripRows.sort((a, b) => (a.ts || 0) - (b.ts || 0));
       saveData();
+      renderAlerts();
       populateTripFilterOptions();
       renderTripAnalysis();
-      if (addedCount > 0) {
-        statusEl.textContent = `✓ Cargados ${addedCount} viajes desde: ${tripFilesLoaded.join(', ')}`;
-      }
+      if (addedCount > 0) statusEl.textContent = `✓ ${addedCount} viajes (${d.tripFilesLoaded.join(', ')})`;
     }
 
     function populateTripFilterOptions() {
+      const trips = getActiveDriver().tripRows || [];
       const selSentido = document.getElementById('filter-sentido');
       const selPago = document.getElementById('filter-pago');
       if (!selSentido || !selPago) return;
 
       const curSentido = selSentido.value || 'ALL';
       const curPago = selPago.value || 'ALL';
-      const sentidos = [...new Set(tripRows.map(r => r.sentido).filter(Boolean))].sort();
-      const pagos = [...new Set(tripRows.map(r => r.metodoPago).filter(Boolean))].sort();
+      const sentidos = [...new Set(trips.map(r => r.sentido).filter(Boolean))].sort();
+      const pagos = [...new Set(trips.map(r => r.metodoPago).filter(Boolean))].sort();
 
-      selSentido.innerHTML = '<option value="ALL">Todos los sentidos</option>';
+      selSentido.innerHTML = '<option value="ALL">Todos</option>';
       sentidos.forEach(s => {
         const opt = document.createElement('option');
-        opt.value = s;
-        opt.textContent = s;
+        opt.value = s; opt.textContent = s;
         if (s === curSentido) opt.selected = true;
         selSentido.appendChild(opt);
       });
 
-      selPago.innerHTML = '<option value="ALL">Todos los métodos</option>';
+      selPago.innerHTML = '<option value="ALL">Todos</option>';
       pagos.forEach(p => {
         const opt = document.createElement('option');
-        opt.value = p;
-        opt.textContent = p;
+        opt.value = p; opt.textContent = p;
         if (p === curPago) opt.selected = true;
         selPago.appendChild(opt);
       });
@@ -1771,11 +1651,11 @@
     }
 
     function getFilteredTrips() {
+      const trips = getActiveDriver().tripRows || [];
       const fSentido = document.getElementById('filter-sentido')?.value || 'ALL';
       const fPago = document.getElementById('filter-pago')?.value || 'ALL';
       const fFranja = document.getElementById('filter-franja')?.value || 'ALL';
-
-      return tripRows.filter(r => {
+      return trips.filter(r => {
         if (fSentido !== 'ALL' && r.sentido !== fSentido) return false;
         if (fPago !== 'ALL' && r.metodoPago !== fPago) return false;
         if (fFranja !== 'ALL' && r.franja !== fFranja) return false;
@@ -1784,23 +1664,22 @@
     }
 
     function clearTripAnalysis() {
-      tripRows = [];
-      tripFilesLoaded = [];
+      const d = getActiveDriver();
+      d.tripRows = [];
+      d.tripFilesLoaded = [];
       saveData();
       resetTripFilters();
       populateTripFilterOptions();
-      document.getElementById('csv-trip-status').textContent = 'Esperando archivo CSV...';
+      document.getElementById('csv-trip-status').textContent = 'Sin archivo cargado';
+      renderAlerts();
       renderTripAnalysis();
     }
 
     function sendTripTotalToCalc() {
       const filtered = getFilteredTrips();
-      const total = filtered.reduce((acc, r) => acc + (Number(r.gananciaTotal) || 0), 0);
-      const efTotal = filtered.reduce((acc, r) => acc + (Number(r.efectivo) || 0), 0);
-      if (total <= 0) {
-        alert('Primero carga un archivo CSV de carreras con ganancia total.');
-        return;
-      }
+      const total = filtered.reduce((a, r) => a + (Number(r.gananciaTotal) || 0), 0);
+      const efTotal = filtered.reduce((a, r) => a + (Number(r.efectivo) || 0), 0);
+      if (total <= 0) { alert('Carga un CSV de carreras primero.'); return; }
       document.getElementById('sim-neto').value = Math.round(total);
       document.getElementById('sim-anticipo').value = Math.round(efTotal);
       switchPage(2);
@@ -1808,12 +1687,14 @@
     }
 
     function renderTripAnalysis() {
+      const d = getActiveDriver();
+      const allTrips = d.tripRows || [];
       const rows = getFilteredTrips();
       const count = rows.length;
-      const totalGanancia = rows.reduce((acc, r) => acc + (Number(r.gananciaTotal) || 0), 0);
-      const totalViaje = rows.reduce((acc, r) => acc + (Number(r.gananciaViaje) || 0), 0);
-      const totalAdic = rows.reduce((acc, r) => acc + (Number(r.adicionales) || 0), 0);
-      const totalEfectivo = rows.reduce((acc, r) => acc + (Number(r.efectivo) || 0), 0);
+      const totalGanancia = rows.reduce((a, r) => a + (Number(r.gananciaTotal) || 0), 0);
+      const totalViaje = rows.reduce((a, r) => a + (Number(r.gananciaViaje) || 0), 0);
+      const totalAdic = rows.reduce((a, r) => a + (Number(r.adicionales) || 0), 0);
+      const totalEfectivo = rows.reduce((a, r) => a + (Number(r.efectivo) || 0), 0);
       const efTrips = rows.filter(r => (Number(r.efectivo) || 0) > 0 || String(r.metodoPago).toLowerCase().includes('efectivo')).length;
       const avgTicket = count > 0 ? totalGanancia / count : 0;
 
@@ -1825,8 +1706,8 @@
       }
 
       const validDurRows = rows.filter(r => (Number(r.durMin) || 0) > 0);
-      const totalDurMin = validDurRows.reduce((acc, r) => acc + Number(r.durMin), 0);
-      const totalGananciaDur = validDurRows.reduce((acc, r) => acc + (Number(r.gananciaTotal) || 0), 0);
+      const totalDurMin = validDurRows.reduce((a, r) => a + Number(r.durMin), 0);
+      const totalGananciaDur = validDurRows.reduce((a, r) => a + (Number(r.gananciaTotal) || 0), 0);
       const avgDurMin = validDurRows.length > 0 ? totalDurMin / validDurRows.length : 0;
       const ratePerMin = totalDurMin > 0 ? totalGananciaDur / totalDurMin : 0;
 
@@ -1836,51 +1717,37 @@
       document.getElementById('trip-kpi-avg').textContent = fmtCLP(avgTicket);
       document.getElementById('trip-kpi-median').textContent = `Mediana: ${fmtCLP(medianTicket)}`;
       document.getElementById('trip-kpi-efectivo').textContent = fmtCLP(totalEfectivo);
-      document.getElementById('trip-kpi-ef-count').textContent = `${efTrips} ${efTrips === 1 ? 'viaje en efectivo' : 'viajes en efectivo'}`;
+      document.getElementById('trip-kpi-ef-count').textContent = `${efTrips} ${efTrips === 1 ? 'viaje' : 'viajes'}`;
       document.getElementById('trip-kpi-rate-min').textContent = `${fmtCLP(ratePerMin)} / min`;
-      document.getElementById('trip-kpi-dur-avg').textContent = `Duración prom.: ${avgDurMin.toFixed(1).replace('.', ',')} min`;
-      document.getElementById('trip-table-counter').textContent = `${count} registros`;
+      document.getElementById('trip-kpi-dur-avg').textContent = `Prom.: ${avgDurMin.toFixed(1).replace('.', ',')} min`;
+      document.getElementById('trip-table-counter').textContent = `${count} filas`;
 
-      if (tripFilesLoaded.length > 0) {
-        document.getElementById('csv-trip-status').textContent = `✓ Activos ${tripRows.length} viajes (${tripFilesLoaded.join(', ')})`;
+      if ((d.tripFilesLoaded || []).length > 0) {
+        document.getElementById('csv-trip-status').textContent = `✓ ${allTrips.length} viajes (${d.tripFilesLoaded.join(', ')})`;
         const validDates = rows.map(r => r.ts).filter(ts => ts > 0);
         if (validDates.length > 0) {
-          document.getElementById('trip-kpi-rango').textContent = `${new Date(Math.min(...validDates)).toLocaleDateString('es-CL')} al ${new Date(Math.max(...validDates)).toLocaleDateString('es-CL')}`;
+          document.getElementById('trip-kpi-rango').textContent = `${new Date(Math.min(...validDates)).toLocaleDateString('es-CL')} – ${new Date(Math.max(...validDates)).toLocaleDateString('es-CL')}`;
         }
       } else {
-        document.getElementById('trip-kpi-rango').textContent = 'Sin período cargado';
+        document.getElementById('trip-kpi-rango').textContent = '-';
       }
 
       const sentidoMap = {};
       rows.forEach(r => {
-        const k = r.sentido || 'No especificado';
+        const k = r.sentido || 'N/A';
         if (!sentidoMap[k]) sentidoMap[k] = { count: 0, total: 0 };
         sentidoMap[k].count++;
         sentidoMap[k].total += Number(r.gananciaTotal) || 0;
       });
       const sentidoList = Object.entries(sentidoMap).sort((a, b) => b[1].total - a[1].total);
       const sentidoTbody = document.getElementById('trip-sentido-tbody');
-      sentidoTbody.innerHTML = '';
-      if (!sentidoList.length) {
-        sentidoTbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">Sube un archivo CSV para ver el desglose</td></tr>';
-      } else {
-        sentidoList.forEach(([name, info]) => {
-          const pct = totalGanancia > 0 ? (info.total / totalGanancia) * 100 : 0;
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-50';
-          tr.innerHTML = `
-            <td class="py-2 px-3 font-semibold text-slate-800">${name} <span class="text-xs font-normal text-slate-400">(${fmtPct(pct)})</span></td>
-            <td class="py-2 px-3 text-right text-slate-600">${info.count}</td>
-            <td class="py-2 px-3 text-right text-slate-600">${fmtCLP(info.total / info.count)}</td>
-            <td class="py-2 px-3 text-right font-bold text-slate-900">${fmtCLP(info.total)}</td>
-          `;
-          sentidoTbody.appendChild(tr);
-        });
-      }
+      sentidoTbody.innerHTML = sentidoList.length
+        ? sentidoList.map(([name, info]) => `<tr class="hover:bg-slate-50"><td class="py-2 px-3 font-semibold">${name} <span class="text-slate-400 font-normal">(${fmtPct(totalGanancia > 0 ? (info.total / totalGanancia) * 100 : 0)})</span></td><td class="py-2 px-3 text-right">${info.count}</td><td class="py-2 px-3 text-right">${fmtCLP(info.total / info.count)}</td><td class="py-2 px-3 text-right font-bold">${fmtCLP(info.total)}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">Sin datos</td></tr>';
 
       const pagoMap = {};
       rows.forEach(r => {
-        const k = r.metodoPago || 'No especificado';
+        const k = r.metodoPago || 'N/A';
         if (!pagoMap[k]) pagoMap[k] = { count: 0, efectivo: 0, total: 0 };
         pagoMap[k].count++;
         pagoMap[k].efectivo += Number(r.efectivo) || 0;
@@ -1888,95 +1755,35 @@
       });
       const pagoList = Object.entries(pagoMap).sort((a, b) => b[1].total - a[1].total);
       const pagoTbody = document.getElementById('trip-pago-tbody');
-      pagoTbody.innerHTML = '';
-      if (!pagoList.length) {
-        pagoTbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">Sube un archivo CSV para ver métodos de pago</td></tr>';
-      } else {
-        pagoList.forEach(([name, info]) => {
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-50';
-          tr.innerHTML = `
-            <td class="py-2 px-3 font-semibold text-slate-800">${name}</td>
-            <td class="py-2 px-3 text-right text-slate-600">${info.count}</td>
-            <td class="py-2 px-3 text-right text-amber-700">${fmtCLP(info.efectivo)}</td>
-            <td class="py-2 px-3 text-right font-bold text-slate-900">${fmtCLP(info.total)}</td>
-          `;
-          pagoTbody.appendChild(tr);
-        });
-      }
+      pagoTbody.innerHTML = pagoList.length
+        ? pagoList.map(([name, info]) => `<tr class="hover:bg-slate-50"><td class="py-2 px-3 font-semibold">${name}</td><td class="py-2 px-3 text-right">${info.count}</td><td class="py-2 px-3 text-right text-amber-700">${fmtCLP(info.efectivo)}</td><td class="py-2 px-3 text-right font-bold">${fmtCLP(info.total)}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">Sin datos</td></tr>';
 
       const hourOrder = ['Madrugada (00-04h)', 'Mañana (05-11h)', 'Tarde (12-17h)', 'Noche (18-23h)'];
       const hourMap = {};
       hourOrder.forEach(h => { hourMap[h] = 0; });
-      rows.forEach(r => {
-        if (hourMap[r.franja] !== undefined) hourMap[r.franja] += Number(r.gananciaTotal) || 0;
-      });
+      rows.forEach(r => { if (hourMap[r.franja] !== undefined) hourMap[r.franja] += Number(r.gananciaTotal) || 0; });
       renderTripHourChart(hourOrder, hourOrder.map(h => hourMap[h]));
 
-      const top5Tbody = document.getElementById('trip-top5-tbody');
-      top5Tbody.innerHTML = '';
       const top5 = [...rows].sort((a, b) => (Number(b.gananciaTotal) || 0) - (Number(a.gananciaTotal) || 0)).slice(0, 5);
-      if (!top5.length) {
-        top5Tbody.innerHTML = '<tr><td colspan="5" class="py-4 px-3 text-center text-slate-400">Sin carreras cargadas</td></tr>';
-      } else {
-        top5.forEach(r => {
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-50';
-          tr.innerHTML = `
-            <td class="py-1.5 px-2.5 font-mono text-slate-600">${r.ticket}</td>
-            <td class="py-1.5 px-2.5 text-slate-700">${r.fechaInicio}</td>
-            <td class="py-1.5 px-2.5 font-medium text-slate-800">${r.sentido}</td>
-            <td class="py-1.5 px-2.5 text-slate-600">${r.metodoPago}</td>
-            <td class="py-1.5 px-2.5 text-right font-bold text-emerald-700">${fmtCLP(r.gananciaTotal)}</td>
-          `;
-          top5Tbody.appendChild(tr);
-        });
-      }
+      document.getElementById('trip-top5-tbody').innerHTML = top5.length
+        ? top5.map(r => `<tr class="hover:bg-slate-50"><td class="py-1.5 px-2.5 font-mono text-slate-600">${r.ticket}</td><td class="py-1.5 px-2.5">${r.fechaInicio}</td><td class="py-1.5 px-2.5 font-medium">${r.sentido}</td><td class="py-1.5 px-2.5 text-slate-600">${r.metodoPago}</td><td class="py-1.5 px-2.5 text-right font-bold text-emerald-700">${fmtCLP(r.gananciaTotal)}</td></tr>`).join('')
+        : '<tr><td colspan="5" class="py-4 px-3 text-center text-slate-400">Sin datos</td></tr>';
 
-      const detailTbody = document.getElementById('trip-detail-tbody');
-      detailTbody.innerHTML = '';
-      if (!rows.length) {
-        detailTbody.innerHTML = '<tr><td colspan="7" class="py-4 px-3 text-center text-slate-400">No hay viajes cargados</td></tr>';
-      } else {
-        rows.forEach(r => {
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-50';
-          tr.innerHTML = `
-            <td class="py-1.5 px-2.5 font-mono text-slate-600">${r.ticket}</td>
-            <td class="py-1.5 px-2.5 text-slate-700">${r.fechaInicio}</td>
-            <td class="py-1.5 px-2.5 font-medium text-slate-800">${r.sentido}</td>
-            <td class="py-1.5 px-2.5 text-slate-600">${r.metodoPago}</td>
-            <td class="py-1.5 px-2.5 text-right text-amber-700">${fmtCLP(r.efectivo)}</td>
-            <td class="py-1.5 px-2.5 text-right text-slate-600">${fmtCLP(r.adicionales)}</td>
-            <td class="py-1.5 px-2.5 text-right font-bold text-slate-900">${fmtCLP(r.gananciaTotal)}</td>
-          `;
-          detailTbody.appendChild(tr);
-        });
-      }
+      document.getElementById('trip-detail-tbody').innerHTML = rows.length
+        ? rows.map(r => `<tr class="hover:bg-slate-50"><td class="py-1.5 px-2.5 font-mono text-slate-600">${r.ticket}</td><td class="py-1.5 px-2.5">${r.fechaInicio}</td><td class="py-1.5 px-2.5 font-medium">${r.sentido}</td><td class="py-1.5 px-2.5 text-slate-600">${r.metodoPago}</td><td class="py-1.5 px-2.5 text-right text-amber-700">${fmtCLP(r.efectivo)}</td><td class="py-1.5 px-2.5 text-right text-slate-600">${fmtCLP(r.adicionales)}</td><td class="py-1.5 px-2.5 text-right font-bold">${fmtCLP(r.gananciaTotal)}</td></tr>`).join('')
+        : '<tr><td colspan="7" class="py-4 px-3 text-center text-slate-400">Sin datos</td></tr>';
     }
 
     function renderTripHourChart(labels, values) {
       const container = document.getElementById('trip-hour-chart-container');
       if (!container) return;
-
       const maxVal = Math.max(...values, 1);
-      const bars = labels.map((lbl, i) => {
+      container.innerHTML = `<div class="space-y-3 py-2">${labels.map((lbl, i) => {
         const val = values[i] || 0;
         const pct = Math.round((val / maxVal) * 100);
-        return `
-          <div class="space-y-1">
-            <div class="flex justify-between text-xs">
-              <span class="font-semibold text-slate-700">${lbl}</span>
-              <span class="font-bold text-sky-700">${fmtCLP(val)}</span>
-            </div>
-            <div class="w-full bg-slate-100 rounded-full h-3">
-              <div class="bg-sky-500 h-3 rounded-full" style="width: ${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      container.innerHTML = `<div class="space-y-3 py-2">${bars}</div>`;
+        return `<div class="space-y-1"><div class="flex justify-between text-xs"><span class="font-semibold text-slate-700">${lbl}</span><span class="font-bold text-sky-700">${fmtCLP(val)}</span></div><div class="w-full bg-slate-100 rounded-full h-3"><div class="bg-sky-500 h-3 rounded-full" style="width:${pct}%"></div></div></div>`;
+      }).join('')}</div>`;
     }
 
     function exportHistoryCSV() {
@@ -1984,7 +1791,7 @@
       getSortedRecords(false).forEach(({ rec: r }) => {
         csv += `${r.mes};${r.neto};${r.comb};${r.tag};${(Number(r.comb) || 0) + (Number(r.tag) || 0)};${r.fijos}\n`;
       });
-      downloadCSV(csv, 'Registro_Mensual_Movil_6326.csv');
+      downloadCSV(csv, `Historial_${currentDriverId}.csv`);
     }
 
     function exportTableCSV() {
@@ -2006,9 +1813,7 @@
       const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
+      a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
     }
 
