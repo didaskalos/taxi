@@ -6,7 +6,6 @@
   <title>SUV TRANSFER SpA — Control Mensual, Liquidación y Carreras (Móvil 6.326)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .tab-active { border-bottom: 3px solid #2563eb; color: #1d4ed8; font-weight: 700; }
@@ -31,7 +30,6 @@
           </div>
         </div>
 
-        <!-- Selector de 3 Páginas -->
         <nav class="flex flex-wrap gap-3 sm:gap-5 border-t lg:border-t-0 pt-2 lg:pt-0">
           <button id="nav-page-1" type="button" onclick="switchPage(1)" class="tab-active py-2 px-1 text-sm flex items-center gap-2 transition">
             <span>📂</span>
@@ -57,7 +55,6 @@
          ===================================================================== -->
     <section id="page-1" class="space-y-6">
 
-      <!-- KPIs Históricos Acumulados y Promedios -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Producción Neta Acumulada</p>
@@ -81,12 +78,12 @@
         </div>
       </div>
 
-      <!-- Infografía Visual de Acumulados y Promedios -->
+      <!-- Infografía Visual -->
       <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-base font-bold text-slate-900">📊 Infografía Operativa: Acumulados y Promedios Históricos</h2>
-            <p class="text-xs text-slate-500">Resumen visual del comportamiento mensual del vehículo y distribución promedio del ingreso neto</p>
+            <p class="text-xs text-slate-500">Resumen del comportamiento mensual del vehículo y peso promedio sobre ingreso neto</p>
           </div>
           <span id="info-badge-equilibrio" class="text-xs bg-slate-100 text-slate-700 font-semibold px-3 py-1 rounded-full">
             Promedio Neto / Mes: $0
@@ -110,8 +107,8 @@
                 <span id="info-prom-tag" class="font-semibold text-slate-700">$0</span>
               </div>
               <div class="flex justify-between pt-1.5 border-t border-slate-200">
-                <span class="text-slate-600">Anticipos / Efectivo Prom.:</span>
-                <span id="info-prom-anticipo" class="font-semibold text-blue-700">$0</span>
+                <span class="text-slate-600">Gasto Variable Promedio:</span>
+                <span id="info-prom-var" class="font-semibold text-blue-700">$0</span>
               </div>
             </div>
           </div>
@@ -172,14 +169,13 @@
               </div>
             </div>
             <p id="info-margen-libre" class="text-xs font-bold text-emerald-700 mt-3 pt-2 border-t border-slate-200">
-              Remanente promedio antes de comisión: $0
+              Remanente prom. antes de comisión: $0
             </p>
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Columna Izquierda: Gastos Fijos Base + Carga de Liquidación -->
         <div class="lg:col-span-5 space-y-6">
 
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
@@ -214,7 +210,7 @@
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-bold text-slate-900">2. Ingresar Liquidación del Mes</h2>
-              <button type="button" onclick="resetDemoData()" class="text-xs text-blue-600 hover:underline">Restaurar Oct/Nov 2026</button>
+              <button type="button" onclick="resetDemoData()" class="text-xs text-blue-600 hover:underline">Restaurar CSV 2026</button>
             </div>
 
             <div id="drop-zone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-4 text-center cursor-pointer hover:bg-blue-50 transition">
@@ -253,13 +249,12 @@
           </div>
         </div>
 
-        <!-- Columna Derecha: Historial Mensual + Gráfico de Seguimiento -->
         <div class="lg:col-span-7 space-y-6">
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
                 <h2 class="text-base font-bold text-slate-900">Historial Mensual (Ordenado Cronológicamente)</h2>
-                <p class="text-xs text-slate-500">Carga o exporta tu CSV de respaldo sin perder información</p>
+                <p class="text-xs text-slate-500">Carga tu archivo CSV de respaldo para actualizar o restaurar períodos</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <input type="file" id="import-history-csv-input" accept=".csv,text/csv" class="hidden" onchange="handleImportHistoryCSV(event)" />
@@ -297,9 +292,7 @@
               <h3 class="text-sm font-bold text-slate-800">Evolución Mensual: Ingreso Neto vs. Combustible y TAG</h3>
               <span class="text-xs bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-medium">Ordenado por mes</span>
             </div>
-            <div class="h-64">
-              <canvas id="historyChart"></canvas>
-            </div>
+            <div id="history-chart-container" class="w-full overflow-x-auto"></div>
           </div>
         </div>
       </div>
@@ -324,7 +317,7 @@
               Simular 30,7% desde $3,4M
             </button>
             <button type="button" onclick="useHistoricalAvgVar()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg">
-              Usar % Variable Promedio Pág. 1 (<span id="btn-avg-pct">40,5%</span>)
+              Usar % Variable Promedio Pág. 1 (<span id="btn-avg-pct">36,9%</span>)
             </button>
           </div>
         </div>
@@ -352,7 +345,7 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">% Gasto Var. / Neto</label>
-            <input type="number" step="0.1" id="calc-var-pct" value="40.5" oninput="recalcPage2()" class="w-full border border-amber-400 bg-amber-50 rounded-lg px-2.5 py-1.5 font-bold text-amber-900" />
+            <input type="number" step="0.1" id="calc-var-pct" value="36.9" oninput="recalcPage2()" class="w-full border border-amber-400 bg-amber-50 rounded-lg px-2.5 py-1.5 font-bold text-amber-900" />
           </div>
         </div>
       </div>
@@ -382,13 +375,13 @@
           </div>
           <div class="bg-amber-50 p-3 rounded-lg border border-amber-200">
             <p class="text-xs text-amber-800 font-medium">Gastos Fijos + Var. Est.</p>
-            <p id="sim-gastos-totales" class="text-lg font-bold text-amber-900">$2.523.342</p>
-            <p id="sim-gastos-detalle" class="text-xs text-amber-800 mt-0.5">Fijos $948.370 + Var. $1.574.973</p>
+            <p id="sim-gastos-totales" class="text-lg font-bold text-amber-900">$2.383.247</p>
+            <p id="sim-gastos-detalle" class="text-xs text-amber-800 mt-0.5">Fijos $948.370 + Var. $1.434.877</p>
           </div>
           <div id="sim-util-box" class="bg-emerald-50 p-3 rounded-lg border border-emerald-200">
             <p class="text-xs text-emerald-800 font-medium">Utilidad Líquida Dueño</p>
-            <p id="sim-utilidad" class="text-lg font-extrabold text-emerald-900">$171.612</p>
-            <p id="sim-be-info" class="text-xs text-emerald-700 mt-0.5">Equilibrio: $2.888.876 netos</p>
+            <p id="sim-utilidad" class="text-lg font-extrabold text-emerald-900">$311.707</p>
+            <p id="sim-be-info" class="text-xs text-emerald-700 mt-0.5">Equilibrio: $2.927.068 netos</p>
           </div>
         </div>
       </div>
@@ -398,7 +391,7 @@
           <div>
             <h3 class="text-base font-bold text-slate-900">Tabla de Liquidación ($2.400.000 a $5.600.000 Netos — Tramos de $100.000)</h3>
             <p class="text-xs text-slate-500">
-              Costos Fijos aplicados: <strong id="lbl-tabla-fijos">$948.370</strong> • Gasto Variable aplicado: <strong id="lbl-tabla-var">40,5%</strong> sobre neto
+              Costos Fijos aplicados: <strong id="lbl-tabla-fijos">$948.370</strong> • Gasto Variable aplicado: <strong id="lbl-tabla-var">36,9%</strong> sobre neto
             </p>
           </div>
           <button type="button" onclick="exportTableCSV()" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg font-medium">
@@ -426,7 +419,7 @@
     </section>
 
     <!-- =====================================================================
-         PÁGINA 3: ANÁLISIS DE CARRERAS (ARCHIVOS CSV DE GANANCIAS CONDUCTOR)
+         PÁGINA 3: ANÁLISIS AVANZADO DE CARRERAS (ARCHIVOS CSV)
          ===================================================================== -->
     <section id="page-3" class="hidden space-y-6">
 
@@ -434,7 +427,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-base font-bold text-slate-900">🚕 Análisis Avanzado de Carreras y Servicios (CSV)</h2>
-            <p class="text-xs text-slate-500">Sube tu archivo de viajes (<code class="bg-slate-100 px-1.5 py-0.5 rounded">ganancias-conductor-AAAA-MM-....csv</code>) para analizar rentabilidad por sentido, pago, horario y duración</p>
+            <p class="text-xs text-slate-500">Sube tu archivo de viajes (<code class="bg-slate-100 px-1.5 py-0.5 rounded">ganancias-conductor-AAAA-MM-....csv</code>) para analizar sentidos, métodos de pago, franjas horarias y duración</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="sendTripTotalToCalc()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-semibold">
@@ -449,11 +442,10 @@
         <div id="csv-drop-zone" class="border-2 border-dashed border-emerald-300 bg-emerald-50/40 rounded-xl p-5 text-center cursor-pointer hover:bg-emerald-50 transition">
           <input type="file" id="csv-trip-input" accept=".csv,text/csv" multiple class="hidden" onchange="handleTripCsvUpload(event)" />
           <p class="text-sm font-semibold text-emerald-900">📊 Arrastra aquí uno o más CSV de carreras o haz clic para seleccionar</p>
-          <p class="text-xs text-slate-500 mt-1">Procesa automáticamente tickets, fechas de inicio/finalización, sentido, método de pago, efectivo, ganancia del viaje, adicionales y ganancia total</p>
+          <p class="text-xs text-slate-500 mt-1">Lee tickets, fechas de inicio/finalización, sentido del viaje, método de pago, efectivo recibido, ganancia del viaje, adicionales y ganancia total</p>
           <p id="csv-trip-status" class="text-xs font-semibold text-emerald-700 mt-2">Esperando archivo CSV...</p>
         </div>
 
-        <!-- Filtros Dinámicos de Carreras -->
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 text-xs">
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Filtrar por Sentido</label>
@@ -485,7 +477,6 @@
         </div>
       </div>
 
-      <!-- KPIs de Carreras -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Viajes Filtrados</p>
@@ -514,7 +505,6 @@
         </div>
       </div>
 
-      <!-- Tablas de Desglose: Sentido del Viaje y Método de Pago -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <h3 class="text-sm font-bold text-slate-900 mb-3">Desglose por Sentido del Viaje</h3>
@@ -551,13 +541,10 @@
         </div>
       </div>
 
-      <!-- Gráfico por Franja Horaria + Top 5 Carreras -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-6 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <h3 class="text-sm font-bold text-slate-900 mb-3">Ganancia por Franja Horaria</h3>
-          <div class="h-64">
-            <canvas id="tripHourChart"></canvas>
-          </div>
+          <div id="trip-hour-chart-container" class="w-full overflow-x-auto"></div>
         </div>
 
         <div class="lg:col-span-6 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
@@ -579,7 +566,6 @@
         </div>
       </div>
 
-      <!-- Detalle Completo de Carreras -->
       <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-sm font-bold text-slate-900">Detalle de Viajes Cargados</h3>
@@ -612,16 +598,22 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const STORAGE_KEY_RECORDS = 'suv_transfer_records_v3';
-    const STORAGE_KEY_FIXED = 'suv_transfer_fixed_v3';
-    const STORAGE_KEY_TRIPS = 'suv_transfer_trips_v3';
+    const STORAGE_KEY_RECORDS = 'suv_transfer_records_v4';
+    const STORAGE_KEY_FIXED = 'suv_transfer_fixed_v4';
+    const STORAGE_KEY_TRIPS = 'suv_transfer_trips_v4';
 
-    const LEGACY_RECORD_KEYS = ['suv_transfer_records_v2', 'suv_transfer_records_v1'];
-    const LEGACY_FIXED_KEYS = ['suv_transfer_fixed_v2', 'suv_transfer_fixed_v1'];
-
+    // Datos reales extraídos del CSV de respaldo (10 registros 2026)
     const DEFAULT_RECORDS = [
-      { id: 1, mes: 'Octubre 2026', neto: 3676170, comb: 784205, tag: 705024, anticipo: 635275, fijos: 948370 },
-      { id: 2, mes: 'Noviembre 2026', neto: 3888822, comb: 875000, tag: 700000, anticipo: 56005, fijos: 948370 }
+      { id: 101, mes: 'Enero 2026', neto: 2928011, comb: 457158, tag: 505458, anticipo: 0, fijos: 948370 },
+      { id: 102, mes: 'Febrero 2026', neto: 2978286, comb: 465165, tag: 497140, anticipo: 0, fijos: 945601 },
+      { id: 103, mes: 'Marzo 2026', neto: 3023217, comb: 504509, tag: 54415, anticipo: 0, fijos: 948370 },
+      { id: 104, mes: 'Mayo 2026', neto: 3001631, comb: 1048252, tag: 486129, anticipo: 0, fijos: 948370 },
+      { id: 105, mes: 'Julio 2026', neto: 3157308, comb: 645411, tag: 572575, anticipo: 0, fijos: 948370 },
+      { id: 106, mes: 'Agosto 2026', neto: 712183, comb: 219215, tag: 476827, anticipo: 0, fijos: 948370 },
+      { id: 107, mes: 'Septiembre 2026', neto: 4503277, comb: 863430, tag: 426081, anticipo: 0, fijos: 948370 },
+      { id: 108, mes: 'Octubre 2026', neto: 3676170, comb: 784205, tag: 705024, anticipo: 0, fijos: 948370 },
+      { id: 109, mes: 'Octubre 2026 (TAG $561.934)', neto: 3676170, comb: 784205, tag: 561934, anticipo: 0, fijos: 948370 },
+      { id: 110, mes: 'Noviembre 2026', neto: 3888822, comb: 875000, tag: 700000, anticipo: 56005, fijos: 948370 }
     ];
 
     const DEFAULT_FIXED = {
@@ -650,8 +642,6 @@
     let fixedCosts = { ...DEFAULT_FIXED };
     let tripRows = [];
     let tripFilesLoaded = [];
-    let historyChartInstance = null;
-    let tripHourChartInstance = null;
 
     function fmtCLP(num) {
       const val = Math.round(Number(num) || 0);
@@ -674,12 +664,12 @@
       const yearMatch = text.match(/\b(20\d{2})\b/);
       const year = yearMatch ? Number(yearMatch[1]) : 9999;
 
-      let month = 99;
       const slashOrDashMatch = text.match(/(?:^|[^\d])(0?[1-9]|1[0-2])[\/\-](20\d{2})(?:$|[^\d])/);
       if (slashOrDashMatch) {
         return Number(slashOrDashMatch[2]) * 100 + Number(slashOrDashMatch[1]);
       }
 
+      let month = 99;
       for (const [mName, mNum] of Object.entries(SPANISH_MONTHS)) {
         const rx = new RegExp(`(^|[^a-záéíóúñ])${mName}([^a-záéíóúñ]|$)`, 'i');
         if (rx.test(text)) {
@@ -687,7 +677,6 @@
           break;
         }
       }
-
       return year * 100 + month;
     }
 
@@ -701,20 +690,20 @@
     }
 
     function switchPage(pageNum) {
-      document.getElementById('page-1').classList.toggle('hidden', pageNum !== 1);
-      document.getElementById('page-2').classList.toggle('hidden', pageNum !== 2);
-      document.getElementById('page-3').classList.toggle('hidden', pageNum !== 3);
+      const p1 = document.getElementById('page-1');
+      const p2 = document.getElementById('page-2');
+      const p3 = document.getElementById('page-3');
 
-      const nav1 = document.getElementById('nav-page-1');
-      const nav2 = document.getElementById('nav-page-2');
-      const nav3 = document.getElementById('nav-page-3');
+      if (p1) p1.classList.toggle('hidden', pageNum !== 1);
+      if (p2) p2.classList.toggle('hidden', pageNum !== 2);
+      if (p3) p3.classList.toggle('hidden', pageNum !== 3);
 
       const inactiveClass = 'tab-inactive py-2 px-1 text-sm flex items-center gap-2 transition';
       const activeClass = 'tab-active py-2 px-1 text-sm flex items-center gap-2 transition';
 
-      nav1.className = pageNum === 1 ? activeClass : inactiveClass;
-      nav2.className = pageNum === 2 ? activeClass : inactiveClass;
-      nav3.className = pageNum === 3 ? activeClass : inactiveClass;
+      document.getElementById('nav-page-1').className = pageNum === 1 ? activeClass : inactiveClass;
+      document.getElementById('nav-page-2').className = pageNum === 2 ? activeClass : inactiveClass;
+      document.getElementById('nav-page-3').className = pageNum === 3 ? activeClass : inactiveClass;
 
       if (pageNum === 1) {
         renderHistory();
@@ -727,53 +716,36 @@
       }
     }
 
-    function loadSavedWithMigration() {
-      let loadedRecords = null;
-      for (const key of [STORAGE_KEY_RECORDS, ...LEGACY_RECORD_KEYS]) {
-        const raw = localStorage.getItem(key);
-        if (raw) {
-          try {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              loadedRecords = parsed;
-              break;
-            }
-          } catch (e) {}
-        }
-      }
-
-      let loadedFixed = null;
-      for (const key of [STORAGE_KEY_FIXED, ...LEGACY_FIXED_KEYS]) {
-        const raw = localStorage.getItem(key);
-        if (raw) {
-          try {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') {
-              loadedFixed = parsed;
-              break;
-            }
-          } catch (e) {}
-        }
-      }
-
-      const rawTrips = localStorage.getItem(STORAGE_KEY_TRIPS);
-      if (rawTrips) {
-        try {
-          const parsed = JSON.parse(rawTrips);
-          if (parsed && Array.isArray(parsed.rows)) {
-            tripRows = parsed.rows;
-            tripFilesLoaded = parsed.files || [];
-          }
-        } catch (e) {}
-      }
-
-      records = loadedRecords || [...DEFAULT_RECORDS];
-      fixedCosts = { ...DEFAULT_FIXED, ...(loadedFixed || {}) };
-    }
-
     function initApp() {
-      loadSavedWithMigration();
-      saveData();
+      try {
+        const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
+        const savedFixed = localStorage.getItem(STORAGE_KEY_FIXED);
+        const savedTrips = localStorage.getItem(STORAGE_KEY_TRIPS);
+
+        if (savedRecords) {
+          const parsed = JSON.parse(savedRecords);
+          records = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_RECORDS];
+        } else {
+          records = [...DEFAULT_RECORDS];
+        }
+
+        if (savedFixed) {
+          fixedCosts = { ...DEFAULT_FIXED, ...JSON.parse(savedFixed) };
+        } else {
+          fixedCosts = { ...DEFAULT_FIXED };
+        }
+
+        if (savedTrips) {
+          const tParsed = JSON.parse(savedTrips);
+          if (tParsed && Array.isArray(tParsed.rows)) {
+            tripRows = tParsed.rows;
+            tripFilesLoaded = tParsed.files || [];
+          }
+        }
+      } catch (e) {
+        records = [...DEFAULT_RECORDS];
+        fixedCosts = { ...DEFAULT_FIXED };
+      }
 
       document.getElementById('fix-leasing').value = fixedCosts.leasing;
       document.getElementById('fix-seguro').value = fixedCosts.seguro;
@@ -818,7 +790,7 @@
         return {
           count: 0, totalNeto: 0, totalComb: 0, totalTag: 0, totalVar: 0, totalAnticipo: 0, totalFijos: 0,
           avgNeto: 0, avgComb: 0, avgTag: 0, avgVarClp: 0, avgAnticipo: 0,
-          avgVarPct: 40.5, avgCombPct: 21.9, avgTagPct: 18.6, avgFijosPct: 0
+          avgVarPct: 36.9, avgCombPct: 21.1, avgTagPct: 15.8, avgFijosPct: 0
         };
       }
 
@@ -933,7 +905,7 @@
       document.getElementById('info-prom-neto').textContent = fmtCLP(stats.avgNeto);
       document.getElementById('info-prom-comb').textContent = fmtCLP(stats.avgComb);
       document.getElementById('info-prom-tag').textContent = fmtCLP(stats.avgTag);
-      document.getElementById('info-prom-anticipo').textContent = fmtCLP(stats.avgAnticipo);
+      document.getElementById('info-prom-var').textContent = fmtCLP(stats.avgVarClp);
 
       document.getElementById('info-tot-bruto').textContent = fmtCLP(stats.totalNeto / 0.75);
       document.getElementById('info-tot-comb').textContent = fmtCLP(stats.totalComb);
@@ -954,57 +926,801 @@
     }
 
     function renderHistoryChart(orderedRecords) {
-      const ctx = document.getElementById('historyChart');
-      if (!ctx || !window.Chart) return;
+      const container = document.getElementById('history-chart-container');
+      if (!container) return;
 
-      if (historyChartInstance) {
-        historyChartInstance.destroy();
+      const data = Array.isArray(orderedRecords) ? orderedRecords : getSortedRecords().map(x => x.rec);
+      if (!data.length) {
+        container.innerHTML = '<p class="text-xs text-slate-400 py-8 text-center">Sin datos para graficar</p>';
+        return;
       }
 
-      const dataToPlot = Array.isArray(orderedRecords) ? orderedRecords : getSortedRecords().map(x => x.rec);
+      const maxVal = Math.max(...data.map(r => Math.max(Number(r.neto) || 0, (Number(r.comb) || 0) + (Number(r.tag) || 0))), 1);
+      const colWidth = 68;
+      const svgWidth = Math.max(520, data.length * colWidth + 60);
+      const svgHeight = 220;
+      const plotTop = 20;
+      const plotBottom = 175;
+      const plotH = plotBottom - plotTop;
 
-      historyChartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: dataToPlot.map(r => r.mes),
-          datasets: [
-            {
-              label: 'Producción Neta App',
-              data: dataToPlot.map(r => Number(r.neto) || 0),
-              backgroundColor: '#2563eb',
-              borderRadius: 6
-            },
-            {
-              label: 'Combustible',
-              data: dataToPlot.map(r => Number(r.comb) || 0),
-              backgroundColor: '#f59e0b',
-              borderRadius: 6
-            },
-            {
-              label: 'Autopistas TAG',
-              data: dataToPlot.map(r => Number(r.tag) || 0),
-              backgroundColor: '#64748b',
-              borderRadius: 6
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
-          },
-          scales: {
-            y: {
-              ticks: {
-                callback: v => '$' + (v / 1000000).toFixed(1) + 'M'
-              }
-            }
-          }
-        }
-      });
+      const barsHtml = data.map((r, i) => {
+        const neto = Number(r.neto) || 0;
+        const comb = Number(r.comb) || 0;
+        const tag = Number(r.tag) || 0;
+        const hNeto = Math.round((neto / maxVal) * plotH);
+        const hComb = Math.round((comb / maxVal) * plotH);
+        const hTag = Math.round((tag / maxVal) * plotH);
+
+        const xBase = 40 + i * colWidth;
+        const yNeto = plotBottom - hNeto;
+        const yComb = plotBottom - hComb;
+        const yTag = yComb - hTag;
+
+        const shortLabel = String(r.mes).replace(/\s*20\d{2}.*/, '').slice(0, 8);
+
+        return `
+          <g>
+            <rect x="${xBase}" y="${yNeto}" width="18" height="${hNeto}" rx="3" fill="#2563eb">
+              <title>${r.mes} — Neto: ${fmtCLP(neto)}</title>
+            </rect>
+            <rect x="${xBase + 22}" y="${yComb}" width="18" height="${hComb}" rx="3" fill="#f59e0b">
+              <title>${r.mes} — Combustible: ${fmtCLP(comb)}</title>
+            </rect>
+            <rect x="${xBase + 22}" y="${yTag}" width="18" height="${hTag}" rx="3" fill="#64748b">
+              <title>${r.mes} — TAG: ${fmtCLP(tag)}</title>
+            </rect>
+            <text x="${xBase + 20}" y="195" text-anchor="middle" font-size="10" fill="#475569">${shortLabel}</text>
+          </g>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-56">
+          <line x1="30" y1="${plotBottom}" x2="${svgWidth - 10}" y2="${plotBottom}" stroke="#cbd5e1" stroke-width="1.5" />
+          ${barsHtml}
+        </svg>
+        <div class="flex flex-wrap gap-4 text-xs text-slate-600 mt-2">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-600 inline-block"></span>Neto App</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span>Combustible</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-500 inline-block"></span>TAG (apilado)</span>
+        </div>
+      `;
     }
 
     function addMonthlyRecord() {
       const mes = document.getElementById('in-mes').value.trim() || `Mes ${records.length + 1}`;
       const neto = Number(document.getElementById('in-neto').value) || 0;
+      const comb = Number(document.getElementById('in-comb').value) || 0;
+      const tag = Number(document.getElementById('in-tag').value) || 0;
+      const anticipo = Number(document.getElementById('in-anticipo').value) || 0;
+
+      if (neto <= 0) {
+        alert('Ingresa un monto válido de Producción Neta App.');
+        return;
+      }
+
+      records.push({
+        id: Date.now(),
+        mes,
+        neto,
+        comb,
+        tag,
+        anticipo,
+        fijos: getTotalFixed()
+      });
+
+      saveData();
+      renderHistory();
+      useHistoricalAvgVar();
+
+      document.getElementById('in-mes').value = '';
+      document.getElementById('in-neto').value = '';
+      document.getElementById('in-comb').value = '';
+      document.getElementById('in-tag').value = '';
+      document.getElementById('in-anticipo').value = '0';
+    }
+
+    function deleteRecord(index) {
+      records.splice(index, 1);
+      saveData();
+      renderHistory();
+      useHistoricalAvgVar();
+    }
+
+    function resetDemoData() {
+      records = [...DEFAULT_RECORDS];
+      fixedCosts = { ...DEFAULT_FIXED };
+      document.getElementById('fix-leasing').value = fixedCosts.leasing;
+      document.getElementById('fix-seguro').value = fixedCosts.seguro;
+      document.getElementById('fix-tarjeta').value = fixedCosts.tarjeta;
+      document.getElementById('fix-mant').value = fixedCosts.mant;
+      saveData();
+      updateFixedCosts(false);
+      renderHistory();
+      useHistoricalAvgVar();
+    }
+
+    function parseMoneyToken(str) {
+      if (!str) return 0;
+      const cleaned = String(str).replace(/[^\d.,-]/g, '').trim();
+      if (!cleaned) return 0;
+      return Math.round(Number(cleaned.replace(/\./g, '').replace(',', '.'))) || 0;
+    }
+
+    function splitCsvLine(line, delimiter) {
+      const result = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === delimiter && !inQuotes) {
+          result.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur.trim());
+      return result;
+    }
+
+    function detectDelimiter(headerLine) {
+      const commas = (headerLine.match(/,/g) || []).length;
+      const semis = (headerLine.match(/;/g) || []).length;
+      return semis > commas ? ';' : ',';
+    }
+
+    async function handleImportHistoryCSV(e) {
+      const file = e.target && e.target.files && e.target.files[0];
+      if (!file) return;
+      const fb = document.getElementById('history-csv-feedback');
+      fb.classList.remove('hidden');
+
+      try {
+        const text = await file.text();
+        const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) {
+          fb.textContent = 'El archivo CSV no contiene filas de datos.';
+          return;
+        }
+
+        const delim = detectDelimiter(lines[0]);
+        const headers = splitCsvLine(lines[0], delim).map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
+
+        const idxMes = headers.findIndex(h => h.includes('periodo') || h.includes('período') || h.includes('mes'));
+        const idxNeto = headers.findIndex(h => h.includes('neto'));
+        const idxComb = headers.findIndex(h => h.includes('comb'));
+        const idxTag = headers.findIndex(h => h.includes('tag'));
+        const idxFijos = headers.findIndex(h => h.includes('fijo'));
+        const idxAnt = headers.findIndex(h => h.includes('anticipo') || h.includes('efectivo'));
+
+        const importedList = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = splitCsvLine(lines[i], delim).map(c => c.replace(/^"|"$/g, '').trim());
+          if (!cols.length) continue;
+
+          const baseMes = idxMes >= 0 && cols[idxMes] ? cols[idxMes] : `Período ${i}`;
+          const neto = idxNeto >= 0 ? parseMoneyToken(cols[idxNeto]) : 0;
+          const comb = idxComb >= 0 ? parseMoneyToken(cols[idxComb]) : 0;
+          const tag = idxTag >= 0 ? parseMoneyToken(cols[idxTag]) : 0;
+          const fijos = idxFijos >= 0 && parseMoneyToken(cols[idxFijos]) > 0 ? parseMoneyToken(cols[idxFijos]) : getTotalFixed();
+          const anticipo = idxAnt >= 0 ? parseMoneyToken(cols[idxAnt]) : 0;
+
+          if (neto > 0) {
+            const already = importedList.some(item => item.mes.toLowerCase() === baseMes.toLowerCase());
+            const finalMes = already ? `${baseMes} (TAG ${fmtCLP(tag)})` : baseMes;
+            importedList.push({
+              id: Date.now() + i,
+              mes: finalMes,
+              neto,
+              comb,
+              tag,
+              anticipo,
+              fijos
+            });
+          }
+        }
+
+        if (importedList.length > 0) {
+          records = importedList;
+          saveData();
+          renderHistory();
+          useHistoricalAvgVar();
+          fb.textContent = `✓ Respaldo cargado: ${importedList.length} registros importados desde ${file.name}.`;
+        }
+      } catch (err) {
+        fb.textContent = 'No se pudo leer el CSV de historial.';
+      }
+      e.target.value = '';
+    }
+
+    // PDF
+    const dropZone = document.getElementById('drop-zone');
+    dropZone.addEventListener('click', () => document.getElementById('pdf-input').click());
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('bg-blue-100'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('bg-blue-100'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('bg-blue-100');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        processPdfFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    function handlePdfUpload(e) {
+      if (e.target && e.target.files && e.target.files.length) {
+        processPdfFile(e.target.files[0]);
+      }
+    }
+
+    async function processPdfFile(file) {
+      const statusEl = document.getElementById('pdf-status');
+      statusEl.classList.remove('hidden', 'text-rose-700');
+      statusEl.classList.add('text-emerald-700');
+      statusEl.textContent = 'Leyendo archivo PDF...';
+
+      if (!window.pdfjsLib) {
+        statusEl.classList.remove('text-emerald-700');
+        statusEl.classList.add('text-rose-700');
+        statusEl.textContent = 'Librería PDF no disponible. Completa los campos manualmente.';
+        return;
+      }
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let combinedText = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          combinedText += content.items.map(item => item.str).join(' ') + '\n';
+        }
+        const normalized = combinedText.replace(/\s+/g, ' ');
+        const extractAfterLabel = (patterns) => {
+          for (const rx of patterns) {
+            const m = normalized.match(rx);
+            if (m && m[1]) {
+              const val = parseMoneyToken(m[1]);
+              if (val > 0) return val;
+            }
+          }
+          return 0;
+        };
+        const neto = extractAfterLabel([/Total\s+Ingresos\s+del\s+Mes[^$\d-]*\$?\s*([\d.,]+)/i, /Producci[oó]n\s+mensual\s+enlace[^$\d-]*\$?\s*([\d.,]+)/i]);
+        const comb = extractAfterLabel([/Copec[^$\d\n]{0,30}\$?\s*([\d.,]+)/i, /Combustible[^$\d\n]{0,30}\$?\s*([\d.,]+)/i]);
+        const periodoMatch = normalized.match(/(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Octubre|Noviembre|Diciembre)\s*(?:de\s*)?(20\d{2})/i);
+        if (periodoMatch) document.getElementById('in-mes').value = `${periodoMatch[1]} ${periodoMatch[2]}`;
+        if (neto > 0) document.getElementById('in-neto').value = neto;
+        if (comb > 0) document.getElementById('in-comb').value = comb;
+        statusEl.textContent = `✓ PDF leído: Neto ${fmtCLP(neto)} | Combustible ${fmtCLP(comb)}`;
+      } catch (err) {
+        statusEl.classList.remove('text-emerald-700');
+        statusEl.classList.add('text-rose-700');
+        statusEl.textContent = 'No se pudo extraer texto del PDF. Ingresa los montos manualmente.';
+      }
+    }
+
+    // Página 2
+    function useHistoricalAvgVar() {
+      const stats = getHistoricalStats();
+      document.getElementById('calc-var-pct').value = stats.avgVarPct.toFixed(1);
+      recalcPage2();
+    }
+
+    function applyPresetRules(type) {
+      if (type === 'estandar') {
+        document.getElementById('calc-pct-1').value = '26.7';
+        document.getElementById('calc-meta-1').value = '3750000';
+        document.getElementById('calc-pct-2').value = '30.7';
+        document.getElementById('calc-meta-2').value = '4500000';
+        document.getElementById('calc-pct-3').value = '33.3';
+      } else if (type === '34m') {
+        document.getElementById('calc-pct-1').value = '26.7';
+        document.getElementById('calc-meta-1').value = '3400000';
+        document.getElementById('calc-pct-2').value = '30.7';
+        document.getElementById('calc-meta-2').value = '4500000';
+        document.getElementById('calc-pct-3').value = '33.3';
+      }
+      recalcPage2();
+    }
+
+    function getAppliedPct(neto) {
+      const p1 = Number(document.getElementById('calc-pct-1').value) || 0;
+      const m1 = Number(document.getElementById('calc-meta-1').value) || 0;
+      const p2 = Number(document.getElementById('calc-pct-2').value) || 0;
+      const m2 = Number(document.getElementById('calc-meta-2').value) || 0;
+      const p3 = Number(document.getElementById('calc-pct-3').value) || 0;
+      if (neto >= m2) return p3;
+      if (neto >= m1) return p2;
+      return p1;
+    }
+
+    function loadMonthIntoSim() {
+      const selectEl = document.getElementById('select-month-sim');
+      if (!selectEl) return;
+      const idx = Number(selectEl.value);
+      if (idx < 0 || idx >= records.length) return;
+      const rec = records[idx];
+      document.getElementById('sim-neto').value = Number(rec.neto) || 0;
+      document.getElementById('sim-anticipo').value = Number(rec.anticipo) || 0;
+      updateSingleSim();
+    }
+
+    function updateSingleSim() {
+      const neto = Number(document.getElementById('sim-neto').value) || 0;
+      const anticipo = Number(document.getElementById('sim-anticipo').value) || 0;
+      const varPct = (Number(document.getElementById('calc-var-pct').value) || 0) / 100;
+      const fijos = getTotalFixed();
+
+      const pctCond = getAppliedPct(neto);
+      const comision = neto * (pctCond / 100);
+      const transferir = comision - anticipo;
+      const gastoVar = neto * varPct;
+      const gastosTotales = fijos + gastoVar;
+      const utilidad = neto - comision - gastosTotales;
+      const margenContrib = 1 - (pctCond / 100) - varPct;
+      const breakEven = margenContrib > 0 ? fijos / margenContrib : 0;
+
+      document.getElementById('sim-pct-applied').textContent = fmtPct(pctCond);
+      document.getElementById('sim-comision').textContent = fmtCLP(comision);
+      document.getElementById('sim-transferir').textContent = fmtCLP(transferir);
+      document.getElementById('sim-gastos-totales').textContent = fmtCLP(gastosTotales);
+      document.getElementById('sim-gastos-detalle').textContent = `Fijos ${fmtCLP(fijos)} + Var. ${fmtCLP(gastoVar)}`;
+      document.getElementById('sim-utilidad').textContent = fmtCLP(utilidad);
+      document.getElementById('sim-be-info').textContent = margenContrib > 0
+        ? `Equilibrio en tramo: ${fmtCLP(breakEven)} netos`
+        : 'Margen negativo en este tramo';
+
+      const utilBox = document.getElementById('sim-util-box');
+      if (utilidad < 0) {
+        utilBox.className = 'bg-rose-50 p-3 rounded-lg border border-rose-200';
+        document.getElementById('sim-utilidad').className = 'text-lg font-extrabold text-rose-800';
+      } else {
+        utilBox.className = 'bg-emerald-50 p-3 rounded-lg border border-emerald-200';
+        document.getElementById('sim-utilidad').className = 'text-lg font-extrabold text-emerald-900';
+      }
+    }
+
+    function recalcPage2() {
+      const tbody = document.getElementById('schedule-tbody');
+      if (!tbody) return;
+
+      const varPct = (Number(document.getElementById('calc-var-pct').value) || 0) / 100;
+      const fijos = getTotalFixed();
+      const m1 = Number(document.getElementById('calc-meta-1').value) || 0;
+      const m2 = Number(document.getElementById('calc-meta-2').value) || 0;
+
+      document.getElementById('lbl-tabla-fijos').textContent = fmtCLP(fijos);
+      document.getElementById('lbl-tabla-var').textContent = fmtPct(varPct * 100);
+
+      tbody.innerHTML = '';
+
+      for (let neto = 2400000; neto <= 5600000; neto += 100000) {
+        const bruto = neto / 0.75;
+        const pctNeto = getAppliedPct(neto);
+        const pctBruto = pctNeto * 0.75;
+        const pagoCond = neto * (pctNeto / 100);
+        const gastoVar = neto * varPct;
+        const utilidad = neto - pagoCond - gastoVar - fijos;
+        const isMilestone = (neto === m1 || neto === m2 || (neto - 100000 < m1 && neto > m1) || (neto - 100000 < m2 && neto > m2));
+
+        const tr = document.createElement('tr');
+        tr.className = isMilestone ? 'bg-blue-50/70 font-semibold' : 'hover:bg-slate-50';
+        const utilClass = utilidad < 0 ? 'text-rose-600 font-bold' : 'text-emerald-700 font-bold';
+
+        tr.innerHTML = `
+          <td class="py-2 px-3 text-slate-900">${fmtCLP(neto)}</td>
+          <td class="py-2 px-3 text-right text-slate-500">${fmtCLP(bruto)}</td>
+          <td class="py-2 px-3 text-center">
+            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-semibold">${fmtPct(pctNeto)}</span>
+            <span class="text-xs text-slate-400">(${fmtPct(pctBruto)})</span>
+          </td>
+          <td class="py-2 px-3 text-right text-blue-800 font-medium">${fmtCLP(pagoCond)}</td>
+          <td class="py-2 px-3 text-right text-amber-700">${fmtCLP(gastoVar)}</td>
+          <td class="py-2 px-3 text-right text-slate-500">${fmtCLP(fijos)}</td>
+          <td class="py-2 px-3 text-right ${utilClass}">${fmtCLP(utilidad)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      updateSingleSim();
+    }
+
+    // Página 3: Carreras CSV
+    const csvDropZone = document.getElementById('csv-drop-zone');
+    csvDropZone.addEventListener('click', () => document.getElementById('csv-trip-input').click());
+    csvDropZone.addEventListener('dragover', e => { e.preventDefault(); csvDropZone.classList.add('bg-emerald-100'); });
+    csvDropZone.addEventListener('dragleave', () => csvDropZone.classList.remove('bg-emerald-100'));
+    csvDropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      csvDropZone.classList.remove('bg-emerald-100');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        processTripCsvFiles(Array.from(e.dataTransfer.files));
+      }
+    });
+
+    function handleTripCsvUpload(e) {
+      if (e.target && e.target.files && e.target.files.length) {
+        processTripCsvFiles(Array.from(e.target.files));
+      }
+    }
+
+    function parseTripDate(str) {
+      if (!str) return null;
+      const cleaned = String(str).trim();
+      const m = cleaned.match(/([a-záéíóúñ]+)\.?\s+(\d{1,2})\s+(20\d{2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/i);
+      if (m) {
+        const mKey = m[1].toLowerCase().replace('.', '');
+        const monthNum = SPANISH_MONTHS[mKey];
+        if (monthNum) {
+          return new Date(Number(m[3]), monthNum - 1, Number(m[2]), Number(m[4]), Number(m[5]), Number(m[6] || 0));
+        }
+      }
+      const d = new Date(cleaned);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function getHourBucket(dateObj) {
+      if (!dateObj || Number.isNaN(dateObj.getTime())) return 'Sin hora';
+      const h = dateObj.getHours();
+      if (h >= 5 && h < 12) return 'Mañana (05-11h)';
+      if (h >= 12 && h < 18) return 'Tarde (12-17h)';
+      if (h >= 18 && h <= 23) return 'Noche (18-23h)';
+      return 'Madrugada (00-04h)';
+    }
+
+    async function processTripCsvFiles(files) {
+      const statusEl = document.getElementById('csv-trip-status');
+      statusEl.textContent = 'Procesando archivo(s) CSV...';
+      let addedCount = 0;
+
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim().length > 0);
+          if (lines.length < 2) continue;
+
+          const delim = detectDelimiter(lines[0]);
+          const headers = splitCsvLine(lines[0], delim).map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
+
+          const idxTicket = headers.findIndex(h => h.includes('ticket'));
+          const idxInicio = headers.findIndex(h => h.includes('fecha de inicio') || h.includes('inicio'));
+          const idxFin = headers.findIndex(h => h.includes('fecha de finalizacion') || h.includes('finalización') || h.includes('fin'));
+          const idxSentido = headers.findIndex(h => h.includes('sentido'));
+          const idxPago = headers.findIndex(h => h.includes('metodo de pago') || h.includes('método de pago') || h.includes('pago'));
+          const idxEfectivo = headers.findIndex(h => h.includes('efectivo'));
+          const idxViaje = headers.findIndex(h => h.includes('ganancia del viaje'));
+          const idxAdic = headers.findIndex(h => h.includes('adicional'));
+          const idxTotal = headers.findIndex(h => h.includes('ganancia total'));
+
+          for (let i = 1; i < lines.length; i++) {
+            const cols = splitCsvLine(lines[i], delim).map(c => c.replace(/^"|"$/g, '').trim());
+            if (cols.length < 4) continue;
+
+            const efectivo = idxEfectivo >= 0 ? parseMoneyToken(cols[idxEfectivo]) : 0;
+            const gananciaViaje = idxViaje >= 0 ? parseMoneyToken(cols[idxViaje]) : 0;
+            const adicionales = idxAdic >= 0 ? parseMoneyToken(cols[idxAdic]) : 0;
+            const totalRaw = idxTotal >= 0 ? parseMoneyToken(cols[idxTotal]) : 0;
+            const gananciaTotal = totalRaw > 0 ? totalRaw : (gananciaViaje + adicionales);
+
+            const fechaInicioStr = idxInicio >= 0 ? cols[idxInicio] : '';
+            const fechaFinStr = idxFin >= 0 ? cols[idxFin] : '';
+            const dtStart = parseTripDate(fechaInicioStr);
+            const dtEnd = parseTripDate(fechaFinStr);
+            const durMin = (dtStart && dtEnd && dtEnd >= dtStart) ? Math.max(1, (dtEnd.getTime() - dtStart.getTime()) / 60000) : 0;
+
+            tripRows.push({
+              archivo: file.name,
+              ticket: idxTicket >= 0 ? cols[idxTicket] : `#${i}`,
+              fechaInicio: fechaInicioStr,
+              ts: dtStart ? dtStart.getTime() : 0,
+              durMin,
+              franja: getHourBucket(dtStart),
+              sentido: (idxSentido >= 0 && cols[idxSentido]) ? cols[idxSentido] : 'No especificado',
+              metodoPago: (idxPago >= 0 && cols[idxPago]) ? cols[idxPago] : 'No especificado',
+              efectivo,
+              gananciaViaje,
+              adicionales,
+              gananciaTotal
+            });
+            addedCount++;
+          }
+
+          if (!tripFilesLoaded.includes(file.name)) tripFilesLoaded.push(file.name);
+        } catch (err) {}
+      }
+
+      tripRows.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      saveData();
+      populateTripFilterOptions();
+      renderTripAnalysis();
+      if (addedCount > 0) {
+        statusEl.textContent = `✓ Cargados ${addedCount} viajes desde: ${tripFilesLoaded.join(', ')}`;
+      }
+    }
+
+    function populateTripFilterOptions() {
+      const selSentido = document.getElementById('filter-sentido');
+      const selPago = document.getElementById('filter-pago');
+      if (!selSentido || !selPago) return;
+
+      const curSentido = selSentido.value || 'ALL';
+      const curPago = selPago.value || 'ALL';
+      const sentidos = [...new Set(tripRows.map(r => r.sentido).filter(Boolean))].sort();
+      const pagos = [...new Set(tripRows.map(r => r.metodoPago).filter(Boolean))].sort();
+
+      selSentido.innerHTML = '<option value="ALL">Todos los sentidos</option>';
+      sentidos.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        if (s === curSentido) opt.selected = true;
+        selSentido.appendChild(opt);
+      });
+
+      selPago.innerHTML = '<option value="ALL">Todos los métodos</option>';
+      pagos.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        if (p === curPago) opt.selected = true;
+        selPago.appendChild(opt);
+      });
+    }
+
+    function resetTripFilters() {
+      document.getElementById('filter-sentido').value = 'ALL';
+      document.getElementById('filter-pago').value = 'ALL';
+      document.getElementById('filter-franja').value = 'ALL';
+      renderTripAnalysis();
+    }
+
+    function getFilteredTrips() {
+      const fSentido = document.getElementById('filter-sentido')?.value || 'ALL';
+      const fPago = document.getElementById('filter-pago')?.value || 'ALL';
+      const fFranja = document.getElementById('filter-franja')?.value || 'ALL';
+
+      return tripRows.filter(r => {
+        if (fSentido !== 'ALL' && r.sentido !== fSentido) return false;
+        if (fPago !== 'ALL' && r.metodoPago !== fPago) return false;
+        if (fFranja !== 'ALL' && r.franja !== fFranja) return false;
+        return true;
+      });
+    }
+
+    function clearTripAnalysis() {
+      tripRows = [];
+      tripFilesLoaded = [];
+      saveData();
+      resetTripFilters();
+      populateTripFilterOptions();
+      document.getElementById('csv-trip-status').textContent = 'Esperando archivo CSV...';
+      renderTripAnalysis();
+    }
+
+    function sendTripTotalToCalc() {
+      const filtered = getFilteredTrips();
+      const total = filtered.reduce((acc, r) => acc + (Number(r.gananciaTotal) || 0), 0);
+      const efTotal = filtered.reduce((acc, r) => acc + (Number(r.efectivo) || 0), 0);
+      if (total <= 0) {
+        alert('Primero carga un archivo CSV de carreras con ganancia total.');
+        return;
+      }
+      document.getElementById('sim-neto').value = Math.round(total);
+      document.getElementById('sim-anticipo').value = Math.round(efTotal);
+      switchPage(2);
+      recalcPage2();
+    }
+
+    function renderTripAnalysis() {
+      const rows = getFilteredTrips();
+      const count = rows.length;
+      const totalGanancia = rows.reduce((acc, r) => acc + (Number(r.gananciaTotal) || 0), 0);
+      const totalViaje = rows.reduce((acc, r) => acc + (Number(r.gananciaViaje) || 0), 0);
+      const totalAdic = rows.reduce((acc, r) => acc + (Number(r.adicionales) || 0), 0);
+      const totalEfectivo = rows.reduce((acc, r) => acc + (Number(r.efectivo) || 0), 0);
+      const efTrips = rows.filter(r => (Number(r.efectivo) || 0) > 0 || String(r.metodoPago).toLowerCase().includes('efectivo')).length;
+      const avgTicket = count > 0 ? totalGanancia / count : 0;
+
+      const sortedAmounts = rows.map(r => Number(r.gananciaTotal) || 0).sort((a, b) => a - b);
+      let medianTicket = 0;
+      if (sortedAmounts.length > 0) {
+        const mid = Math.floor(sortedAmounts.length / 2);
+        medianTicket = sortedAmounts.length % 2 !== 0 ? sortedAmounts[mid] : (sortedAmounts[mid - 1] + sortedAmounts[mid]) / 2;
+      }
+
+      const validDurRows = rows.filter(r => (Number(r.durMin) || 0) > 0);
+      const totalDurMin = validDurRows.reduce((acc, r) => acc + Number(r.durMin), 0);
+      const totalGananciaDur = validDurRows.reduce((acc, r) => acc + (Number(r.gananciaTotal) || 0), 0);
+      const avgDurMin = validDurRows.length > 0 ? totalDurMin / validDurRows.length : 0;
+      const ratePerMin = totalDurMin > 0 ? totalGananciaDur / totalDurMin : 0;
+
+      document.getElementById('trip-kpi-count').textContent = count.toLocaleString('es-CL');
+      document.getElementById('trip-kpi-total').textContent = fmtCLP(totalGanancia);
+      document.getElementById('trip-kpi-base-add').textContent = `Viajes: ${fmtCLP(totalViaje)} | Adic.: ${fmtCLP(totalAdic)}`;
+      document.getElementById('trip-kpi-avg').textContent = fmtCLP(avgTicket);
+      document.getElementById('trip-kpi-median').textContent = `Mediana: ${fmtCLP(medianTicket)}`;
+      document.getElementById('trip-kpi-efectivo').textContent = fmtCLP(totalEfectivo);
+      document.getElementById('trip-kpi-ef-count').textContent = `${efTrips} ${efTrips === 1 ? 'viaje en efectivo' : 'viajes en efectivo'}`;
+      document.getElementById('trip-kpi-rate-min').textContent = `${fmtCLP(ratePerMin)} / min`;
+      document.getElementById('trip-kpi-dur-avg').textContent = `Duración prom.: ${avgDurMin.toFixed(1).replace('.', ',')} min`;
+      document.getElementById('trip-table-counter').textContent = `${count} registros`;
+
+      if (tripFilesLoaded.length > 0) {
+        document.getElementById('csv-trip-status').textContent = `✓ Activos ${tripRows.length} viajes (${tripFilesLoaded.join(', ')})`;
+        const validDates = rows.map(r => r.ts).filter(ts => ts > 0);
+        if (validDates.length > 0) {
+          document.getElementById('trip-kpi-rango').textContent = `${new Date(Math.min(...validDates)).toLocaleDateString('es-CL')} al ${new Date(Math.max(...validDates)).toLocaleDateString('es-CL')}`;
+        }
+      } else {
+        document.getElementById('trip-kpi-rango').textContent = 'Sin período cargado';
+      }
+
+      const sentidoMap = {};
+      rows.forEach(r => {
+        const k = r.sentido || 'No especificado';
+        if (!sentidoMap[k]) sentidoMap[k] = { count: 0, total: 0 };
+        sentidoMap[k].count++;
+        sentidoMap[k].total += Number(r.gananciaTotal) || 0;
+      });
+      const sentidoList = Object.entries(sentidoMap).sort((a, b) => b[1].total - a[1].total);
+      const sentidoTbody = document.getElementById('trip-sentido-tbody');
+      sentidoTbody.innerHTML = '';
+      if (!sentidoList.length) {
+        sentidoTbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">Sube un archivo CSV para ver el desglose</td></tr>';
+      } else {
+        sentidoList.forEach(([name, info]) => {
+          const pct = totalGanancia > 0 ? (info.total / totalGanancia) * 100 : 0;
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50';
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-semibold text-slate-800">${name} <span class="text-xs font-normal text-slate-400">(${fmtPct(pct)})</span></td>
+            <td class="py-2 px-3 text-right text-slate-600">${info.count}</td>
+            <td class="py-2 px-3 text-right text-slate-600">${fmtCLP(info.total / info.count)}</td>
+            <td class="py-2 px-3 text-right font-bold text-slate-900">${fmtCLP(info.total)}</td>
+          `;
+          sentidoTbody.appendChild(tr);
+        });
+      }
+
+      const pagoMap = {};
+      rows.forEach(r => {
+        const k = r.metodoPago || 'No especificado';
+        if (!pagoMap[k]) pagoMap[k] = { count: 0, efectivo: 0, total: 0 };
+        pagoMap[k].count++;
+        pagoMap[k].efectivo += Number(r.efectivo) || 0;
+        pagoMap[k].total += Number(r.gananciaTotal) || 0;
+      });
+      const pagoList = Object.entries(pagoMap).sort((a, b) => b[1].total - a[1].total);
+      const pagoTbody = document.getElementById('trip-pago-tbody');
+      pagoTbody.innerHTML = '';
+      if (!pagoList.length) {
+        pagoTbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">Sube un archivo CSV para ver métodos de pago</td></tr>';
+      } else {
+        pagoList.forEach(([name, info]) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50';
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-semibold text-slate-800">${name}</td>
+            <td class="py-2 px-3 text-right text-slate-600">${info.count}</td>
+            <td class="py-2 px-3 text-right text-amber-700">${fmtCLP(info.efectivo)}</td>
+            <td class="py-2 px-3 text-right font-bold text-slate-900">${fmtCLP(info.total)}</td>
+          `;
+          pagoTbody.appendChild(tr);
+        });
+      }
+
+      const hourOrder = ['Madrugada (00-04h)', 'Mañana (05-11h)', 'Tarde (12-17h)', 'Noche (18-23h)'];
+      const hourMap = {};
+      hourOrder.forEach(h => { hourMap[h] = 0; });
+      rows.forEach(r => {
+        if (hourMap[r.franja] !== undefined) hourMap[r.franja] += Number(r.gananciaTotal) || 0;
+      });
+      renderTripHourChart(hourOrder, hourOrder.map(h => hourMap[h]));
+
+      const top5Tbody = document.getElementById('trip-top5-tbody');
+      top5Tbody.innerHTML = '';
+      const top5 = [...rows].sort((a, b) => (Number(b.gananciaTotal) || 0) - (Number(a.gananciaTotal) || 0)).slice(0, 5);
+      if (!top5.length) {
+        top5Tbody.innerHTML = '<tr><td colspan="5" class="py-4 px-3 text-center text-slate-400">Sin carreras cargadas</td></tr>';
+      } else {
+        top5.forEach(r => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50';
+          tr.innerHTML = `
+            <td class="py-1.5 px-2.5 font-mono text-slate-600">${r.ticket}</td>
+            <td class="py-1.5 px-2.5 text-slate-700">${r.fechaInicio}</td>
+            <td class="py-1.5 px-2.5 font-medium text-slate-800">${r.sentido}</td>
+            <td class="py-1.5 px-2.5 text-slate-600">${r.metodoPago}</td>
+            <td class="py-1.5 px-2.5 text-right font-bold text-emerald-700">${fmtCLP(r.gananciaTotal)}</td>
+          `;
+          top5Tbody.appendChild(tr);
+        });
+      }
+
+      const detailTbody = document.getElementById('trip-detail-tbody');
+      detailTbody.innerHTML = '';
+      if (!rows.length) {
+        detailTbody.innerHTML = '<tr><td colspan="7" class="py-4 px-3 text-center text-slate-400">No hay viajes cargados</td></tr>';
+      } else {
+        rows.forEach(r => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50';
+          tr.innerHTML = `
+            <td class="py-1.5 px-2.5 font-mono text-slate-600">${r.ticket}</td>
+            <td class="py-1.5 px-2.5 text-slate-700">${r.fechaInicio}</td>
+            <td class="py-1.5 px-2.5 font-medium text-slate-800">${r.sentido}</td>
+            <td class="py-1.5 px-2.5 text-slate-600">${r.metodoPago}</td>
+            <td class="py-1.5 px-2.5 text-right text-amber-700">${fmtCLP(r.efectivo)}</td>
+            <td class="py-1.5 px-2.5 text-right text-slate-600">${fmtCLP(r.adicionales)}</td>
+            <td class="py-1.5 px-2.5 text-right font-bold text-slate-900">${fmtCLP(r.gananciaTotal)}</td>
+          `;
+          detailTbody.appendChild(tr);
+        });
+      }
+    }
+
+    function renderTripHourChart(labels, values) {
+      const container = document.getElementById('trip-hour-chart-container');
+      if (!container) return;
+
+      const maxVal = Math.max(...values, 1);
+      const bars = labels.map((lbl, i) => {
+        const val = values[i] || 0;
+        const pct = Math.round((val / maxVal) * 100);
+        const shortLbl = lbl.replace(/\s*\(.*\)/, '');
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="font-semibold text-slate-700">${lbl}</span>
+              <span class="font-bold text-sky-700">${fmtCLP(val)}</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-3">
+              <div class="bg-sky-500 h-3 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `<div class="space-y-3 py-2">${bars}</div>`;
+    }
+
+    function exportHistoryCSV() {
+      let csv = 'Periodo;Produccion_Neta_App;Combustible;TAG;Total_Variable;Gastos_Fijos\n';
+      getSortedRecords().forEach(({ rec: r }) => {
+        csv += `${r.mes};${r.neto};${r.comb};${r.tag};${(Number(r.comb) || 0) + (Number(r.tag) || 0)};${r.fijos}\n`;
+      });
+      downloadCSV(csv, 'Registro_Mensual_Movil_6326.csv');
+    }
+
+    function exportTableCSV() {
+      const varPct = (Number(document.getElementById('calc-var-pct').value) || 0) / 100;
+      const fijos = getTotalFixed();
+      let csv = 'Ganancia_App_Neto;Produccion_Bruta_Est;Pct_Neto;Pago_Conductor;Gasto_Variable_Est;Gastos_Fijos;Utilidad_Liquida_Dueno\n';
+      for (let neto = 2400000; neto <= 5600000; neto += 100000) {
+        const bruto = Math.round(neto / 0.75);
+        const pctNeto = getAppliedPct(neto);
+        const pagoCond = Math.round(neto * (pctNeto / 100));
+        const gastoVar = Math.round(neto * varPct);
+        const utilidad = neto - pagoCond - gastoVar - fijos;
+        csv += `${neto};${bruto};${pctNeto.toFixed(1)}%;${pagoCond};${gastoVar};${fijos};${utilidad}\n`;
+      }
+      downloadCSV(csv, 'Tabla_Liquidacion_2.4M_a_5.6M.csv');
+    }
+
+    function downloadCSV(content, filename) {
+      const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
