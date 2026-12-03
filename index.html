@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SUV TRANSFER SpA — Control Mensual y Liquidación (Móvil 6.326)</title>
+  <title>SUV TRANSFER SpA — Control Mensual, Liquidación y Carreras (Móvil 6.326)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -17,22 +17,22 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Barra de Navegación Principal (2 Páginas) -->
+  <!-- Barra de Navegación Principal (3 Páginas) -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
         <div class="flex items-center gap-3">
           <div class="bg-blue-600 text-white font-bold px-3 py-1.5 rounded-lg text-sm tracking-wide">
             MÓVIL 6.326
           </div>
           <div>
             <h1 class="text-lg font-bold text-slate-900 leading-tight">SUV TRANSFER SpA</h1>
-            <p class="text-xs text-slate-500">Patente KDFG16-C • Gestión Financiera y Liquidación</p>
+            <p class="text-xs text-slate-500">Patente KDFG16-C • Gestión Financiera, Liquidación y Carreras</p>
           </div>
         </div>
 
-        <!-- Selector de Páginas -->
-        <nav class="flex gap-6 border-t md:border-t-0 pt-2 md:pt-0">
+        <!-- Selector de 3 Páginas -->
+        <nav class="flex flex-wrap gap-4 sm:gap-6 border-t lg:border-t-0 pt-2 lg:pt-0">
           <button id="nav-page-1" type="button" onclick="switchPage(1)" class="tab-active py-2 px-1 text-sm flex items-center gap-2 transition">
             <span>📂</span>
             <span>Página 1: Registro Mensual e Infografía</span>
@@ -40,6 +40,10 @@
           <button id="nav-page-2" type="button" onclick="switchPage(2)" class="tab-inactive py-2 px-1 text-sm flex items-center gap-2 transition">
             <span>🧮</span>
             <span>Página 2: Calculadora y Tabla ($2,4M – $5,6M)</span>
+          </button>
+          <button id="nav-page-3" type="button" onclick="switchPage(3)" class="tab-inactive py-2 px-1 text-sm flex items-center gap-2 transition">
+            <span>🚕</span>
+            <span>Página 3: Análisis de Carreras (CSV)</span>
           </button>
         </nav>
       </div>
@@ -260,7 +264,7 @@
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
-                <h2 class="text-base font-bold text-slate-900">Historial Mensual y Seguimiento de Variables</h2>
+                <h2 class="text-base font-bold text-slate-900">Historial Mensual (Ordenado Cronológicamente)</h2>
                 <p class="text-xs text-slate-500">El promedio histórico de Combustible + TAG alimenta automáticamente la Página 2</p>
               </div>
               <button type="button" onclick="exportHistoryCSV()" class="text-xs bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg font-medium">
@@ -289,7 +293,10 @@
 
           <!-- Gráfico de Evolución de Gastos Variables -->
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <h3 class="text-sm font-bold text-slate-800 mb-3">Evolución Mensual: Ingreso Neto vs. Combustible y TAG</h3>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-800">Evolución Mensual: Ingreso Neto vs. Combustible y TAG</h3>
+              <span class="text-xs bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-medium">Ordenado por mes</span>
+            </div>
             <div class="h-64">
               <canvas id="historyChart"></canvas>
             </div>
@@ -421,6 +428,136 @@
       </div>
     </section>
 
+    <!-- =====================================================================
+         PÁGINA 3: ANÁLISIS DE CARRERAS (ARCHIVOS CSV DE GANANCIAS CONDUCTOR)
+         ===================================================================== -->
+    <section id="page-3" class="hidden space-y-6">
+
+      <!-- Carga de Archivo CSV de Carreras -->
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">🚕 Análisis de Carreras y Servicios por Archivo CSV</h2>
+            <p class="text-xs text-slate-500">Sube tu planilla de viajes (ej. <code class="bg-slate-100 px-1.5 py-0.5 rounded">ganancias-conductor-2026-11-....csv</code>) para auditar sentidos, métodos de pago y horarios</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="sendTripTotalToCalc()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-semibold">
+              Enviar Ganancia Total a Pág. 2
+            </button>
+            <button type="button" onclick="clearTripAnalysis()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium border border-slate-300">
+              Limpiar Archivo
+            </button>
+          </div>
+        </div>
+
+        <div id="csv-drop-zone" class="border-2 border-dashed border-emerald-300 bg-emerald-50/40 rounded-xl p-5 text-center cursor-pointer hover:bg-emerald-50 transition">
+          <input type="file" id="csv-trip-input" accept=".csv,text/csv" multiple class="hidden" onchange="handleTripCsvUpload(event)" />
+          <p class="text-sm font-semibold text-emerald-900">📊 Arrastra aquí tu CSV de carreras o haz clic para seleccionar</p>
+          <p class="text-xs text-slate-500 mt-1">Lee columnas: Número de ticket, Fecha de inicio, Sentido del viaje, Método de pago, Efectivo recibido, Ganancia del viaje, Adicionales y Ganancia total</p>
+          <p id="csv-trip-status" class="text-xs font-semibold text-emerald-700 mt-2">Esperando archivo CSV...</p>
+        </div>
+      </div>
+
+      <!-- KPIs de Carreras -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Viajes</p>
+          <p id="trip-kpi-count" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+          <p id="trip-kpi-rango" class="text-xs text-slate-500 mt-1">Sin período cargado</p>
+        </div>
+        <div class="bg-blue-50 p-4 rounded-xl border border-blue-200 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-blue-700">Ganancia Total</p>
+          <p id="trip-kpi-total" class="text-2xl font-extrabold text-blue-900 mt-1">$0</p>
+          <p id="trip-kpi-base-add" class="text-xs text-blue-700 mt-1">Viajes: $0 | Adic.: $0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ticket Promedio</p>
+          <p id="trip-kpi-avg" class="text-2xl font-bold text-slate-900 mt-1">$0</p>
+          <p class="text-xs text-slate-500 mt-1">Por carrera registrada</p>
+        </div>
+        <div class="bg-amber-50 p-4 rounded-xl border border-amber-200 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-amber-800">Efectivo Recibido</p>
+          <p id="trip-kpi-efectivo" class="text-2xl font-bold text-amber-900 mt-1">$0</p>
+          <p id="trip-kpi-ef-count" class="text-xs text-amber-800 mt-1">0 viajes en efectivo</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Mayor Sentido</p>
+          <p id="trip-kpi-top-sentido" class="text-lg font-bold text-emerald-700 mt-1">-</p>
+          <p id="trip-kpi-top-sentido-sub" class="text-xs text-slate-500 mt-1">Participación: 0,0%</p>
+        </div>
+      </div>
+
+      <!-- Tablas de Desglose: Sentido del Viaje y Método de Pago -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Desglose por Sentido del Viaje</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2 px-3 font-semibold">Sentido</th>
+                  <th class="py-2 px-3 font-semibold text-right">Viajes</th>
+                  <th class="py-2 px-3 font-semibold text-right">Promedio</th>
+                  <th class="py-2 px-3 font-semibold text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody id="trip-sentido-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Desglose por Método de Pago</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2 px-3 font-semibold">Método de Pago</th>
+                  <th class="py-2 px-3 font-semibold text-right">Viajes</th>
+                  <th class="py-2 px-3 font-semibold text-right">Efectivo</th>
+                  <th class="py-2 px-3 font-semibold text-right">Ganancia Total</th>
+                </tr>
+              </thead>
+              <tbody id="trip-pago-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico por Franja Horaria y Detalle de Carreras -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Ganancia por Franja Horaria</h3>
+          <div class="h-64">
+            <canvas id="tripHourChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Detalle de Viajes Cargados</h3>
+            <span id="trip-table-counter" class="text-xs text-slate-500">0 registros</span>
+          </div>
+          <div class="overflow-x-auto max-h-64 overflow-y-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 bg-slate-100 text-slate-700 border-b border-slate-200">
+                <tr>
+                  <th class="py-2 px-2.5 font-semibold">Ticket</th>
+                  <th class="py-2 px-2.5 font-semibold">Fecha Inicio</th>
+                  <th class="py-2 px-2.5 font-semibold">Sentido</th>
+                  <th class="py-2 px-2.5 font-semibold">Método</th>
+                  <th class="py-2 px-2.5 font-semibold text-right">Efectivo</th>
+                  <th class="py-2 px-2.5 font-semibold text-right">Ganancia</th>
+                </tr>
+              </thead>
+              <tbody id="trip-detail-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
   </main>
 
   <script>
@@ -428,8 +565,12 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const STORAGE_KEY_RECORDS = 'suv_transfer_records_v2';
-    const STORAGE_KEY_FIXED = 'suv_transfer_fixed_v2';
+    const STORAGE_KEY_RECORDS = 'suv_transfer_records_v3';
+    const STORAGE_KEY_FIXED = 'suv_transfer_fixed_v3';
+    const STORAGE_KEY_TRIPS = 'suv_transfer_trips_v3';
+
+    const LEGACY_RECORD_KEYS = ['suv_transfer_records_v2', 'suv_transfer_records_v1'];
+    const LEGACY_FIXED_KEYS = ['suv_transfer_fixed_v2', 'suv_transfer_fixed_v1'];
 
     const DEFAULT_RECORDS = [
       { id: 1, mes: 'Octubre 2026', neto: 3676170, comb: 784205, tag: 705024, anticipo: 635275, fijos: 948370 },
@@ -443,9 +584,27 @@
       mant: 100000
     };
 
+    const SPANISH_MONTHS = {
+      enero: 1, ene: 1,
+      febrero: 2, feb: 2,
+      marzo: 3, mar: 3,
+      abril: 4, abr: 4,
+      mayo: 5, may: 5,
+      junio: 6, jun: 6,
+      julio: 7, jul: 7,
+      agosto: 8, ago: 8,
+      septiembre: 9, setiembre: 9, sep: 9, set: 9,
+      octubre: 10, oct: 10,
+      noviembre: 11, nov: 11,
+      diciembre: 12, dic: 12
+    };
+
     let records = [];
     let fixedCosts = { ...DEFAULT_FIXED };
+    let tripRows = [];
+    let tripFilesLoaded = [];
     let historyChartInstance = null;
+    let tripHourChartInstance = null;
 
     function fmtCLP(num) {
       const val = Math.round(Number(num) || 0);
@@ -463,37 +622,115 @@
              (Number(fixedCosts.mant) || 0);
     }
 
+    // Clave cronológica para ordenar períodos automáticamente por mes y año
+    function getPeriodSortKey(label) {
+      const text = String(label || '').toLowerCase().trim();
+      const yearMatch = text.match(/\b(20\d{2})\b/);
+      const year = yearMatch ? Number(yearMatch[1]) : 9999;
+
+      let month = 99;
+      const slashOrDashMatch = text.match(/(?:^|[^\d])(0?[1-9]|1[0-2])[\/\-](20\d{2})(?:$|[^\d])/);
+      if (slashOrDashMatch) {
+        return Number(slashOrDashMatch[2]) * 100 + Number(slashOrDashMatch[1]);
+      }
+
+      for (const [mName, mNum] of Object.entries(SPANISH_MONTHS)) {
+        const rx = new RegExp(`(^|[^a-záéíóúñ])${mName}([^a-záéíóúñ]|$)`, 'i');
+        if (rx.test(text)) {
+          month = mNum;
+          break;
+        }
+      }
+
+      return year * 100 + month;
+    }
+
+    function getSortedRecords() {
+      return [...records].map((rec, originalIdx) => ({ rec, originalIdx })).sort((a, b) => {
+        const ka = getPeriodSortKey(a.rec.mes);
+        const kb = getPeriodSortKey(b.rec.mes);
+        if (ka !== kb) return ka - kb;
+        return a.originalIdx - b.originalIdx;
+      });
+    }
+
     function switchPage(pageNum) {
       document.getElementById('page-1').classList.toggle('hidden', pageNum !== 1);
       document.getElementById('page-2').classList.toggle('hidden', pageNum !== 2);
+      document.getElementById('page-3').classList.toggle('hidden', pageNum !== 3);
 
       const nav1 = document.getElementById('nav-page-1');
       const nav2 = document.getElementById('nav-page-2');
+      const nav3 = document.getElementById('nav-page-3');
+
+      const inactiveClass = 'tab-inactive py-2 px-1 text-sm flex items-center gap-2 transition';
+      const activeClass = 'tab-active py-2 px-1 text-sm flex items-center gap-2 transition';
+
+      nav1.className = pageNum === 1 ? activeClass : inactiveClass;
+      nav2.className = pageNum === 2 ? activeClass : inactiveClass;
+      nav3.className = pageNum === 3 ? activeClass : inactiveClass;
 
       if (pageNum === 1) {
-        nav1.className = 'tab-active py-2 px-1 text-sm flex items-center gap-2 transition';
-        nav2.className = 'tab-inactive py-2 px-1 text-sm flex items-center gap-2 transition';
         renderHistory();
-      } else {
-        nav2.className = 'tab-active py-2 px-1 text-sm flex items-center gap-2 transition';
-        nav1.className = 'tab-inactive py-2 px-1 text-sm flex items-center gap-2 transition';
+      } else if (pageNum === 2) {
         syncMonthSelector();
         recalcPage2();
+      } else if (pageNum === 3) {
+        renderTripAnalysis();
+      }
+    }
+
+    function loadSavedWithMigration() {
+      let loadedRecords = null;
+      for (const key of [STORAGE_KEY_RECORDS, ...LEGACY_RECORD_KEYS]) {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              loadedRecords = parsed;
+              break;
+            }
+          } catch (e) {}
+        }
+      }
+
+      let loadedFixed = null;
+      for (const key of [STORAGE_KEY_FIXED, ...LEGACY_FIXED_KEYS]) {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              loadedFixed = parsed;
+              break;
+            }
+          } catch (e) {}
+        }
+      }
+
+      let loadedTrips = null;
+      const rawTrips = localStorage.getItem(STORAGE_KEY_TRIPS);
+      if (rawTrips) {
+        try {
+          const parsed = JSON.parse(rawTrips);
+          if (parsed && Array.isArray(parsed.rows)) {
+            loadedTrips = parsed;
+          }
+        } catch (e) {}
+      }
+
+      records = loadedRecords || [...DEFAULT_RECORDS];
+      fixedCosts = { ...DEFAULT_FIXED, ...(loadedFixed || {}) };
+      if (loadedTrips) {
+        tripRows = loadedTrips.rows;
+        tripFilesLoaded = loadedTrips.files || [];
       }
     }
 
     function initApp() {
-      try {
-        const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
-        const savedFixed = localStorage.getItem(STORAGE_KEY_FIXED);
-        records = savedRecords ? JSON.parse(savedRecords) : [...DEFAULT_RECORDS];
-        fixedCosts = savedFixed ? JSON.parse(savedFixed) : { ...DEFAULT_FIXED };
-      } catch (e) {
-        records = [...DEFAULT_RECORDS];
-        fixedCosts = { ...DEFAULT_FIXED };
-      }
-
-      if (!Array.isArray(records)) records = [...DEFAULT_RECORDS];
+      loadSavedWithMigration();
+      saveData();
 
       document.getElementById('fix-leasing').value = fixedCosts.leasing;
       document.getElementById('fix-seguro').value = fixedCosts.seguro;
@@ -504,14 +741,16 @@
       renderHistory();
       useHistoricalAvgVar();
       recalcPage2();
+      renderTripAnalysis();
     }
 
     function saveData() {
       try {
         localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
         localStorage.setItem(STORAGE_KEY_FIXED, JSON.stringify(fixedCosts));
+        localStorage.setItem(STORAGE_KEY_TRIPS, JSON.stringify({ rows: tripRows, files: tripFilesLoaded }));
       } catch (e) {
-        // Ignorar errores de almacenamiento privado
+        // Ignorar si excede cuota o modo privado
       }
     }
 
@@ -580,13 +819,14 @@
         return;
       }
 
-      records.forEach((r, idx) => {
+      const sorted = getSortedRecords();
+      sorted.forEach(({ rec, originalIdx }, pos) => {
         const opt = document.createElement('option');
-        opt.value = idx;
-        opt.textContent = `${r.mes} (${fmtCLP(r.neto)})`;
+        opt.value = originalIdx;
+        opt.textContent = `${rec.mes} (${fmtCLP(rec.neto)})`;
         if (prevIdx >= 0 && prevIdx < records.length) {
-          if (idx === prevIdx) opt.selected = true;
-        } else if (idx === records.length - 1) {
+          if (originalIdx === prevIdx) opt.selected = true;
+        } else if (pos === sorted.length - 1) {
           opt.selected = true;
         }
         selectSim.appendChild(opt);
@@ -598,7 +838,9 @@
       const tfoot = document.getElementById('history-tfoot');
       tbody.innerHTML = '';
 
-      records.forEach((r, idx) => {
+      const sorted = getSortedRecords();
+
+      sorted.forEach(({ rec: r, originalIdx: idx }) => {
         const neto = Number(r.neto) || 0;
         const comb = Number(r.comb) || 0;
         const tag = Number(r.tag) || 0;
@@ -637,7 +879,6 @@
         </tr>
       `;
 
-      // KPIs
       document.getElementById('kpi-total-neto').textContent = fmtCLP(stats.totalNeto);
       document.getElementById('kpi-meses-count').textContent = `${stats.count} ${stats.count === 1 ? 'mes registrado' : 'meses registrados'}`;
       document.getElementById('kpi-total-var').textContent = fmtCLP(stats.totalVar);
@@ -646,7 +887,6 @@
       document.getElementById('kpi-desglose-pct').textContent = `Comb: ${fmtPct(stats.avgCombPct)} | TAG: ${fmtPct(stats.avgTagPct)}`;
       document.getElementById('btn-avg-pct').textContent = fmtPct(stats.avgVarPct);
 
-      // Infografía
       document.getElementById('info-badge-equilibrio').textContent = `Promedio Neto / Mes: ${fmtCLP(stats.avgNeto)}`;
       document.getElementById('info-prom-neto').textContent = fmtCLP(stats.avgNeto);
       document.getElementById('info-prom-comb').textContent = fmtCLP(stats.avgComb);
@@ -668,10 +908,10 @@
       const remanenteProm = stats.avgNeto - stats.avgVarClp - getTotalFixed();
       document.getElementById('info-margen-libre').textContent = `Remanente prom. antes de comisión: ${fmtCLP(remanenteProm)}`;
 
-      renderHistoryChart();
+      renderHistoryChart(sorted.map(item => item.rec));
     }
 
-    function renderHistoryChart() {
+    function renderHistoryChart(orderedRecords) {
       const ctx = document.getElementById('historyChart');
       if (!ctx || !window.Chart) return;
 
@@ -679,26 +919,28 @@
         historyChartInstance.destroy();
       }
 
+      const dataToPlot = Array.isArray(orderedRecords) ? orderedRecords : getSortedRecords().map(x => x.rec);
+
       historyChartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: records.map(r => r.mes),
+          labels: dataToPlot.map(r => r.mes),
           datasets: [
             {
               label: 'Producción Neta App',
-              data: records.map(r => Number(r.neto) || 0),
+              data: dataToPlot.map(r => Number(r.neto) || 0),
               backgroundColor: '#2563eb',
               borderRadius: 6
             },
             {
               label: 'Combustible',
-              data: records.map(r => Number(r.comb) || 0),
+              data: dataToPlot.map(r => Number(r.comb) || 0),
               backgroundColor: '#f59e0b',
               borderRadius: 6
             },
             {
               label: 'Autopistas TAG',
-              data: records.map(r => Number(r.tag) || 0),
+              data: dataToPlot.map(r => Number(r.tag) || 0),
               backgroundColor: '#64748b',
               borderRadius: 6
             }
@@ -774,7 +1016,7 @@
       useHistoricalAvgVar();
     }
 
-    // Lector de PDF mejorado y tolerante a variaciones de formato
+    // Lector de PDF
     const dropZone = document.getElementById('drop-zone');
     dropZone.addEventListener('click', () => document.getElementById('pdf-input').click());
     dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('bg-blue-100'); });
@@ -797,10 +1039,6 @@
       if (!str) return 0;
       const cleaned = String(str).replace(/[^\d.,-]/g, '').trim();
       if (!cleaned) return 0;
-      // Formato chileno: puntos como miles (ej: 3.676.170) o coma decimal
-      if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
-        return Math.round(Number(cleaned.replace(/\./g, '').replace(',', '.'))) || 0;
-      }
       return Math.round(Number(cleaned.replace(/\./g, '').replace(',', '.'))) || 0;
     }
 
@@ -864,7 +1102,6 @@
           /Petroleo|Petr[oó]leo[^$\d\n]{0,20}\$?\s*([\d.,]+)/i
         ]);
 
-        // Sumar líneas asociadas a TAG / autopistas
         let tagSum = 0;
         const tagLineMatches = [...combinedText.matchAll(/.*\b(tag|autopista|costanera|vespucio|ruta\s*78|maipo|central)\b.*/gi)];
         if (tagLineMatches.length > 0) {
@@ -1037,9 +1274,340 @@
       updateSingleSim();
     }
 
+    // =========================================================================
+    // PÁGINA 3: ANÁLISIS DE CARRERAS (CSV)
+    // =========================================================================
+    const csvDropZone = document.getElementById('csv-drop-zone');
+    csvDropZone.addEventListener('click', () => document.getElementById('csv-trip-input').click());
+    csvDropZone.addEventListener('dragover', e => { e.preventDefault(); csvDropZone.classList.add('bg-emerald-100'); });
+    csvDropZone.addEventListener('dragleave', () => csvDropZone.classList.remove('bg-emerald-100'));
+    csvDropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      csvDropZone.classList.remove('bg-emerald-100');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        processTripCsvFiles(Array.from(e.dataTransfer.files));
+      }
+    });
+
+    function handleTripCsvUpload(e) {
+      if (e.target && e.target.files && e.target.files.length) {
+        processTripCsvFiles(Array.from(e.target.files));
+      }
+    }
+
+    function splitCsvLine(line, delimiter) {
+      const result = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === delimiter && !inQuotes) {
+          result.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur.trim());
+      return result;
+    }
+
+    function detectDelimiter(headerLine) {
+      const commas = (headerLine.match(/,/g) || []).length;
+      const semis = (headerLine.match(/;/g) || []).length;
+      return semis > commas ? ';' : ',';
+    }
+
+    function parseTripDate(str) {
+      if (!str) return null;
+      const cleaned = String(str).trim();
+      const m = cleaned.match(/([a-záéíóúñ]+)\.?\s+(\d{1,2})\s+(20\d{2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/i);
+      if (m) {
+        const mKey = m[1].toLowerCase().replace('.', '');
+        const monthNum = SPANISH_MONTHS[mKey];
+        if (monthNum) {
+          return new Date(
+            Number(m[3]),
+            monthNum - 1,
+            Number(m[2]),
+            Number(m[4]),
+            Number(m[5]),
+            Number(m[6] || 0)
+          );
+        }
+      }
+      const d = new Date(cleaned);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function getHourBucket(dateObj) {
+      if (!dateObj || Number.isNaN(dateObj.getTime())) return 'Sin hora';
+      const h = dateObj.getHours();
+      if (h >= 5 && h < 12) return 'Mañana (05-11h)';
+      if (h >= 12 && h < 18) return 'Tarde (12-17h)';
+      if (h >= 18 && h <= 23) return 'Noche (18-23h)';
+      return 'Madrugada (00-04h)';
+    }
+
+    async function processTripCsvFiles(files) {
+      const statusEl = document.getElementById('csv-trip-status');
+      statusEl.textContent = 'Procesando archivo(s) CSV...';
+
+      let addedCount = 0;
+
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim().length > 0);
+          if (lines.length < 2) continue;
+
+          const delim = detectDelimiter(lines[0]);
+          const headers = splitCsvLine(lines[0], delim).map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
+
+          const idxTicket = headers.findIndex(h => h.includes('ticket'));
+          const idxInicio = headers.findIndex(h => h.includes('fecha de inicio') || h.includes('inicio'));
+          const idxSentido = headers.findIndex(h => h.includes('sentido'));
+          const idxPago = headers.findIndex(h => h.includes('metodo de pago') || h.includes('método de pago') || h.includes('pago'));
+          const idxEfectivo = headers.findIndex(h => h.includes('efectivo'));
+          const idxViaje = headers.findIndex(h => h.includes('ganancia del viaje'));
+          const idxAdic = headers.findIndex(h => h.includes('adicional'));
+          const idxTotal = headers.findIndex(h => h.includes('ganancia total'));
+
+          for (let i = 1; i < lines.length; i++) {
+            const cols = splitCsvLine(lines[i], delim).map(c => c.replace(/^"|"$/g, '').trim());
+            if (cols.length < 4) continue;
+
+            const efectivo = idxEfectivo >= 0 ? parseMoneyToken(cols[idxEfectivo]) : 0;
+            const gananciaViaje = idxViaje >= 0 ? parseMoneyToken(cols[idxViaje]) : 0;
+            const adicionales = idxAdic >= 0 ? parseMoneyToken(cols[idxAdic]) : 0;
+            const totalRaw = idxTotal >= 0 ? parseMoneyToken(cols[idxTotal]) : 0;
+            const gananciaTotal = totalRaw > 0 ? totalRaw : (gananciaViaje + adicionales);
+
+            const fechaInicioStr = idxInicio >= 0 ? cols[idxInicio] : '';
+            const dt = parseTripDate(fechaInicioStr);
+
+            tripRows.push({
+              archivo: file.name,
+              ticket: idxTicket >= 0 ? cols[idxTicket] : `#${i}`,
+              fechaInicio: fechaInicioStr,
+              ts: dt ? dt.getTime() : 0,
+              franja: getHourBucket(dt),
+              sentido: (idxSentido >= 0 && cols[idxSentido]) ? cols[idxSentido] : 'No especificado',
+              metodoPago: (idxPago >= 0 && cols[idxPago]) ? cols[idxPago] : 'No especificado',
+              efectivo,
+              gananciaViaje,
+              adicionales,
+              gananciaTotal
+            });
+            addedCount++;
+          }
+
+          if (!tripFilesLoaded.includes(file.name)) {
+            tripFilesLoaded.push(file.name);
+          }
+        } catch (err) {
+          // Continuar con los demás archivos si alguno falla
+        }
+      }
+
+      tripRows.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      saveData();
+      renderTripAnalysis();
+
+      if (addedCount > 0) {
+        statusEl.textContent = `✓ Cargados ${addedCount} viajes desde: ${tripFilesLoaded.join(', ')}`;
+      } else {
+        statusEl.textContent = 'No se encontraron filas válidas en el archivo CSV.';
+      }
+    }
+
+    function clearTripAnalysis() {
+      tripRows = [];
+      tripFilesLoaded = [];
+      saveData();
+      document.getElementById('csv-trip-status').textContent = 'Esperando archivo CSV...';
+      renderTripAnalysis();
+    }
+
+    function sendTripTotalToCalc() {
+      const total = tripRows.reduce((acc, r) => acc + (Number(r.gananciaTotal) || 0), 0);
+      const efTotal = tripRows.reduce((acc, r) => acc + (Number(r.efectivo) || 0), 0);
+      if (total <= 0) {
+        alert('Primero carga un archivo CSV de carreras con ganancia total.');
+        return;
+      }
+      document.getElementById('sim-neto').value = Math.round(total);
+      document.getElementById('sim-anticipo').value = Math.round(efTotal);
+      switchPage(2);
+      recalcPage2();
+    }
+
+    function renderTripAnalysis() {
+      const count = tripRows.length;
+      const totalGanancia = tripRows.reduce((acc, r) => acc + (Number(r.gananciaTotal) || 0), 0);
+      const totalViaje = tripRows.reduce((acc, r) => acc + (Number(r.gananciaViaje) || 0), 0);
+      const totalAdic = tripRows.reduce((acc, r) => acc + (Number(r.adicionales) || 0), 0);
+      const totalEfectivo = tripRows.reduce((acc, r) => acc + (Number(r.efectivo) || 0), 0);
+      const efTrips = tripRows.filter(r => (Number(r.efectivo) || 0) > 0 || String(r.metodoPago).toLowerCase().includes('efectivo')).length;
+      const avgTicket = count > 0 ? totalGanancia / count : 0;
+
+      document.getElementById('trip-kpi-count').textContent = count.toLocaleString('es-CL');
+      document.getElementById('trip-kpi-total').textContent = fmtCLP(totalGanancia);
+      document.getElementById('trip-kpi-base-add').textContent = `Viajes: ${fmtCLP(totalViaje)} | Adic.: ${fmtCLP(totalAdic)}`;
+      document.getElementById('trip-kpi-avg').textContent = fmtCLP(avgTicket);
+      document.getElementById('trip-kpi-efectivo').textContent = fmtCLP(totalEfectivo);
+      document.getElementById('trip-kpi-ef-count').textContent = `${efTrips} ${efTrips === 1 ? 'viaje en efectivo' : 'viajes en efectivo'}`;
+      document.getElementById('trip-table-counter').textContent = `${count} registros`;
+
+      if (tripFilesLoaded.length > 0) {
+        document.getElementById('csv-trip-status').textContent = `✓ Activos ${count} viajes (${tripFilesLoaded.join(', ')})`;
+        const validDates = tripRows.map(r => r.ts).filter(ts => ts > 0);
+        if (validDates.length > 0) {
+          const dMin = new Date(Math.min(...validDates)).toLocaleDateString('es-CL');
+          const dMax = new Date(Math.max(...validDates)).toLocaleDateString('es-CL');
+          document.getElementById('trip-kpi-rango').textContent = `${dMin} al ${dMax}`;
+        } else {
+          document.getElementById('trip-kpi-rango').textContent = tripFilesLoaded.join(', ');
+        }
+      } else {
+        document.getElementById('trip-kpi-rango').textContent = 'Sin período cargado';
+      }
+
+      // Agrupar por sentido
+      const sentidoMap = {};
+      tripRows.forEach(r => {
+        const k = r.sentido || 'No especificado';
+        if (!sentidoMap[k]) sentidoMap[k] = { count: 0, total: 0 };
+        sentidoMap[k].count++;
+        sentidoMap[k].total += Number(r.gananciaTotal) || 0;
+      });
+      const sentidoList = Object.entries(sentidoMap).sort((a, b) => b[1].total - a[1].total);
+
+      const sentidoTbody = document.getElementById('trip-sentido-tbody');
+      sentidoTbody.innerHTML = '';
+      if (!sentidoList.length) {
+        sentidoTbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">Sube un archivo CSV para ver el desglose</td></tr>';
+        document.getElementById('trip-kpi-top-sentido').textContent = '-';
+        document.getElementById('trip-kpi-top-sentido-sub').textContent = 'Participación: 0,0%';
+      } else {
+        const top = sentidoList[0];
+        const topPct = totalGanancia > 0 ? (top[1].total / totalGanancia) * 100 : 0;
+        document.getElementById('trip-kpi-top-sentido').textContent = top[0];
+        document.getElementById('trip-kpi-top-sentido-sub').textContent = `Participación: ${fmtPct(topPct)}`;
+
+        sentidoList.forEach(([name, info]) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50';
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-semibold text-slate-800">${name}</td>
+            <td class="py-2 px-3 text-right text-slate-600">${info.count}</td>
+            <td class="py-2 px-3 text-right text-slate-600">${fmtCLP(info.total / info.count)}</td>
+            <td class="py-2 px-3 text-right font-bold text-slate-900">${fmtCLP(info.total)}</td>
+          `;
+          sentidoTbody.appendChild(tr);
+        });
+      }
+
+      // Agrupar por método de pago
+      const pagoMap = {};
+      tripRows.forEach(r => {
+        const k = r.metodoPago || 'No especificado';
+        if (!pagoMap[k]) pagoMap[k] = { count: 0, efectivo: 0, total: 0 };
+        pagoMap[k].count++;
+        pagoMap[k].efectivo += Number(r.efectivo) || 0;
+        pagoMap[k].total += Number(r.gananciaTotal) || 0;
+      });
+      const pagoList = Object.entries(pagoMap).sort((a, b) => b[1].total - a[1].total);
+
+      const pagoTbody = document.getElementById('trip-pago-tbody');
+      pagoTbody.innerHTML = '';
+      if (!pagoList.length) {
+        pagoTbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">Sube un archivo CSV para ver métodos de pago</td></tr>';
+      } else {
+        pagoList.forEach(([name, info]) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50';
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-semibold text-slate-800">${name}</td>
+            <td class="py-2 px-3 text-right text-slate-600">${info.count}</td>
+            <td class="py-2 px-3 text-right text-amber-700">${fmtCLP(info.efectivo)}</td>
+            <td class="py-2 px-3 text-right font-bold text-slate-900">${fmtCLP(info.total)}</td>
+          `;
+          pagoTbody.appendChild(tr);
+        });
+      }
+
+      // Franja horaria ordenada cronológicamente en el día
+      const hourOrder = ['Madrugada (00-04h)', 'Mañana (05-11h)', 'Tarde (12-17h)', 'Noche (18-23h)', 'Sin hora'];
+      const hourMap = {};
+      hourOrder.forEach(h => { hourMap[h] = 0; });
+      tripRows.forEach(r => {
+        const bucket = hourMap[r.franja] !== undefined ? r.franja : 'Sin hora';
+        hourMap[bucket] += Number(r.gananciaTotal) || 0;
+      });
+      renderTripHourChart(hourOrder, hourOrder.map(h => hourMap[h]));
+
+      // Detalle de filas
+      const detailTbody = document.getElementById('trip-detail-tbody');
+      detailTbody.innerHTML = '';
+      if (!tripRows.length) {
+        detailTbody.innerHTML = '<tr><td colspan="6" class="py-4 px-3 text-center text-slate-400">No hay viajes cargados</td></tr>';
+      } else {
+        tripRows.slice(0, 200).forEach(r => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50';
+          tr.innerHTML = `
+            <td class="py-1.5 px-2.5 font-mono text-slate-600">${r.ticket}</td>
+            <td class="py-1.5 px-2.5 text-slate-700">${r.fechaInicio}</td>
+            <td class="py-1.5 px-2.5 font-medium text-slate-800">${r.sentido}</td>
+            <td class="py-1.5 px-2.5 text-slate-600">${r.metodoPago}</td>
+            <td class="py-1.5 px-2.5 text-right text-amber-700">${fmtCLP(r.efectivo)}</td>
+            <td class="py-1.5 px-2.5 text-right font-bold text-slate-900">${fmtCLP(r.gananciaTotal)}</td>
+          `;
+          detailTbody.appendChild(tr);
+        });
+      }
+    }
+
+    function renderTripHourChart(labels, values) {
+      const ctx = document.getElementById('tripHourChart');
+      if (!ctx || !window.Chart) return;
+      if (tripHourChartInstance) {
+        tripHourChartInstance.destroy();
+      }
+      tripHourChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Ganancia Total ($)',
+            data: values,
+            backgroundColor: '#0ea5e9',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              ticks: {
+                callback: v => '$' + Math.round(v / 1000).toLocaleString('es-CL') + 'k'
+              }
+            }
+          }
+        }
+      });
+    }
+
     function exportHistoryCSV() {
       let csv = 'Periodo;Produccion_Neta_App;Combustible;TAG;Total_Variable;Gastos_Fijos\n';
-      records.forEach(r => {
+      getSortedRecords().forEach(({ rec: r }) => {
         csv += `${r.mes};${r.neto};${r.comb};${r.tag};${(Number(r.comb) || 0) + (Number(r.tag) || 0)};${r.fijos}\n`;
       });
       downloadCSV(csv, 'Registro_Mensual_Movil_6326.csv');
