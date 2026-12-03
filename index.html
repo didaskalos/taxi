@@ -6,12 +6,20 @@
   <title>SUV TRANSFER SpA — Control Mensual, Liquidación y Carreras (Móvil 6.326)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .tab-active { border-bottom: 3px solid #2563eb; color: #1d4ed8; font-weight: 700; }
     .tab-inactive { border-bottom: 3px solid transparent; color: #64748b; }
     .tab-inactive:hover { color: #0f172a; }
     input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff !important; }
+      #page-2 { display: block !important; }
+      #page-1, #page-3 { display: none !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -51,10 +59,58 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
 
     <!-- =====================================================================
-         PÁGINA 1: REGISTRO MENSUAL, INFOGRAFÍA, CARGA DE PDF Y PROMEDIOS
+         PÁGINA 1: REGISTRO MENSUAL, FIREBASE, FILTRO POR AÑO, INFOGRAFÍA
          ===================================================================== -->
     <section id="page-1" class="space-y-6">
 
+      <!-- Conexión Nube Firebase + Filtro por Año -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Nube Firebase &amp; Vista Cronológica</h2>
+              <p id="cloud-status-text" class="text-xs text-slate-500">Modo local activo — Conecta tu firebaseConfig para sincronizar en la nube</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="toggleFirebasePanel()" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold px-3 py-1.5 rounded-lg">
+              ☁ Configurar Firebase
+            </button>
+            <button type="button" onclick="syncFromFirebase()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold px-3 py-1.5 rounded-lg">
+              ↻ Sincronizar
+            </button>
+            <label for="filter-year-p1" class="text-xs font-semibold text-slate-600 ml-1">Año:</label>
+            <select id="filter-year-p1" onchange="renderHistory()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold bg-slate-50 text-slate-800">
+              <option value="ALL">Todos los años</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="firebase-config-panel" class="hidden pt-3 border-t border-slate-100 space-y-2.5">
+          <label class="block text-xs font-semibold text-slate-700">
+            Pega aquí tu objeto <code class="bg-slate-100 px-1.5 py-0.5 rounded">firebaseConfig</code> de Firebase Console:
+          </label>
+          <textarea id="firebase-config-input" rows="5" placeholder='{
+  "apiKey": "TU_API_KEY",
+  "authDomain": "tu-proyecto.firebaseapp.com",
+  "projectId": "tu-proyecto",
+  "storageBucket": "tu-proyecto.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}' class="w-full font-mono text-xs border border-slate-300 rounded-lg p-2.5 bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="saveFirebaseConfigFromUI()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3.5 py-1.5 rounded-lg">
+              Conectar y Subir Datos a Firebase
+            </button>
+            <button type="button" onclick="clearFirebaseConfig()" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold px-3 py-1.5 rounded-lg">
+              Desconectar Nube
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs Históricos -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Producción Neta Acumulada</p>
@@ -82,8 +138,8 @@
       <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">📊 Infografía Operativa: Acumulados y Promedios Históricos</h2>
-            <p class="text-xs text-slate-500">Resumen del comportamiento mensual del vehículo y peso promedio sobre ingreso neto</p>
+            <h2 class="text-base font-bold text-slate-900">📊 Infografía Operativa: Acumulados y Promedios</h2>
+            <p class="text-xs text-slate-500">Resumen del comportamiento mensual del vehículo según el filtro de año seleccionado</p>
           </div>
           <span id="info-badge-equilibrio" class="text-xs bg-slate-100 text-slate-700 font-semibold px-3 py-1 rounded-full">
             Promedio Neto / Mes: $0
@@ -216,14 +272,14 @@
             <div id="drop-zone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-4 text-center cursor-pointer hover:bg-blue-50 transition">
               <input type="file" id="pdf-input" accept=".pdf,application/pdf" class="hidden" onchange="handlePdfUpload(event)" />
               <p class="text-sm font-semibold text-blue-800">📄 Arrastra aquí el PDF de Transvip o haz clic</p>
-              <p class="text-xs text-slate-500 mt-1">Extrae producción neta, Copec, autopistas TAG y anticipos (ajustable manualmente)</p>
+              <p class="text-xs text-slate-500 mt-1">Extrae producción neta, Copec, TAG y anticipos (incluye meses de 2025 o 2026)</p>
               <p id="pdf-status" class="text-xs font-medium text-emerald-700 mt-1 hidden"></p>
             </div>
 
             <div class="grid grid-cols-2 gap-3 text-sm">
               <div class="col-span-2">
-                <label class="block text-xs font-medium text-slate-600 mb-1">Período / Mes (ej. Diciembre 2026)</label>
-                <input type="text" id="in-mes" placeholder="Ej: Diciembre 2026" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <label class="block text-xs font-medium text-slate-600 mb-1">Período / Mes (ej. Diciembre 2025 o Diciembre 2026)</label>
+                <input type="text" id="in-mes" placeholder="Ej: Diciembre 2025" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Producción Neta App ($)</label>
@@ -254,7 +310,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
                 <h2 class="text-base font-bold text-slate-900">Historial Mensual (Ordenado Cronológicamente)</h2>
-                <p class="text-xs text-slate-500">Carga tu archivo CSV de respaldo para actualizar o restaurar períodos</p>
+                <p class="text-xs text-slate-500">Carga o exporta tu CSV de respaldo (2025 / 2026)</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <input type="file" id="import-history-csv-input" accept=".csv,text/csv" class="hidden" onchange="handleImportHistoryCSV(event)" />
@@ -290,7 +346,7 @@
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-bold text-slate-800">Evolución Mensual: Ingreso Neto vs. Combustible y TAG</h3>
-              <span class="text-xs bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-medium">Ordenado por mes</span>
+              <span class="text-xs bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-medium">Ordenado por año y mes</span>
             </div>
             <div id="history-chart-container" class="w-full overflow-x-auto"></div>
           </div>
@@ -303,7 +359,7 @@
          ===================================================================== -->
     <section id="page-2" class="hidden space-y-6">
 
-      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm no-print">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
             <h2 class="text-base font-bold text-slate-900">Parámetros de Pago al Conductor y Costos Operacionales</h2>
@@ -352,10 +408,16 @@
 
       <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <h3 class="text-base font-bold text-slate-900">Calculadora Rápida de Liquidación del Mes</h3>
-          <div class="flex items-center gap-2 text-xs">
-            <span class="text-slate-500">Cargar mes desde Pág. 1:</span>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Liquidación del Mes — SUV TRANSFER SpA (Móvil 6.326)</h3>
+            <p class="text-xs text-slate-500">Calcula comisión, descuenta efectivo/anticipos y genera comprobante imprimible</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs no-print">
+            <span class="text-slate-500">Cargar mes:</span>
             <select id="select-month-sim" onchange="loadMonthIntoSim()" class="border border-slate-300 rounded-lg px-2.5 py-1 bg-white font-medium"></select>
+            <button type="button" onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg font-semibold">
+              🖨 Imprimir / PDF Liquidación
+            </button>
           </div>
         </div>
 
@@ -386,7 +448,7 @@
         </div>
       </div>
 
-      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm no-print">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
             <h3 class="text-base font-bold text-slate-900">Tabla de Liquidación ($2.400.000 a $5.600.000 Netos — Tramos de $100.000)</h3>
@@ -598,11 +660,16 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const STORAGE_KEY_RECORDS = 'suv_transfer_records_v4';
-    const STORAGE_KEY_FIXED = 'suv_transfer_fixed_v4';
-    const STORAGE_KEY_TRIPS = 'suv_transfer_trips_v4';
+    // Opcional: si quieres dejar tu configuración de Firebase fija en el código, reemplaza null por tu objeto { apiKey: "...", ... }
+    const EMBEDDED_FIREBASE_CONFIG = null;
 
-    // Datos reales extraídos del CSV de respaldo (10 registros 2026)
+    const STORAGE_KEY_RECORDS = 'suv_transfer_records_v5';
+    const STORAGE_KEY_FIXED = 'suv_transfer_fixed_v5';
+    const STORAGE_KEY_TRIPS = 'suv_transfer_trips_v5';
+    const STORAGE_KEY_FB_CFG = 'suv_transfer_firebase_cfg_v1';
+    const FIRESTORE_COLLECTION = 'suv_transfer_movil_6326';
+    const FIRESTORE_DOC_ID = 'estado_principal';
+
     const DEFAULT_RECORDS = [
       { id: 101, mes: 'Enero 2026', neto: 2928011, comb: 457158, tag: 505458, anticipo: 0, fijos: 948370 },
       { id: 102, mes: 'Febrero 2026', neto: 2978286, comb: 465165, tag: 497140, anticipo: 0, fijos: 945601 },
@@ -642,6 +709,8 @@
     let fixedCosts = { ...DEFAULT_FIXED };
     let tripRows = [];
     let tripFilesLoaded = [];
+    let firestoreDb = null;
+    let isCloudConnected = false;
 
     function fmtCLP(num) {
       const val = Math.round(Number(num) || 0);
@@ -657,6 +726,167 @@
              (Number(fixedCosts.seguro) || 0) +
              (Number(fixedCosts.tarjeta) || 0) +
              (Number(fixedCosts.mant) || 0);
+    }
+
+    function updateCloudBadge(connected, msg) {
+      isCloudConnected = connected;
+      const dot = document.getElementById('cloud-status-dot');
+      const txt = document.getElementById('cloud-status-text');
+      if (dot) {
+        dot.className = connected
+          ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block'
+          : 'w-2.5 h-2.5 rounded-full bg-amber-400 inline-block';
+      }
+      if (txt && msg) {
+        txt.textContent = msg;
+      }
+    }
+
+    function toggleFirebasePanel() {
+      const panel = document.getElementById('firebase-config-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      const savedCfg = localStorage.getItem(STORAGE_KEY_FB_CFG);
+      if (savedCfg && !document.getElementById('firebase-config-input').value.trim()) {
+        document.getElementById('firebase-config-input').value = savedCfg;
+      }
+    }
+
+    function parseFirebaseConfigText(raw) {
+      if (!raw || typeof raw !== 'string') return null;
+      const cleaned = raw.trim().replace(/^const\s+firebaseConfig\s*=\s*/i, '').replace(/;$/, '');
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        try {
+          // Soporte para sintaxis JS con claves sin comillas
+          const fn = new Function(`return (${cleaned});`);
+          const obj = fn();
+          return obj && typeof obj === 'object' ? obj : null;
+        } catch (e2) {
+          return null;
+        }
+      }
+    }
+
+    async function connectFirebase(cfg, pushCurrentState = false) {
+      if (!cfg || !cfg.apiKey || !cfg.projectId || !window.firebase) {
+        updateCloudBadge(false, 'Modo local activo — Configuración de Firebase incompleta');
+        return false;
+      }
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        firestoreDb = firebase.firestore();
+        updateCloudBadge(true, `Conectado a Firebase (${cfg.projectId})`);
+        if (pushCurrentState) {
+          await pushStateToFirebase();
+        } else {
+          await syncFromFirebase();
+        }
+        return true;
+      } catch (err) {
+        firestoreDb = null;
+        updateCloudBadge(false, 'Error al conectar con Firebase — Usando respaldo local');
+        return false;
+      }
+    }
+
+    async function saveFirebaseConfigFromUI() {
+      const raw = document.getElementById('firebase-config-input').value;
+      const cfg = parseFirebaseConfigText(raw);
+      if (!cfg || !cfg.apiKey || !cfg.projectId) {
+        alert('Verifica el bloque firebaseConfig: debe incluir al menos apiKey y projectId.');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_FB_CFG, JSON.stringify(cfg, null, 2));
+      const ok = await connectFirebase(cfg, true);
+      if (ok) {
+        document.getElementById('firebase-config-panel').classList.add('hidden');
+      }
+    }
+
+    function clearFirebaseConfig() {
+      localStorage.removeItem(STORAGE_KEY_FB_CFG);
+      firestoreDb = null;
+      document.getElementById('firebase-config-input').value = '';
+      updateCloudBadge(false, 'Modo local activo — Configuración de Firebase removida');
+    }
+
+    async function pushStateToFirebase() {
+      if (!firestoreDb || !isCloudConnected) return;
+      try {
+        await firestoreDb.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC_ID).set({
+          records,
+          fixedCosts,
+          tripRows,
+          tripFilesLoaded,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        updateCloudBadge(true, 'Sincronizado en Firebase Firestore');
+      } catch (err) {
+        updateCloudBadge(false, 'Sin conexión con nube — Guardado en localStorage');
+      }
+    }
+
+    async function syncFromFirebase() {
+      if (!firestoreDb || !isCloudConnected) {
+        renderHistory();
+        recalcPage2();
+        renderTripAnalysis();
+        return;
+      }
+      try {
+        const doc = await firestoreDb.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC_ID).get();
+        if (doc.exists) {
+          const data = doc.data() || {};
+          if (Array.isArray(data.records) && data.records.length > 0) {
+            records = data.records;
+          }
+          if (data.fixedCosts && typeof data.fixedCosts === 'object') {
+            fixedCosts = { ...DEFAULT_FIXED, ...data.fixedCosts };
+            document.getElementById('fix-leasing').value = fixedCosts.leasing;
+            document.getElementById('fix-seguro').value = fixedCosts.seguro;
+            document.getElementById('fix-tarjeta').value = fixedCosts.tarjeta;
+            document.getElementById('fix-mant').value = fixedCosts.mant;
+          }
+          if (Array.isArray(data.tripRows)) {
+            tripRows = data.tripRows;
+            tripFilesLoaded = Array.isArray(data.tripFilesLoaded) ? data.tripFilesLoaded : [];
+          }
+          saveLocalOnly();
+          updateFixedCosts(false);
+          renderHistory();
+          useHistoricalAvgVar();
+          recalcPage2();
+          populateTripFilterOptions();
+          renderTripAnalysis();
+          updateCloudBadge(true, 'Datos cargados desde Firebase Firestore');
+        } else {
+          await pushStateToFirebase();
+        }
+      } catch (err) {
+        updateCloudBadge(false, 'Error al leer Firebase — Mostrando datos locales');
+      }
+    }
+
+    function saveLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+        localStorage.setItem(STORAGE_KEY_FIXED, JSON.stringify(fixedCosts));
+        localStorage.setItem(STORAGE_KEY_TRIPS, JSON.stringify({ rows: tripRows, files: tripFilesLoaded }));
+      } catch (e) {}
+    }
+
+    function saveData() {
+      saveLocalOnly();
+      pushStateToFirebase();
+    }
+
+    function extractYearFromLabel(label) {
+      const m = String(label || '').match(/\b(20\d{2})\b/);
+      return m ? m[1] : 'Sin año';
     }
 
     function getPeriodSortKey(label) {
@@ -680,13 +910,32 @@
       return year * 100 + month;
     }
 
-    function getSortedRecords() {
-      return [...records].map((rec, originalIdx) => ({ rec, originalIdx })).sort((a, b) => {
-        const ka = getPeriodSortKey(a.rec.mes);
-        const kb = getPeriodSortKey(b.rec.mes);
-        if (ka !== kb) return ka - kb;
-        return a.originalIdx - b.originalIdx;
+    function syncYearFilterOptions() {
+      const sel = document.getElementById('filter-year-p1');
+      if (!sel) return;
+      const cur = sel.value || 'ALL';
+      const years = [...new Set(records.map(r => extractYearFromLabel(r.mes)))].sort();
+      sel.innerHTML = '<option value="ALL">Todos los años</option>';
+      years.forEach(y => {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        if (y === cur) opt.selected = true;
+        sel.appendChild(opt);
       });
+    }
+
+    function getSortedRecords(applyYearFilter = false) {
+      const selectedYear = applyYearFilter ? (document.getElementById('filter-year-p1')?.value || 'ALL') : 'ALL';
+      return [...records]
+        .map((rec, originalIdx) => ({ rec, originalIdx }))
+        .filter(({ rec }) => selectedYear === 'ALL' || extractYearFromLabel(rec.mes) === selectedYear)
+        .sort((a, b) => {
+          const ka = getPeriodSortKey(a.rec.mes);
+          const kb = getPeriodSortKey(b.rec.mes);
+          if (ka !== kb) return ka - kb;
+          return a.originalIdx - b.originalIdx;
+        });
     }
 
     function switchPage(pageNum) {
@@ -716,7 +965,7 @@
       }
     }
 
-    function initApp() {
+    async function initApp() {
       try {
         const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
         const savedFixed = localStorage.getItem(STORAGE_KEY_FIXED);
@@ -758,14 +1007,12 @@
       recalcPage2();
       populateTripFilterOptions();
       renderTripAnalysis();
-    }
 
-    function saveData() {
-      try {
-        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
-        localStorage.setItem(STORAGE_KEY_FIXED, JSON.stringify(fixedCosts));
-        localStorage.setItem(STORAGE_KEY_TRIPS, JSON.stringify({ rows: tripRows, files: tripFilesLoaded }));
-      } catch (e) {}
+      const savedFbRaw = localStorage.getItem(STORAGE_KEY_FB_CFG);
+      const activeCfg = EMBEDDED_FIREBASE_CONFIG || parseFirebaseConfigText(savedFbRaw);
+      if (activeCfg) {
+        await connectFirebase(activeCfg, false);
+      }
     }
 
     function updateFixedCosts(shouldSave = true) {
@@ -784,8 +1031,8 @@
       recalcPage2();
     }
 
-    function getHistoricalStats() {
-      const count = records.length;
+    function getHistoricalStats(targetRecords = records) {
+      const count = targetRecords.length;
       if (!count) {
         return {
           count: 0, totalNeto: 0, totalComb: 0, totalTag: 0, totalVar: 0, totalAnticipo: 0, totalFijos: 0,
@@ -794,11 +1041,11 @@
         };
       }
 
-      const totalNeto = records.reduce((acc, r) => acc + (Number(r.neto) || 0), 0);
-      const totalComb = records.reduce((acc, r) => acc + (Number(r.comb) || 0), 0);
-      const totalTag = records.reduce((acc, r) => acc + (Number(r.tag) || 0), 0);
-      const totalAnticipo = records.reduce((acc, r) => acc + (Number(r.anticipo) || 0), 0);
-      const totalFijos = records.reduce((acc, r) => acc + (Number(r.fijos) || getTotalFixed()), 0);
+      const totalNeto = targetRecords.reduce((acc, r) => acc + (Number(r.neto) || 0), 0);
+      const totalComb = targetRecords.reduce((acc, r) => acc + (Number(r.comb) || 0), 0);
+      const totalTag = targetRecords.reduce((acc, r) => acc + (Number(r.tag) || 0), 0);
+      const totalAnticipo = targetRecords.reduce((acc, r) => acc + (Number(r.anticipo) || 0), 0);
+      const totalFijos = targetRecords.reduce((acc, r) => acc + (Number(r.fijos) || getTotalFixed()), 0);
       const totalVar = totalComb + totalTag;
 
       const avgNeto = totalNeto / count;
@@ -833,7 +1080,7 @@
         return;
       }
 
-      const sorted = getSortedRecords();
+      const sorted = getSortedRecords(false);
       sorted.forEach(({ rec, originalIdx }, pos) => {
         const opt = document.createElement('option');
         opt.value = originalIdx;
@@ -848,13 +1095,15 @@
     }
 
     function renderHistory() {
+      syncYearFilterOptions();
       const tbody = document.getElementById('history-tbody');
       const tfoot = document.getElementById('history-tfoot');
       tbody.innerHTML = '';
 
-      const sorted = getSortedRecords();
+      const sortedFiltered = getSortedRecords(true);
+      const filteredList = sortedFiltered.map(x => x.rec);
 
-      sorted.forEach(({ rec: r, originalIdx: idx }) => {
+      sortedFiltered.forEach(({ rec: r, originalIdx: idx }) => {
         const neto = Number(r.neto) || 0;
         const comb = Number(r.comb) || 0;
         const tag = Number(r.tag) || 0;
@@ -880,7 +1129,7 @@
 
       syncMonthSelector();
 
-      const stats = getHistoricalStats();
+      const stats = getHistoricalStats(filteredList);
       tfoot.innerHTML = `
         <tr>
           <td class="py-2.5 px-3">TOTAL / PROMEDIO</td>
@@ -894,7 +1143,7 @@
       `;
 
       document.getElementById('kpi-total-neto').textContent = fmtCLP(stats.totalNeto);
-      document.getElementById('kpi-meses-count').textContent = `${stats.count} ${stats.count === 1 ? 'mes registrado' : 'meses registrados'}`;
+      document.getElementById('kpi-meses-count').textContent = `${stats.count} ${stats.count === 1 ? 'mes mostrado' : 'meses mostrados'}`;
       document.getElementById('kpi-total-var').textContent = fmtCLP(stats.totalVar);
       document.getElementById('kpi-prom-var-clp').textContent = `Promedio mensual: ${fmtCLP(stats.avgVarClp)}`;
       document.getElementById('kpi-prom-var-pct').textContent = fmtPct(stats.avgVarPct);
@@ -922,14 +1171,14 @@
       const remanenteProm = stats.avgNeto - stats.avgVarClp - getTotalFixed();
       document.getElementById('info-margen-libre').textContent = `Remanente prom. antes de comisión: ${fmtCLP(remanenteProm)}`;
 
-      renderHistoryChart(sorted.map(item => item.rec));
+      renderHistoryChart(filteredList);
     }
 
     function renderHistoryChart(orderedRecords) {
       const container = document.getElementById('history-chart-container');
       if (!container) return;
 
-      const data = Array.isArray(orderedRecords) ? orderedRecords : getSortedRecords().map(x => x.rec);
+      const data = Array.isArray(orderedRecords) ? orderedRecords : getSortedRecords(true).map(x => x.rec);
       if (!data.length) {
         container.innerHTML = '<p class="text-xs text-slate-400 py-8 text-center">Sin datos para graficar</p>';
         return;
@@ -956,7 +1205,9 @@
         const yComb = plotBottom - hComb;
         const yTag = yComb - hTag;
 
-        const shortLabel = String(r.mes).replace(/\s*20\d{2}.*/, '').slice(0, 8);
+        const yearSuffix = extractYearFromLabel(r.mes).slice(-2);
+        const shortMonth = String(r.mes).replace(/\s*20\d{2}.*/, '').slice(0, 4);
+        const shortLabel = yearSuffix && yearSuffix !== 'ño' ? `${shortMonth} '${yearSuffix}` : shortMonth;
 
         return `
           <g>
@@ -1204,7 +1455,8 @@
 
     // Página 2
     function useHistoricalAvgVar() {
-      const stats = getHistoricalStats();
+      const filteredList = getSortedRecords(true).map(x => x.rec);
+      const stats = getHistoricalStats(filteredList);
       document.getElementById('calc-var-pct').value = stats.avgVarPct.toFixed(1);
       recalcPage2();
     }
@@ -1670,7 +1922,6 @@
       const bars = labels.map((lbl, i) => {
         const val = values[i] || 0;
         const pct = Math.round((val / maxVal) * 100);
-        const shortLbl = lbl.replace(/\s*\(.*\)/, '');
         return `
           <div class="space-y-1">
             <div class="flex justify-between text-xs">
@@ -1689,7 +1940,7 @@
 
     function exportHistoryCSV() {
       let csv = 'Periodo;Produccion_Neta_App;Combustible;TAG;Total_Variable;Gastos_Fijos\n';
-      getSortedRecords().forEach(({ rec: r }) => {
+      getSortedRecords(false).forEach(({ rec: r }) => {
         csv += `${r.mes};${r.neto};${r.comb};${r.tag};${(Number(r.comb) || 0) + (Number(r.tag) || 0)};${r.fijos}\n`;
       });
       downloadCSV(csv, 'Registro_Mensual_Movil_6326.csv');
