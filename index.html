@@ -88,7 +88,6 @@
           </div>
         </div>
 
-        <!-- Panel Opcional de Autenticación Firebase Auth -->
         <div id="firebase-auth-panel" class="hidden pt-3 border-t border-slate-100 space-y-2.5">
           <p class="text-xs text-slate-600">
             Si configuraste reglas con <code class="bg-slate-100 px-1 py-0.5 rounded">request.auth != null</code> en Firestore, inicia sesión con tu correo y contraseña registrados en Firebase Authentication:
@@ -271,28 +270,32 @@
             <div id="drop-zone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-4 text-center cursor-pointer hover:bg-blue-50 transition">
               <input type="file" id="pdf-input" accept=".pdf,application/pdf" class="hidden" onchange="handlePdfUpload(event)" />
               <p class="text-sm font-semibold text-blue-800">📄 Arrastra aquí el PDF de Transvip o haz clic</p>
-              <p class="text-xs text-slate-500 mt-1">Extrae producción neta, Copec, TAG y anticipos sin digitar a mano</p>
+              <p class="text-xs text-slate-500 mt-1">Extrae producción neta, Copec, 7 autopistas TAG, leasing aplicado y anticipos</p>
               <p id="pdf-status" class="text-xs font-medium text-emerald-700 mt-1 hidden"></p>
             </div>
 
             <div class="grid grid-cols-2 gap-3 text-sm">
               <div class="col-span-2">
-                <label class="block text-xs font-medium text-slate-600 mb-1">Período / Mes (ej. Diciembre 2025 o Diciembre 2026)</label>
-                <input type="text" id="in-mes" placeholder="Ej: Diciembre 2025" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <label class="block text-xs font-medium text-slate-600 mb-1">Período / Mes (ej. Junio 2026, Julio 2026, Agosto 2026)</label>
+                <input type="text" id="in-mes" placeholder="Ej: Junio 2026" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Producción Neta App ($)</label>
-                <input type="number" id="in-neto" placeholder="3888822" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <input type="number" id="in-neto" placeholder="3425607" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Combustible Copec ($)</label>
-                <input type="number" id="in-comb" placeholder="875000" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <input type="number" id="in-comb" placeholder="891762" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Total Autopistas TAG ($)</label>
-                <input type="number" id="in-tag" placeholder="700000" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <input type="number" id="in-tag" placeholder="578692" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
               </div>
               <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Fijos Descontados Mes ($)</label>
+                <input type="number" id="in-fijos-mes" placeholder="948370" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div class="col-span-2">
                 <label class="block text-xs font-medium text-slate-600 mb-1">Efectivo / Anticipos Cond. ($)</label>
                 <input type="number" id="in-anticipo" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none" />
               </div>
@@ -669,9 +672,9 @@
       measurementId: "G-5HDD6T2NPH"
     };
 
-    const STORAGE_KEY_RECORDS = 'suv_transfer_records_v5';
-    const STORAGE_KEY_FIXED = 'suv_transfer_fixed_v5';
-    const STORAGE_KEY_TRIPS = 'suv_transfer_trips_v5';
+    const STORAGE_KEY_RECORDS = 'suv_transfer_records_v6';
+    const STORAGE_KEY_FIXED = 'suv_transfer_fixed_v6';
+    const STORAGE_KEY_TRIPS = 'suv_transfer_trips_v6';
     const FIRESTORE_COLLECTION = 'suv_transfer_movil_6326';
     const FIRESTORE_DOC_ID = 'estado_principal';
 
@@ -680,11 +683,11 @@
       { id: 102, mes: 'Febrero 2026', neto: 2978286, comb: 465165, tag: 497140, anticipo: 0, fijos: 945601 },
       { id: 103, mes: 'Marzo 2026', neto: 3023217, comb: 504509, tag: 54415, anticipo: 0, fijos: 948370 },
       { id: 104, mes: 'Mayo 2026', neto: 3001631, comb: 1048252, tag: 486129, anticipo: 0, fijos: 948370 },
-      { id: 105, mes: 'Julio 2026', neto: 3157308, comb: 645411, tag: 572575, anticipo: 0, fijos: 948370 },
-      { id: 106, mes: 'Agosto 2026', neto: 712183, comb: 219215, tag: 476827, anticipo: 0, fijos: 948370 },
-      { id: 107, mes: 'Septiembre 2026', neto: 4503277, comb: 863430, tag: 426081, anticipo: 0, fijos: 948370 },
-      { id: 108, mes: 'Octubre 2026', neto: 3676170, comb: 784205, tag: 705024, anticipo: 0, fijos: 948370 },
-      { id: 109, mes: 'Octubre 2026 (TAG $561.934)', neto: 3676170, comb: 784205, tag: 561934, anticipo: 0, fijos: 948370 },
+      { id: 105, mes: 'Junio 2026', neto: 3425607, comb: 891762, tag: 578692, anticipo: 662100, fijos: 187558 },
+      { id: 106, mes: 'Julio 2026', neto: 3157308, comb: 645411, tag: 572575, anticipo: 644920, fijos: 837604 },
+      { id: 107, mes: 'Agosto 2026', neto: 712183, comb: 219215, tag: 476760, anticipo: 0, fijos: 187661 },
+      { id: 108, mes: 'Septiembre 2026', neto: 4503277, comb: 863430, tag: 426081, anticipo: 0, fijos: 948370 },
+      { id: 109, mes: 'Octubre 2026', neto: 3676170, comb: 784205, tag: 705024, anticipo: 635275, fijos: 948370 },
       { id: 110, mes: 'Noviembre 2026', neto: 3888822, comb: 875000, tag: 700000, anticipo: 56005, fijos: 948370 }
     ];
 
@@ -850,7 +853,7 @@
           recalcPage2();
           populateTripFilterOptions();
           renderTripAnalysis();
-          updateCloudBadge(true, 'Datos cargados desde Firebase Firestore (suv-transfer-6326)');
+          updateCloudBadge(true, 'Datos sincronizados desde Firebase Firestore (suv-transfer-6326)');
         } else {
           await pushStateToFirebase();
         }
@@ -988,6 +991,7 @@
       document.getElementById('fix-seguro').value = fixedCosts.seguro;
       document.getElementById('fix-tarjeta').value = fixedCosts.tarjeta;
       document.getElementById('fix-mant').value = fixedCosts.mant;
+      document.getElementById('in-fijos-mes').value = getTotalFixed();
 
       updateFixedCosts(false);
       renderHistory();
@@ -1091,7 +1095,7 @@
         const neto = Number(r.neto) || 0;
         const comb = Number(r.comb) || 0;
         const tag = Number(r.tag) || 0;
-        const fijos = Number(r.fijos) || getTotalFixed();
+        const fijos = Number(r.fijos) || 0;
         const totVar = comb + tag;
         const pctVar = neto > 0 ? (totVar / neto) * 100 : 0;
 
@@ -1227,6 +1231,8 @@
       const neto = Number(document.getElementById('in-neto').value) || 0;
       const comb = Number(document.getElementById('in-comb').value) || 0;
       const tag = Number(document.getElementById('in-tag').value) || 0;
+      const fijosInput = document.getElementById('in-fijos-mes').value;
+      const fijos = fijosInput !== '' ? (Number(fijosInput) || 0) : getTotalFixed();
       const anticipo = Number(document.getElementById('in-anticipo').value) || 0;
 
       if (neto <= 0) {
@@ -1241,7 +1247,7 @@
         comb,
         tag,
         anticipo,
-        fijos: getTotalFixed()
+        fijos
       });
 
       saveData();
@@ -1252,6 +1258,7 @@
       document.getElementById('in-neto').value = '';
       document.getElementById('in-comb').value = '';
       document.getElementById('in-tag').value = '';
+      document.getElementById('in-fijos-mes').value = getTotalFixed();
       document.getElementById('in-anticipo').value = '0';
     }
 
@@ -1269,6 +1276,7 @@
       document.getElementById('fix-seguro').value = fixedCosts.seguro;
       document.getElementById('fix-tarjeta').value = fixedCosts.tarjeta;
       document.getElementById('fix-mant').value = fixedCosts.mant;
+      document.getElementById('in-fijos-mes').value = getTotalFixed();
       saveData();
       updateFixedCosts(false);
       renderHistory();
@@ -1340,7 +1348,7 @@
           const neto = idxNeto >= 0 ? parseMoneyToken(cols[idxNeto]) : 0;
           const comb = idxComb >= 0 ? parseMoneyToken(cols[idxComb]) : 0;
           const tag = idxTag >= 0 ? parseMoneyToken(cols[idxTag]) : 0;
-          const fijos = idxFijos >= 0 && parseMoneyToken(cols[idxFijos]) > 0 ? parseMoneyToken(cols[idxFijos]) : getTotalFixed();
+          const fijos = idxFijos >= 0 ? parseMoneyToken(cols[idxFijos]) : getTotalFixed();
           const anticipo = idxAnt >= 0 ? parseMoneyToken(cols[idxAnt]) : 0;
 
           if (neto > 0) {
@@ -1371,7 +1379,7 @@
       e.target.value = '';
     }
 
-    // PDF
+    // PDF Transvip mejorado (soporta meses con y sin cuota de leasing)
     const dropZone = document.getElementById('drop-zone');
     dropZone.addEventListener('click', () => document.getElementById('pdf-input').click());
     dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('bg-blue-100'); });
@@ -1406,30 +1414,76 @@
       try {
         const arrayBuffer = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        let combinedText = '';
+        let linesAll = [];
+
         for (let i = 1; i <= pdf.numPages; i++) {
           const page = await pdf.getPage(i);
           const content = await page.getTextContent();
-          combinedText += content.items.map(item => item.str).join(' ') + '\n';
+          const linesMap = {};
+          content.items.forEach(item => {
+            const y = Math.round(item.transform[5] / 4) * 4;
+            if (!linesMap[y]) linesMap[y] = [];
+            linesMap[y].push({ x: item.transform[4], str: item.str });
+          });
+          const sortedYs = Object.keys(linesMap).map(Number).sort((a, b) => b - a);
+          sortedYs.forEach(y => {
+            const lineStr = linesMap[y].sort((a, b) => a.x - b.x).map(t => t.str).join(' ').replace(/\s+/g, ' ').trim();
+            if (lineStr) linesAll.push(lineStr);
+          });
         }
-        const normalized = combinedText.replace(/\s+/g, ' ');
-        const extractAfterLabel = (patterns) => {
-          for (const rx of patterns) {
-            const m = normalized.match(rx);
-            if (m && m[1]) {
-              const val = parseMoneyToken(m[1]);
-              if (val > 0) return val;
+
+        const joinedLines = linesAll.join('\n');
+        const normalized = joinedLines.replace(/\s+/g, ' ');
+
+        const extractNumberFromLine = (rx) => {
+          for (const line of linesAll) {
+            if (rx.test(line)) {
+              const nums = [...line.matchAll(/\b\d{1,3}(?:\.\d{3})+\b/g)];
+              if (nums.length > 0) {
+                return parseMoneyToken(nums[nums.length - 1][0]);
+              }
             }
           }
           return 0;
         };
-        const neto = extractAfterLabel([/Total\s+Ingresos\s+del\s+Mes[^$\d-]*\$?\s*([\d.,]+)/i, /Producci[oó]n\s+mensual\s+enlace[^$\d-]*\$?\s*([\d.,]+)/i]);
-        const comb = extractAfterLabel([/Copec[^$\d\n]{0,30}\$?\s*([\d.,]+)/i, /Combustible[^$\d\n]{0,30}\$?\s*([\d.,]+)/i]);
+
+        let neto = extractNumberFromLine(/Total\s+Ingresos\s+del\s+Mes/i);
+        if (!neto) neto = extractNumberFromLine(/Producci[oó]n\s+mensual\s+enlace/i);
+
+        const leasingPdf = extractNumberFromLine(/Cuota\s+Contrato\s+Leasing/i);
+        const seguroPdf = extractNumberFromLine(/Seguro\s+y\s+GPS/i);
+        const comb = extractNumberFromLine(/\bCopec\b/i) || extractNumberFromLine(/\bCombustible\b/i);
+        const adminComb = extractNumberFromLine(/Administracion\s+Tarjeta\s+de\s+Combustible/i);
+        const antProd = extractNumberFromLine(/Anticipo\s+producci[oó]n/i);
+        const efAnt = extractNumberFromLine(/Efectivo\s+Anticipado/i);
+
+        let tagSum = 0;
+        linesAll.forEach(line => {
+          if (/\bTag\b/i.test(line)) {
+            const beforeAl = line.split(/\s+al\s+/i)[0];
+            const nums = [...beforeAl.matchAll(/\b\d{1,3}(?:\.\d{3})+\b/g)];
+            if (nums.length > 0) {
+              tagSum += parseMoneyToken(nums[nums.length - 1][0]);
+            }
+          }
+        });
+
+        // Fijos descontados en el PDF + provisión mantención base si aplica
+        const mantBase = Number(fixedCosts.mant) || 0;
+        const fijosDetectados = leasingPdf + seguroPdf + adminComb + mantBase;
+
         const periodoMatch = normalized.match(/(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Octubre|Noviembre|Diciembre)\s*(?:de\s*)?(20\d{2})/i);
-        if (periodoMatch) document.getElementById('in-mes').value = `${periodoMatch[1]} ${periodoMatch[2]}`;
+        if (periodoMatch) {
+          document.getElementById('in-mes').value = `${periodoMatch[1]} ${periodoMatch[2]}`;
+        }
         if (neto > 0) document.getElementById('in-neto').value = neto;
         if (comb > 0) document.getElementById('in-comb').value = comb;
-        statusEl.textContent = `✓ PDF leído: Neto ${fmtCLP(neto)} | Combustible ${fmtCLP(comb)}`;
+        if (tagSum > 0) document.getElementById('in-tag').value = tagSum;
+        document.getElementById('in-fijos-mes').value = fijosDetectados > 0 ? fijosDetectados : getTotalFixed();
+        document.getElementById('in-anticipo').value = antProd + efAnt;
+
+        const leasingNota = leasingPdf > 0 ? `Leasing ${fmtCLP(leasingPdf)}` : 'Sin leasing descontado';
+        statusEl.textContent = `✓ PDF leído: Neto ${fmtCLP(neto)} | Comb. ${fmtCLP(comb)} | TAG ${fmtCLP(tagSum)} | ${leasingNota}`;
       } catch (err) {
         statusEl.classList.remove('text-emerald-700');
         statusEl.classList.add('text-rose-700');
