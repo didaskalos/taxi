@@ -75,7 +75,7 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="toggleAuthPanel()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold px-3 py-1.5 rounded-lg">
+            <button type="button" onclick="toggleAuthPanel()" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold px-3 py-1.5 rounded-lg">
               🔐 Acceso Usuario
             </button>
             <button type="button" onclick="syncFromFirebase()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg">
@@ -88,9 +88,9 @@
           </div>
         </div>
 
-        <div id="firebase-auth-panel" class="hidden pt-3 border-t border-slate-100 space-y-2.5">
+        <div id="firebase-auth-panel" class="pt-3 border-t border-slate-100 space-y-2.5">
           <p class="text-xs text-slate-600">
-            Si configuraste reglas con <code class="bg-slate-100 px-1 py-0.5 rounded">request.auth != null</code> en Firestore, inicia sesión con tu correo y contraseña registrados en Firebase Authentication:
+            Inicia sesión con tu correo y contraseña habilitados en <strong>Firebase Authentication</strong> para leer y guardar en la nube:
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <input type="email" id="auth-email" placeholder="correo@ejemplo.com" class="border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50" />
@@ -264,7 +264,7 @@
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-bold text-slate-900">2. Ingresar Liquidación del Mes</h2>
-              <button type="button" onclick="resetDemoData()" class="text-xs text-blue-600 hover:underline">Restaurar CSV 2026</button>
+              <button type="button" onclick="resetDemoData()" class="text-xs text-blue-600 hover:underline">Restaurar Historial Base</button>
             </div>
 
             <div id="drop-zone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-4 text-center cursor-pointer hover:bg-blue-50 transition">
@@ -767,7 +767,11 @@
         msgEl.textContent = `Sesión iniciada como ${email}.`;
         await syncFromFirebase();
       } catch (err) {
-        msgEl.textContent = `Error de acceso: ${err.message || 'revisa correo, contraseña o Authentication en Firebase'}`;
+        if (err.code === 'auth/configuration-not-found') {
+          msgEl.textContent = 'Falta activar "Correo electrónico/contraseña" en Firebase Console -> Authentication -> Sign-in method.';
+        } else {
+          msgEl.textContent = `Error de acceso: ${err.message}`;
+        }
       }
     }
 
@@ -822,7 +826,7 @@
         }, { merge: true });
         updateCloudBadge(true, 'Sincronizado en Firebase Firestore (suv-transfer-6326)');
       } catch (err) {
-        updateCloudBadge(false, `Guardado local — Firestore bloqueó escritura (${err.code || 'permisos'})`);
+        updateCloudBadge(false, `Guardado local — Inicia sesión arriba para sincronizar con Firestore (${err.code || 'permisos'})`);
       }
     }
 
@@ -853,12 +857,12 @@
           recalcPage2();
           populateTripFilterOptions();
           renderTripAnalysis();
-          updateCloudBadge(true, 'Datos sincronizados desde Firebase Firestore (suv-transfer-6326)');
+          updateCloudBadge(true, 'Datos cargados desde Firebase Firestore (suv-transfer-6326)');
         } else {
           await pushStateToFirebase();
         }
       } catch (err) {
-        updateCloudBadge(false, `Guardado local — Firestore bloqueó lectura (${err.code || 'permisos'})`);
+        updateCloudBadge(false, `Guardado local — Inicia sesión arriba para leer Firestore (${err.code || 'permisos'})`);
       }
     }
 
@@ -1033,7 +1037,7 @@
       const totalComb = targetRecords.reduce((acc, r) => acc + (Number(r.comb) || 0), 0);
       const totalTag = targetRecords.reduce((acc, r) => acc + (Number(r.tag) || 0), 0);
       const totalAnticipo = targetRecords.reduce((acc, r) => acc + (Number(r.anticipo) || 0), 0);
-      const totalFijos = targetRecords.reduce((acc, r) => acc + (Number(r.fijos) || getTotalFixed()), 0);
+      const totalFijos = targetRecords.reduce((acc, r) => acc + (Number(r.fijos) || 0), 0);
       const totalVar = totalComb + totalTag;
 
       const avgNeto = totalNeto / count;
@@ -1045,7 +1049,7 @@
       const avgVarPct = totalNeto > 0 ? (totalVar / totalNeto) * 100 : 0;
       const avgCombPct = totalNeto > 0 ? (totalComb / totalNeto) * 100 : 0;
       const avgTagPct = totalNeto > 0 ? (totalTag / totalNeto) * 100 : 0;
-      const avgFijosPct = avgNeto > 0 ? (getTotalFixed() / avgNeto) * 100 : 0;
+      const avgFijosPct = avgNeto > 0 ? ((totalFijos / count) / avgNeto) * 100 : 0;
 
       return {
         count, totalNeto, totalComb, totalTag, totalVar, totalAnticipo, totalFijos,
@@ -1156,7 +1160,8 @@
       document.getElementById('bar-pct-fijos-label').textContent = fmtPct(stats.avgFijosPct);
       document.getElementById('bar-pct-fijos').style.width = `${fijosClamped}%`;
 
-      const remanenteProm = stats.avgNeto - stats.avgVarClp - getTotalFixed();
+      const avgFijosReal = stats.count > 0 ? stats.totalFijos / stats.count : getTotalFixed();
+      const remanenteProm = stats.avgNeto - stats.avgVarClp - avgFijosReal;
       document.getElementById('info-margen-libre').textContent = `Remanente prom. antes de comisión: ${fmtCLP(remanenteProm)}`;
 
       renderHistoryChart(filteredList);
@@ -1379,7 +1384,7 @@
       e.target.value = '';
     }
 
-    // PDF Transvip mejorado (soporta meses con y sin cuota de leasing)
+    // PDF Transvip calibrado (extrae neto, combustible, 7 TAGs, leasing aplicado y anticipos)
     const dropZone = document.getElementById('drop-zone');
     dropZone.addEventListener('click', () => document.getElementById('pdf-input').click());
     dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('bg-blue-100'); });
@@ -1432,8 +1437,7 @@
           });
         }
 
-        const joinedLines = linesAll.join('\n');
-        const normalized = joinedLines.replace(/\s+/g, ' ');
+        const normalized = joinedText = linesAll.join('\n').replace(/\s+/g, ' ');
 
         const extractNumberFromLine = (rx) => {
           for (const line of linesAll) {
@@ -1468,7 +1472,6 @@
           }
         });
 
-        // Fijos descontados en el PDF + provisión mantención base si aplica
         const mantBase = Number(fixedCosts.mant) || 0;
         const fijosDetectados = leasingPdf + seguroPdf + adminComb + mantBase;
 
