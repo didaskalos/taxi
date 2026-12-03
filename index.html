@@ -64,7 +64,7 @@
          ===================================================================== -->
     <section id="page-1" class="space-y-6">
 
-      <!-- Conexión Nube Firebase + Auth + Filtro por Año -->
+      <!-- Estado Nube Firebase + Auth + Filtro por Año -->
       <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
@@ -271,7 +271,7 @@
             <div id="drop-zone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-4 text-center cursor-pointer hover:bg-blue-50 transition">
               <input type="file" id="pdf-input" accept=".pdf,application/pdf" class="hidden" onchange="handlePdfUpload(event)" />
               <p class="text-sm font-semibold text-blue-800">📄 Arrastra aquí el PDF de Transvip o haz clic</p>
-              <p class="text-xs text-slate-500 mt-1">Extrae producción neta, Copec, TAG y anticipos (incluye meses de 2025 o 2026)</p>
+              <p class="text-xs text-slate-500 mt-1">Extrae producción neta, Copec, TAG y anticipos sin digitar a mano</p>
               <p id="pdf-status" class="text-xs font-medium text-emerald-700 mt-1 hidden"></p>
             </div>
 
@@ -716,7 +716,6 @@
     let tripFilesLoaded = [];
     let firestoreDb = null;
     let firebaseAuth = null;
-    let isCloudConnected = false;
 
     function fmtCLP(num) {
       const val = Math.round(Number(num) || 0);
@@ -735,7 +734,6 @@
     }
 
     function updateCloudBadge(connected, msg) {
-      isCloudConnected = connected;
       const dot = document.getElementById('cloud-status-dot');
       const txt = document.getElementById('cloud-status-text');
       if (dot) {
@@ -766,7 +764,7 @@
         msgEl.textContent = `Sesión iniciada como ${email}.`;
         await syncFromFirebase();
       } catch (err) {
-        msgEl.textContent = 'No se pudo iniciar sesión. Revisa correo, contraseña o Authentication en Firebase.';
+        msgEl.textContent = `Error de acceso: ${err.message || 'revisa correo, contraseña o Authentication en Firebase'}`;
       }
     }
 
@@ -781,7 +779,7 @@
 
     async function connectFirebase() {
       if (!window.firebase || !EMBEDDED_FIREBASE_CONFIG.apiKey) {
-        updateCloudBadge(false, 'Modo local activo');
+        updateCloudBadge(false, 'Modo local activo — Guardado en localStorage');
         return false;
       }
       try {
@@ -795,7 +793,7 @@
           firebaseAuth.onAuthStateChanged(user => {
             const msgEl = document.getElementById('auth-status-msg');
             if (msgEl) {
-              msgEl.textContent = user ? `Conectado como ${user.email}` : 'Sin sesión iniciada (modo público o protegido por reglas).';
+              msgEl.textContent = user ? `Conectado como ${user.email}` : 'Sin sesión iniciada.';
             }
           });
         }
@@ -804,7 +802,7 @@
         return true;
       } catch (err) {
         firestoreDb = null;
-        updateCloudBadge(false, 'Respaldo local activo — Revisa reglas de Firestore en Firebase Console');
+        updateCloudBadge(false, `Sin conexión con nube (${err.message || 'revisa Firestore'}) — Guardado en localStorage`);
         return false;
       }
     }
@@ -819,9 +817,9 @@
           tripFilesLoaded,
           updatedAt: new Date().toISOString()
         }, { merge: true });
-        updateCloudBadge(true, 'Sincronizado con Firebase Firestore (suv-transfer-6326)');
+        updateCloudBadge(true, 'Sincronizado en Firebase Firestore (suv-transfer-6326)');
       } catch (err) {
-        updateCloudBadge(false, 'Guardado local — Permisos de Firestore pendientes o sesión requerida');
+        updateCloudBadge(false, `Guardado local — Firestore bloqueó escritura (${err.code || 'permisos'})`);
       }
     }
 
@@ -852,12 +850,12 @@
           recalcPage2();
           populateTripFilterOptions();
           renderTripAnalysis();
-          updateCloudBadge(true, 'Datos sincronizados desde Firebase Firestore (suv-transfer-6326)');
+          updateCloudBadge(true, 'Datos cargados desde Firebase Firestore (suv-transfer-6326)');
         } else {
           await pushStateToFirebase();
         }
       } catch (err) {
-        updateCloudBadge(false, 'Modo local activo — Verifica reglas de lectura/escritura en Firestore');
+        updateCloudBadge(false, `Guardado local — Firestore bloqueó lectura (${err.code || 'permisos'})`);
       }
     }
 
