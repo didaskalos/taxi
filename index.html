@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ruta Control SaaS — Gestión de Flotas, Leasing y Liquidaciones</title>
+  <title>Ruta Control SaaS — Acceso y Gestión de Flotas</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -18,8 +18,9 @@
     .section-desc { text-align: justify; text-justify: inter-word; line-height: 1.4; }
     input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
     @media print {
-      header, .no-print { display: none !important; }
+      header, .no-print, #login-screen { display: none !important; }
       body { background: #fff !important; }
+      #app-shell { display: block !important; }
       #page-2 { display: block !important; }
       #page-1, #page-3 { display: none !important; }
     }
@@ -27,767 +28,529 @@
 </head>
 <body class="bg-slate-100/80 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Encabezado SaaS -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-auto lg:h-16 py-2.5 lg:py-0 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-      <div class="flex items-center gap-3.5">
-        <div class="h-10 px-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 text-white flex items-center gap-2 shadow-sm shrink-0">
-          <span class="text-sm font-black tracking-wider">RUTA CONTROL</span>
-          <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-white/20 text-blue-50">SaaS</span>
+  <!-- =====================================================================
+       PANTALLA DE LOGIN DEDICADA (MODO PRUEBA SIN VALIDACIÓN ESTRICTA)
+       ===================================================================== -->
+  <section id="login-screen" class="min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-lg p-7 space-y-6">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold">
+          <span>RUTA CONTROL</span>
+          <span class="px-1.5 py-0.2 rounded bg-blue-600 text-white text-[10px]">SaaS</span>
         </div>
-        <div class="min-w-0">
-          <h1 id="brand-header-title" class="text-base font-extrabold text-slate-900 leading-tight truncate">SUV TRANSFER SpA</h1>
-          <p class="text-[11px] text-slate-500 mt-0.5 truncate">Control multi-empresa y multi-móvil • Leasing, liquidaciones y carreras</p>
-        </div>
+        <h1 class="section-title text-xl font-extrabold text-slate-900">Acceso a la Plataforma</h1>
+        <p class="section-desc text-xs text-slate-500">
+          Inicia sesión con tu cuenta de Firebase o entra directo en modo prueba para validar flotas, liquidaciones y carga de PDF/CSV sin bloqueos.
+        </p>
       </div>
 
-      <nav class="flex items-center gap-2 shrink-0">
-        <button id="nav-page-1" type="button" onclick="switchPage(1)" class="tab-active h-9 px-3.5 rounded-lg border text-xs flex items-center gap-1.5 transition">
-          <span>📂</span><span>Flota</span>
+      <div class="space-y-3.5 text-xs">
+        <div>
+          <label for="login-email" class="block font-bold text-slate-700 mb-1">Correo electrónico</label>
+          <input type="email" id="login-email" placeholder="colega@empresa.cl" class="h-10 w-full border border-slate-300 rounded-xl px-3.5 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div>
+          <label for="login-password" class="block font-bold text-slate-700 mb-1">Contraseña</label>
+          <input type="password" id="login-password" placeholder="••••••••" class="h-10 w-full border border-slate-300 rounded-xl px-3.5 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div>
+          <label for="login-tenant" class="block font-bold text-slate-700 mb-1">Código de Empresa / Prueba (opcional)</label>
+          <input type="text" id="login-tenant" value="suv_transfer_6326" placeholder="ej: prueba_colega1" class="h-10 w-full border border-slate-300 rounded-xl px-3.5 font-mono bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <button type="button" id="btn-login-submit" onclick="handleLoginSubmit()" class="h-10 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-sm transition">
+          Ingresar con Firebase
         </button>
-        <button id="nav-page-2" type="button" onclick="switchPage(2)" class="tab-inactive h-9 px-3.5 rounded-lg border text-xs flex items-center gap-1.5 transition">
-          <span>🧮</span><span>Liquidar</span>
+
+        <div class="relative py-1 flex items-center justify-center">
+          <div class="border-t border-slate-200 w-full"></div>
+          <span class="bg-white px-2.5 text-[11px] font-semibold text-slate-400 uppercase">o</span>
+          <div class="border-t border-slate-200 w-full"></div>
+        </div>
+
+        <button type="button" onclick="enterWithoutValidation()" class="h-10 w-full bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold rounded-xl transition">
+          Entrar directo (Modo prueba sin validar) →
         </button>
-        <button id="nav-page-3" type="button" onclick="switchPage(3)" class="tab-inactive h-9 px-3.5 rounded-lg border text-xs flex items-center gap-1.5 transition">
-          <span>🚕</span><span>Carreras</span>
-        </button>
-      </nav>
-    </div>
-  </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
-
-    <!-- Barra Empresa (Tenant) + Móvil/Conductor + Nube + Admin -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3 no-print">
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
-        <span id="cloud-status-text" class="text-xs font-medium text-slate-600">Conectando...</span>
-
-        <label for="tenant-id-input" class="text-xs font-bold text-slate-700 ml-1">ID Empresa:</label>
-        <input type="text" id="tenant-id-input" value="suv_transfer_6326" onchange="switchTenant()" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs font-mono bg-slate-50 w-36" title="Código único de empresa o colega" />
-
-        <label for="company-name-input" class="text-xs font-bold text-slate-700">Razón / Nombre:</label>
-        <input type="text" id="company-name-input" value="SUV TRANSFER SpA" onchange="updateCompanyName()" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs font-semibold bg-slate-50 w-40" />
-
-        <label for="driver-select" class="text-xs font-bold text-slate-700">Móvil / Chofer:</label>
-        <select id="driver-select" onchange="switchDriverProfile()" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs font-bold bg-slate-50 text-slate-900"></select>
-
-        <input type="text" id="new-driver-name" placeholder="Nuevo móvil / chofer" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs w-36" />
-        <button type="button" onclick="addDriverProfile()" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
-          + Móvil
-        </button>
+        <p id="login-feedback" class="text-xs font-medium text-slate-600 min-h-[1rem]"></p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="toggleAuthPanel()" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold">
-          🔐 Login
-        </button>
-        <button type="button" onclick="toggleAdminPanel()" class="h-9 px-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold">
-          ⚙️ Admin
-        </button>
-        <button type="button" onclick="syncFromFirebase()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
-          ↻ Nube
-        </button>
-        <label for="filter-year-p1" class="text-xs font-bold text-slate-700">Año:</label>
-        <select id="filter-year-p1" onchange="renderHistory()" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs font-bold bg-slate-50">
-          <option value="ALL">Todos</option>
-        </select>
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+        <span id="login-cloud-indicator">Firebase: preparando conexión...</span>
+        <span>v2.1 SaaS</span>
       </div>
     </div>
+  </section>
 
-    <!-- Panel Login -->
-    <div id="firebase-auth-panel" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 no-print">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-        <div>
-          <h2 class="section-title text-sm font-extrabold text-slate-900">🔐 Acceso de Usuario SaaS</h2>
-          <p class="section-desc text-xs text-slate-500 mt-0.5">Inicia sesión con tu correo y contraseña registrados en Firebase Authentication para vincular tu empresa.</p>
-        </div>
-        <button type="button" onclick="toggleAuthPanel()" class="text-xs text-slate-500 hover:text-slate-800 font-semibold">Cerrar ✕</button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
-        <input type="email" id="auth-email" placeholder="correo@empresa.cl" class="h-9 border border-slate-300 rounded-lg px-3 bg-slate-50" />
-        <input type="password" id="auth-password" placeholder="Contraseña" class="h-9 border border-slate-300 rounded-lg px-3 bg-slate-50" />
-        <button type="button" onclick="signInFirebaseUser()" class="h-9 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg">Iniciar Sesión</button>
-        <button type="button" onclick="signOutFirebaseUser()" class="h-9 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold rounded-lg">Cerrar Sesión</button>
-      </div>
-      <p id="auth-status-msg" class="text-xs font-medium text-slate-600"></p>
-    </div>
+  <!-- =====================================================================
+       APLICACIÓN PRINCIPAL (OCULTA HASTA ENTRAR DESDE LOGIN)
+       ===================================================================== -->
+  <div id="app-shell" class="hidden flex-1 flex flex-col">
 
-    <!-- Panel Admin SaaS (Crear Usuarios Firebase + Empresas) -->
-    <div id="saas-admin-panel" class="hidden bg-white p-5 rounded-2xl border border-indigo-200 shadow-sm space-y-4 no-print">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-indigo-100 pb-3">
-        <div>
-          <h2 class="section-title text-sm font-extrabold text-indigo-950">⚙️ Panel Administrador SaaS — Alta de Usuarios y Empresas</h2>
-          <p class="section-desc text-xs text-slate-600 mt-0.5">Crea usuarios directamente en Firebase Authentication sin cerrar tu sesión actual y asígnales su empresa y plan inicial en Firestore.</p>
+    <!-- Encabezado SaaS -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-auto lg:h-16 py-2.5 lg:py-0 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <div class="flex items-center gap-3.5">
+          <div class="h-10 px-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 text-white flex items-center gap-2 shadow-sm shrink-0">
+            <span class="text-sm font-black tracking-wider">RUTA CONTROL</span>
+            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-white/20 text-blue-50">SaaS</span>
+          </div>
+          <div class="min-w-0">
+            <h2 id="brand-header-title" class="text-base font-extrabold text-slate-900 leading-tight truncate">SUV TRANSFER SpA</h2>
+            <p id="session-user-subtitle" class="text-[11px] text-slate-500 mt-0.5 truncate">Modo prueba activo • Multi-móvil y liquidaciones</p>
+          </div>
         </div>
-        <button type="button" onclick="toggleAdminPanel()" class="h-8 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold self-start sm:self-center">
-          Cerrar Admin ✕
-        </button>
-      </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs items-end">
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Correo Nuevo Usuario</label>
-          <input type="email" id="admin-new-email" placeholder="colega@flota.cl" class="h-9 w-full border border-slate-300 rounded-lg px-3 bg-slate-50" />
+        <nav class="flex items-center gap-2 shrink-0">
+          <button id="nav-page-1" type="button" onclick="switchPage(1)" class="tab-active h-9 px-3.5 rounded-lg border text-xs flex items-center gap-1.5 transition">
+            <span>📂</span><span>Flota</span>
+          </button>
+          <button id="nav-page-2" type="button" onclick="switchPage(2)" class="tab-inactive h-9 px-3.5 rounded-lg border text-xs flex items-center gap-1.5 transition">
+            <span>🧮</span><span>Liquidar</span>
+          </button>
+          <button id="nav-page-3" type="button" onclick="switchPage(3)" class="tab-inactive h-9 px-3.5 rounded-lg border text-xs flex items-center gap-1.5 transition">
+            <span>🚕</span><span>Carreras</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+      <!-- Barra Empresa + Móvil/Conductor + Nube + Acceso Login -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3 no-print">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+          <span id="cloud-status-text" class="text-xs font-medium text-slate-600">Conectando...</span>
+
+          <label for="tenant-id-input" class="text-xs font-bold text-slate-700 ml-1">Empresa:</label>
+          <input type="text" id="tenant-id-input" value="suv_transfer_6326" onchange="switchTenant()" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs font-mono bg-slate-50 w-36" />
+
+          <label for="company-name-input" class="text-xs font-bold text-slate-700">Nombre:</label>
+          <input type="text" id="company-name-input" value="SUV TRANSFER SpA" onchange="updateCompanyName()" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs font-semibold bg-slate-50 w-40" />
+
+          <label for="driver-select" class="text-xs font-bold text-slate-700">Móvil:</label>
+          <select id="driver-select" onchange="switchDriverProfile()" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs font-bold bg-slate-50 text-slate-900"></select>
+
+          <input type="text" id="new-driver-name" placeholder="Nuevo móvil / chofer" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs w-36" />
+          <button type="button" onclick="addDriverProfile()" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
+            + Móvil
+          </button>
         </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Contraseña (mín. 6)</label>
-          <input type="text" id="admin-new-pass" placeholder="ClaveTemporal2026" class="h-9 w-full border border-slate-300 rounded-lg px-3 bg-slate-50" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Nombre Empresa</label>
-          <input type="text" id="admin-new-company" placeholder="Transportes Sur SpA" class="h-9 w-full border border-slate-300 rounded-lg px-3 bg-slate-50" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">ID Empresa (Tenant)</label>
-          <input type="text" id="admin-new-tenant" placeholder="transportes_sur" class="h-9 w-full border border-slate-300 rounded-lg px-3 font-mono bg-slate-50" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Plan SaaS</label>
-          <select id="admin-new-plan" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 bg-slate-50 font-semibold">
-            <option value="Prueba (1 Móvil)">Prueba (1 Móvil)</option>
-            <option value="Colega (2-5 Móviles)">Colega (2-5 Móviles)</option>
-            <option value="Pyme (6+ Móviles)">Pyme (6+ Móviles)</option>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openLoginScreen()" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold">
+            🔐 Login
+          </button>
+          <button type="button" onclick="syncFromFirebase()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+            ↻ Nube
+          </button>
+          <label for="filter-year-p1" class="text-xs font-bold text-slate-700">Año:</label>
+          <select id="filter-year-p1" onchange="renderHistory()" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs font-bold bg-slate-50">
+            <option value="ALL">Todos</option>
           </select>
         </div>
-        <div>
-          <button type="button" onclick="adminCreateFirebaseUser()" class="h-9 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg shadow-sm transition">
-            + Crear en Firebase
+      </div>
+
+      <!-- Alertas Preventivas (Ocultable a voluntad) -->
+      <div id="alerts-panel" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm no-print">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <h2 class="section-title text-xs font-extrabold uppercase tracking-wider text-slate-700">🚨 Alertas Preventivas de Operación</h2>
+            <span id="alerts-count-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 alertas</span>
+          </div>
+          <button type="button" id="toggle-alerts-btn" onclick="toggleAlertsVisibility()" class="h-7 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            Ocultar
           </button>
         </div>
-      </div>
-
-      <p id="admin-feedback-msg" class="text-xs font-semibold text-slate-700 hidden"></p>
-
-      <!-- Lista de Empresas / Usuarios Registrados en el Directorio SaaS -->
-      <div class="pt-2 border-t border-slate-100">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="section-title text-xs font-extrabold uppercase tracking-wider text-slate-600">Directorio de Empresas y Usuarios Creados</h3>
-          <button type="button" onclick="loadAdminDirectory()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">↻ Actualizar lista</button>
-        </div>
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
-              <tr>
-                <th class="py-2 px-3 font-bold">Empresa</th>
-                <th class="py-2 px-3 font-bold">ID Tenant</th>
-                <th class="py-2 px-3 font-bold">Usuario / Correo</th>
-                <th class="py-2 px-3 font-bold">Plan</th>
-                <th class="py-2 px-3 font-bold text-center">Acción</th>
-              </tr>
-            </thead>
-            <tbody id="admin-tenants-tbody" class="divide-y divide-slate-100">
-              <tr><td colspan="5" class="py-3 px-3 text-center text-slate-400">Sin empresas adicionales registradas aún</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Alertas Preventivas (Ocultable / Desplegable a voluntad) -->
-    <div id="alerts-panel" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm no-print">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <h2 class="section-title text-xs font-extrabold uppercase tracking-wider text-slate-700">🚨 Alertas Preventivas de Operación y Liquidación</h2>
-          <span id="alerts-count-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 alertas</span>
-        </div>
-        <button type="button" id="toggle-alerts-btn" onclick="toggleAlertsVisibility()" class="h-7 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-          Ocultar
-        </button>
-      </div>
-      <div id="alerts-body" class="mt-2.5">
-        <ul id="alerts-list" class="space-y-1.5 text-xs"></ul>
-      </div>
-    </div>
-
-    <!-- =====================================================================
-         PÁGINA 1: FLOTA CONSOLIDADA, HISTORIAL, PDF ASISTIDO E INFOGRAFÍA
-         ===================================================================== -->
-    <section id="page-1" class="space-y-6">
-
-      <!-- Panel Consolidado Multi-Móvil (SaaS Pyme) -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="section-title text-sm font-extrabold text-slate-900">🏢 Consolidado de Flota por Móvil / Conductor</h2>
-            <p class="section-desc text-xs text-slate-500 mt-0.5">Compara la producción neta, costos variables y estructura de gastos fijos (leasing, seguro y mantención) de cada vehículo dentro de la empresa.</p>
-          </div>
-          <span id="fleet-count-badge" class="text-xs bg-indigo-50 text-indigo-800 font-bold px-3 py-1 rounded-full shrink-0">1 móvil</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
-                <th class="py-2 px-3 font-bold">Móvil / Conductor</th>
-                <th class="py-2 px-3 font-bold text-right">Meses</th>
-                <th class="py-2 px-3 font-bold text-right">Fijos Base/Mes</th>
-                <th class="py-2 px-3 font-bold text-right">Neto Acum.</th>
-                <th class="py-2 px-3 font-bold text-right">Variable Acum.</th>
-                <th class="py-2 px-3 font-bold text-right">Fijos Acum.</th>
-                <th class="py-2 px-3 font-bold text-center">Acción</th>
-              </tr>
-            </thead>
-            <tbody id="fleet-summary-tbody" class="divide-y divide-slate-100"></tbody>
-            <tfoot id="fleet-summary-tfoot" class="bg-slate-50 font-bold text-slate-900 border-t border-slate-200"></tfoot>
-          </table>
+        <div id="alerts-body" class="mt-2.5">
+          <ul id="alerts-list" class="space-y-1.5 text-xs"></ul>
         </div>
       </div>
 
-      <!-- KPIs -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Neto Acumulado</p>
-          <p id="kpi-total-neto" class="text-2xl font-extrabold text-slate-900 mt-1">$0</p>
-          <p id="kpi-meses-count" class="text-xs text-slate-500 mt-1">0 meses</p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Variable (Comb. + TAG)</p>
-          <p id="kpi-total-var" class="text-2xl font-extrabold text-amber-600 mt-1">$0</p>
-          <p id="kpi-prom-var-clp" class="text-xs text-slate-500 mt-1">Prom.: $0</p>
-        </div>
-        <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 rounded-2xl shadow-sm">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-100">% Variable Promedio</p>
-          <p id="kpi-prom-var-pct" class="text-2xl font-extrabold mt-1">0,0%</p>
-          <p id="kpi-desglose-pct" class="text-xs text-blue-100 mt-1">Comb: 0,0% | TAG: 0,0%</p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fijos Base Mensuales</p>
-          <p id="kpi-fijos-mensual" class="text-2xl font-extrabold text-slate-900 mt-1">$948.370</p>
-          <p class="text-xs text-emerald-600 font-semibold mt-1">Configurable por móvil</p>
-        </div>
-      </div>
+      <!-- ===================================================================
+           PÁGINA 1: FLOTA, HISTORIAL, PDF E INFOGRAFÍA
+           =================================================================== -->
+      <section id="page-1" class="space-y-6">
 
-      <!-- Infografía -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div>
-            <h2 class="section-title text-sm font-extrabold text-slate-900">📊 Infografía Operativa del Móvil</h2>
-            <p class="section-desc text-xs text-slate-500 mt-0.5">Resumen de promedios mensuales, acumulados históricos y distribución porcentual sobre la producción neta del vehículo.</p>
-          </div>
-          <span id="info-badge-equilibrio" class="text-xs bg-blue-50 text-blue-800 font-bold px-3 py-1 rounded-full shrink-0">
-            Prom. Neto: $0
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs">
-            <p class="font-bold uppercase tracking-wider text-slate-500">Promedios Mensuales</p>
-            <div class="flex justify-between"><span class="text-slate-600">Neto App:</span><span id="info-prom-neto" class="font-bold text-slate-900">$0</span></div>
-            <div class="flex justify-between"><span class="text-slate-600">Combustible:</span><span id="info-prom-comb" class="font-semibold text-amber-700">$0</span></div>
-            <div class="flex justify-between"><span class="text-slate-600">TAG:</span><span id="info-prom-tag" class="font-semibold text-slate-700">$0</span></div>
-            <div class="flex justify-between pt-1.5 border-t border-slate-200"><span class="text-slate-600">Variable Total:</span><span id="info-prom-var" class="font-bold text-blue-700">$0</span></div>
-          </div>
-
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs">
-            <p class="font-bold uppercase tracking-wider text-slate-500">Acumulados</p>
-            <div class="flex justify-between"><span class="text-slate-600">Bruto Est. (÷0,75):</span><span id="info-tot-bruto" class="font-bold text-slate-900">$0</span></div>
-            <div class="flex justify-between"><span class="text-slate-600">Combustible:</span><span id="info-tot-comb" class="font-semibold text-amber-700">$0</span></div>
-            <div class="flex justify-between"><span class="text-slate-600">TAG:</span><span id="info-tot-tag" class="font-semibold text-slate-700">$0</span></div>
-            <div class="flex justify-between pt-1.5 border-t border-slate-200"><span class="text-slate-600">Fijos Acum.:</span><span id="info-tot-fijos" class="font-semibold text-rose-700">$0</span></div>
-          </div>
-
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between text-xs">
-            <div class="space-y-2.5">
-              <p class="font-bold uppercase tracking-wider text-slate-500">Peso Promedio / Neto</p>
-              <div>
-                <div class="flex justify-between mb-1"><span class="font-medium text-amber-800">Comb. + TAG</span><span id="bar-pct-var-label" class="font-bold text-amber-800">0,0%</span></div>
-                <div class="w-full bg-slate-200 rounded-full h-2"><div id="bar-pct-var" class="bg-amber-500 h-2 rounded-full" style="width: 0%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between mb-1"><span class="font-medium text-rose-800">Gastos Fijos</span><span id="bar-pct-fijos-label" class="font-bold text-rose-800">0,0%</span></div>
-                <div class="w-full bg-slate-200 rounded-full h-2"><div id="bar-pct-fijos" class="bg-rose-500 h-2 rounded-full" style="width: 0%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between mb-1"><span class="font-medium text-blue-800">Conductor Ref.</span><span class="font-bold text-blue-800">30,7%</span></div>
-                <div class="w-full bg-slate-200 rounded-full h-2"><div class="bg-blue-600 h-2 rounded-full" style="width: 30.7%"></div></div>
-              </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="section-title text-sm font-extrabold text-slate-900">🏢 Consolidado de Flota por Móvil</h2>
+              <p class="section-desc text-xs text-slate-500 mt-0.5">Compara producción neta, costos variables y gastos fijos mensuales de cada vehículo dentro de la empresa.</p>
             </div>
-            <p id="info-margen-libre" class="text-xs font-bold text-emerald-700 mt-3 pt-2 border-t border-slate-200">Remanente prom.: $0</p>
+            <span id="fleet-count-badge" class="text-xs bg-indigo-50 text-indigo-800 font-bold px-3 py-1 rounded-full shrink-0">1 móvil</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2 px-3 font-bold">Móvil / Chofer</th>
+                  <th class="py-2 px-3 font-bold text-right">Meses</th>
+                  <th class="py-2 px-3 font-bold text-right">Fijos Base/Mes</th>
+                  <th class="py-2 px-3 font-bold text-right">Neto Acum.</th>
+                  <th class="py-2 px-3 font-bold text-right">Variable Acum.</th>
+                  <th class="py-2 px-3 font-bold text-right">Fijos Acum.</th>
+                  <th class="py-2 px-3 font-bold text-center">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="fleet-summary-tbody" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="fleet-summary-tfoot" class="bg-slate-50 font-bold text-slate-900 border-t border-slate-200"></tfoot>
+            </table>
           </div>
         </div>
-      </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 space-y-6">
-          <!-- Fijos Base por Móvil -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h2 class="section-title text-sm font-extrabold text-slate-900">1. Gastos Fijos del Móvil Activo</h2>
-                <p class="section-desc text-xs text-slate-500 mt-0.5">Ajusta valores individuales según el contrato de leasing, seguro y mantención de este vehículo.</p>
-              </div>
-              <span class="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-semibold shrink-0">Por Móvil</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Neto Acumulado</p>
+            <p id="kpi-total-neto" class="text-2xl font-extrabold text-slate-900 mt-1">$0</p>
+            <p id="kpi-meses-count" class="text-xs text-slate-500 mt-1">0 meses</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Variable (Comb. + TAG)</p>
+            <p id="kpi-total-var" class="text-2xl font-extrabold text-amber-600 mt-1">$0</p>
+            <p id="kpi-prom-var-clp" class="text-xs text-slate-500 mt-1">Prom.: $0</p>
+          </div>
+          <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 rounded-2xl shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-blue-100">% Variable Promedio</p>
+            <p id="kpi-prom-var-pct" class="text-2xl font-extrabold mt-1">0,0%</p>
+            <p id="kpi-desglose-pct" class="text-xs text-blue-100 mt-1">Comb: 0,0% | TAG: 0,0%</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fijos Base Mensuales</p>
+            <p id="kpi-fijos-mensual" class="text-2xl font-extrabold text-slate-900 mt-1">$948.370</p>
+            <p class="text-xs text-emerald-600 font-semibold mt-1">Configurable por móvil</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="section-title text-sm font-extrabold text-slate-900">📊 Infografía Operativa del Móvil</h2>
+              <p class="section-desc text-xs text-slate-500 mt-0.5">Promedios mensuales, acumulados y peso porcentual de costos sobre la producción neta.</p>
             </div>
-            <div class="grid grid-cols-2 gap-3 text-xs">
-              <div>
-                <label class="block font-medium text-slate-600 mb-1">Cuota Leasing ($)</label>
-                <input type="number" id="fix-leasing" value="749999" oninput="updateFixedCosts(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
-              </div>
-              <div>
-                <label class="block font-medium text-slate-600 mb-1">Seguro y GPS ($)</label>
-                <input type="number" id="fix-seguro" value="78371" oninput="updateFixedCosts(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
-              </div>
-              <div>
-                <label class="block font-medium text-slate-600 mb-1">Adm. Combustible ($)</label>
-                <input type="number" id="fix-tarjeta" value="20000" oninput="updateFixedCosts(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
-              </div>
-              <div>
-                <label class="block font-medium text-slate-600 mb-1">Fondo Mantención ($)</label>
-                <input type="number" id="fix-mant" value="100000" oninput="updateFixedCosts(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
-              </div>
+            <span id="info-badge-equilibrio" class="text-xs bg-blue-50 text-blue-800 font-bold px-3 py-1 rounded-full shrink-0">Prom. Neto: $0</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs">
+              <p class="font-bold uppercase tracking-wider text-slate-500">Promedios Mensuales</p>
+              <div class="flex justify-between"><span class="text-slate-600">Neto App:</span><span id="info-prom-neto" class="font-bold text-slate-900">$0</span></div>
+              <div class="flex justify-between"><span class="text-slate-600">Combustible:</span><span id="info-prom-comb" class="font-semibold text-amber-700">$0</span></div>
+              <div class="flex justify-between"><span class="text-slate-600">TAG:</span><span id="info-prom-tag" class="font-semibold text-slate-700">$0</span></div>
+              <div class="flex justify-between pt-1.5 border-t border-slate-200"><span class="text-slate-600">Variable Total:</span><span id="info-prom-var" class="font-bold text-blue-700">$0</span></div>
             </div>
-            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2 text-xs">
-              <div>
-                <span class="font-semibold text-slate-600">Total Fijos Base: </span>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs">
+              <p class="font-bold uppercase tracking-wider text-slate-500">Acumulados</p>
+              <div class="flex justify-between"><span class="text-slate-600">Bruto Est. (÷0,75):</span><span id="info-tot-bruto" class="font-bold text-slate-900">$0</span></div>
+              <div class="flex justify-between"><span class="text-slate-600">Combustible:</span><span id="info-tot-comb" class="font-semibold text-amber-700">$0</span></div>
+              <div class="flex justify-between"><span class="text-slate-600">TAG:</span><span id="info-tot-tag" class="font-semibold text-slate-700">$0</span></div>
+              <div class="flex justify-between pt-1.5 border-t border-slate-200"><span class="text-slate-600">Fijos Acum.:</span><span id="info-tot-fijos" class="font-semibold text-rose-700">$0</span></div>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between text-xs">
+              <div class="space-y-2.5">
+                <p class="font-bold uppercase tracking-wider text-slate-500">Peso Promedio / Neto</p>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="font-medium text-amber-800">Comb. + TAG</span><span id="bar-pct-var-label" class="font-bold text-amber-800">0,0%</span></div>
+                  <div class="w-full bg-slate-200 rounded-full h-2"><div id="bar-pct-var" class="bg-amber-500 h-2 rounded-full" style="width: 0%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="font-medium text-rose-800">Gastos Fijos</span><span id="bar-pct-fijos-label" class="font-bold text-rose-800">0,0%</span></div>
+                  <div class="w-full bg-slate-200 rounded-full h-2"><div id="bar-pct-fijos" class="bg-rose-500 h-2 rounded-full" style="width: 0%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="font-medium text-blue-800">Conductor Ref.</span><span class="font-bold text-blue-800">30,7%</span></div>
+                  <div class="w-full bg-slate-200 rounded-full h-2"><div class="bg-blue-600 h-2 rounded-full" style="width: 30.7%"></div></div>
+                </div>
+              </div>
+              <p id="info-margen-libre" class="text-xs font-bold text-emerald-700 mt-3 pt-2 border-t border-slate-200">Remanente prom.: $0</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-6">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="section-title text-sm font-extrabold text-slate-900">1. Gastos Fijos del Móvil</h2>
+                  <p class="section-desc text-xs text-slate-500 mt-0.5">Edita leasing, seguro, administración y mantención según el vehículo seleccionado.</p>
+                </div>
+                <span class="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-semibold shrink-0">Por Móvil</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block font-medium text-slate-600 mb-1">Cuota Leasing ($)</label>
+                  <input type="number" id="fix-leasing" value="749999" oninput="updateFixedCosts(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-medium text-slate-600 mb-1">Seguro y GPS ($)</label>
+                  <input type="number" id="fix-seguro" value="78371" oninput="updateFixedCosts(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-medium text-slate-600 mb-1">Adm. Combustible ($)</label>
+                  <input type="number" id="fix-tarjeta" value="20000" oninput="updateFixedCosts(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-medium text-slate-600 mb-1">Mantención ($)</label>
+                  <input type="number" id="fix-mant" value="100000" oninput="updateFixedCosts(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
+                </div>
+              </div>
+              <div class="pt-2.5 border-t border-slate-100 flex justify-between items-center text-xs">
+                <span class="font-semibold text-slate-600">Total Fijos Base:</span>
                 <span id="fix-total-label" class="font-extrabold text-slate-900 text-sm">$948.370</span>
               </div>
-              <button type="button" onclick="applyFixedToForm()" class="h-7 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
-                Usar en Registro ↓
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="section-title text-sm font-extrabold text-slate-900">2. Cargar PDF o Mes</h2>
+                  <p class="section-desc text-xs text-slate-500 mt-0.5">Sube la cartola o liquidación en PDF para autodetectar montos sin escribir a mano.</p>
+                </div>
+                <button type="button" onclick="resetDemoData()" class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">Reset</button>
+              </div>
+
+              <div id="drop-zone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-4 text-center cursor-pointer hover:bg-blue-50 transition">
+                <input type="file" id="pdf-input" accept=".pdf,application/pdf" class="hidden" onchange="handlePdfUpload(event)" />
+                <p class="text-xs font-bold text-blue-800">📄 Subir PDF de liquidación</p>
+                <p class="text-[11px] text-slate-500 mt-1">Detecta neto, Copec, TAGs, leasing y anticipos</p>
+                <p id="pdf-status" class="text-xs font-semibold text-emerald-700 mt-1 hidden"></p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="col-span-2">
+                  <label class="block font-medium text-slate-600 mb-1">Período</label>
+                  <input type="text" id="in-mes" placeholder="Ej: Junio 2026" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
+                </div>
+                <div>
+                  <label class="block font-medium text-slate-600 mb-1">Neto App ($)</label>
+                  <input type="number" id="in-neto" placeholder="3425607" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
+                </div>
+                <div>
+                  <label class="block font-medium text-slate-600 mb-1">Combustible ($)</label>
+                  <input type="number" id="in-comb" placeholder="891762" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
+                </div>
+                <div>
+                  <label class="block font-medium text-slate-600 mb-1">Total TAG ($)</label>
+                  <input type="number" id="in-tag" placeholder="578692" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
+                </div>
+                <div>
+                  <label class="block font-medium text-slate-600 mb-1">Fijos Mes ($)</label>
+                  <input type="number" id="in-fijos-mes" placeholder="948370" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
+                </div>
+                <div class="col-span-2">
+                  <label class="block font-medium text-slate-600 mb-1">Anticipos / Efectivo ($)</label>
+                  <input type="number" id="in-anticipo" value="0" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
+                </div>
+              </div>
+
+              <button type="button" onclick="addMonthlyRecord()" class="h-10 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition shadow-sm">
+                + Guardar Mes
               </button>
             </div>
           </div>
 
-          <!-- PDF Asistido + Registro -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="section-title text-sm font-extrabold text-slate-900">2. Carga PDF Asistida o Registro Manual</h2>
-                <p class="section-desc text-xs text-slate-500 mt-0.5">Sube la cartola o liquidación en PDF para autodetectar montos o ingrésalos manualmente.</p>
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <div>
+                  <h2 class="section-title text-sm font-extrabold text-slate-900">Historial Cronológico</h2>
+                  <p class="section-desc text-xs text-slate-500 mt-0.5">Ordenado cronológicamente con importación y exportación CSV.</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <input type="file" id="import-history-csv-input" accept=".csv,text/csv" class="hidden" onchange="handleImportHistoryCSV(event)" />
+                  <button type="button" onclick="document.getElementById('import-history-csv-input').click()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">⬆ CSV</button>
+                  <button type="button" onclick="exportHistoryCSV()" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">⬇ CSV</button>
+                </div>
               </div>
-              <button type="button" onclick="resetDemoData()" class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">
-                Reset
-              </button>
-            </div>
-
-            <div id="drop-zone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-4 text-center cursor-pointer hover:bg-blue-50 transition">
-              <input type="file" id="pdf-input" accept=".pdf,application/pdf" class="hidden" onchange="handlePdfUpload(event)" />
-              <p class="text-xs font-bold text-blue-800">📄 Subir PDF de liquidación (extrae y previsualiza)</p>
-              <p class="text-[11px] text-slate-500 mt-1">Neto, Copec, TAGs, leasing y anticipos sin digitar a mano</p>
-              <p id="pdf-status" class="text-xs font-semibold text-emerald-700 mt-1 hidden"></p>
-            </div>
-
-            <!-- Vista Previa Editable Asistida -->
-            <div id="pdf-preview-box" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-xs space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="font-extrabold text-emerald-900">✓ Vista Previa Extraída del PDF</span>
-                <button type="button" onclick="addMonthlyRecord()" class="h-7 px-2.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">
-                  Confirmar y Guardar
-                </button>
-              </div>
-              <p id="pdf-preview-summary" class="text-emerald-900"></p>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3 text-xs">
-              <div class="col-span-2">
-                <label class="block font-medium text-slate-600 mb-1">Período</label>
-                <input type="text" id="in-mes" placeholder="Ej: Junio 2026" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
-              </div>
-              <div>
-                <label class="block font-medium text-slate-600 mb-1">Neto App ($)</label>
-                <input type="number" id="in-neto" placeholder="3425607" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
-              </div>
-              <div>
-                <label class="block font-medium text-slate-600 mb-1">Combustible ($)</label>
-                <input type="number" id="in-comb" placeholder="891762" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
-              </div>
-              <div>
-                <label class="block font-medium text-slate-600 mb-1">Total TAG ($)</label>
-                <input type="number" id="in-tag" placeholder="578692" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
-              </div>
-              <div>
-                <label class="block font-medium text-slate-600 mb-1">Fijos Mes ($)</label>
-                <input type="number" id="in-fijos-mes" placeholder="948370" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
-              </div>
-              <div class="col-span-2">
-                <label class="block font-medium text-slate-600 mb-1">Anticipos / Efectivo ($)</label>
-                <input type="number" id="in-anticipo" value="0" class="h-9 w-full border border-slate-300 rounded-lg px-3" />
+              <p id="history-csv-feedback" class="text-xs font-semibold text-emerald-700 mb-2 hidden"></p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                      <th class="py-2.5 px-3 font-bold">Período</th>
+                      <th class="py-2.5 px-3 font-bold text-right">Neto</th>
+                      <th class="py-2.5 px-3 font-bold text-right">Comb.</th>
+                      <th class="py-2.5 px-3 font-bold text-right">TAG</th>
+                      <th class="py-2.5 px-3 font-bold text-right">Variable</th>
+                      <th class="py-2.5 px-3 font-bold text-right">Fijos</th>
+                      <th class="py-2.5 px-3 font-bold text-center">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history-tbody" class="divide-y divide-slate-100"></tbody>
+                  <tfoot id="history-tfoot" class="bg-blue-50/70 font-bold text-slate-900 border-t-2 border-blue-200"></tfoot>
+                </table>
               </div>
             </div>
 
-            <button type="button" onclick="addMonthlyRecord()" class="h-10 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition shadow-sm">
-              + Guardar Mes
-            </button>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="section-title text-sm font-extrabold text-slate-800">Evolución: Neto vs. Variable</h3>
+                <span class="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-bold">Cronológico</span>
+              </div>
+              <div id="history-chart-container" class="w-full overflow-x-auto"></div>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div class="lg:col-span-7 space-y-6">
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-              <div>
-                <h2 class="section-title text-sm font-extrabold text-slate-900">Historial Cronológico del Móvil</h2>
-                <p class="section-desc text-xs text-slate-500 mt-0.5">Registro mensual ordenado cronológicamente con importación y respaldo en CSV.</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <input type="file" id="import-history-csv-input" accept=".csv,text/csv" class="hidden" onchange="handleImportHistoryCSV(event)" />
-                <button type="button" onclick="document.getElementById('import-history-csv-input').click()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
-                  ⬆ CSV
-                </button>
-                <button type="button" onclick="exportHistoryCSV()" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
-                  ⬇ CSV
-                </button>
-              </div>
-            </div>
-            <p id="history-csv-feedback" class="text-xs font-semibold text-emerald-700 mb-2 hidden"></p>
-
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
-                    <th class="py-2.5 px-3 font-bold">Período</th>
-                    <th class="py-2.5 px-3 font-bold text-right">Neto</th>
-                    <th class="py-2.5 px-3 font-bold text-right">Comb.</th>
-                    <th class="py-2.5 px-3 font-bold text-right">TAG</th>
-                    <th class="py-2.5 px-3 font-bold text-right">Variable</th>
-                    <th class="py-2.5 px-3 font-bold text-right">Fijos</th>
-                    <th class="py-2.5 px-3 font-bold text-center">Acción</th>
-                  </tr>
-                </thead>
-                <tbody id="history-tbody" class="divide-y divide-slate-100"></tbody>
-                <tfoot id="history-tfoot" class="bg-blue-50/70 font-bold text-slate-900 border-t-2 border-blue-200"></tfoot>
-              </table>
-            </div>
-          </div>
-
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex items-center justify-between mb-2">
-              <div>
-                <h3 class="section-title text-sm font-extrabold text-slate-800">Evolución Mensual: Producción Neta vs. Gasto Variable</h3>
-                <p class="section-desc text-xs text-slate-500 mt-0.5">Comparativa visual entre ingresos netos y costos operacionales directos (combustible y pórticos TAG).</p>
-              </div>
-              <span class="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-bold shrink-0">Cronológico</span>
-            </div>
-            <div id="history-chart-container" class="w-full overflow-x-auto"></div>
-          </div>
-
-          <!-- Planes SaaS (Referencia) -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+      <!-- ===================================================================
+           PÁGINA 2: LIQUIDACIÓN Y TABLA ($2,4M – $5,6M)
+           =================================================================== -->
+      <section id="page-2" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm no-print">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div>
-              <h3 class="section-title text-sm font-extrabold text-slate-900">💼 Estructura Comercial SaaS (Escalamiento)</h3>
-              <p class="section-desc text-xs text-slate-500 mt-0.5">Modalidades disponibles para operar con un vehículo propio, administrar una flota de colegas o gestionar una pyme de transporte.</p>
+              <h2 class="section-title text-sm font-extrabold text-slate-900">Tramos de Comisión y Costos</h2>
+              <p class="section-desc text-xs text-slate-500 mt-0.5">Ajusta metas de producción neta y porcentajes de comisión para calcular liquidaciones y la escala de $2,4M a $5,6M.</p>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <p class="font-extrabold text-slate-900">Plan Prueba (1 Móvil)</p>
-                <p class="text-slate-600 mt-1">Validación gratuita de lectura PDF, carreras CSV y liquidación mensual.</p>
-              </div>
-              <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-200">
-                <p class="font-extrabold text-blue-900">Plan Colega (2–5 Móviles)</p>
-                <p class="text-blue-800 mt-1">Control multi-chofer, leasing diferenciados y alertas operativas.</p>
-              </div>
-              <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-200">
-                <p class="font-extrabold text-indigo-900">Plan Pyme (6+ Móviles)</p>
-                <p class="text-indigo-800 mt-1">Consolidado ejecutivo de flota, directorio de usuarios y nube aislada.</p>
-              </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="applyPresetRules('estandar')" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold">Base ($3,75M/$4,5M)</button>
+              <button type="button" onclick="applyPresetRules('34m')" class="h-9 px-3 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold">Desde $3,4M</button>
+              <button type="button" onclick="useHistoricalAvgVar()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Var. Prom. (<span id="btn-avg-pct">36,9%</span>)</button>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- =====================================================================
-         PÁGINA 2: LIQUIDACIÓN LISTA PARA ENVIAR Y TABLA ($2,4M – $5,6M)
-         ===================================================================== -->
-    <section id="page-2" class="hidden space-y-6">
-
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm no-print">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-          <div>
-            <h2 class="section-title text-sm font-extrabold text-slate-900">Tramos de Comisión y Costos Operacionales</h2>
-            <p class="section-desc text-xs text-slate-500 mt-0.5">Configura las metas de producción neta y porcentajes de comisión aplicados en la escala de $2.400.000 a $5.600.000.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" onclick="applyPresetRules('estandar')" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold">
-              Base ($3,75M/$4,5M)
-            </button>
-            <button type="button" onclick="applyPresetRules('34m')" class="h-9 px-3 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold">
-              Desde $3,4M
-            </button>
-            <button type="button" onclick="useHistoricalAvgVar()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
-              Var. Prom. (<span id="btn-avg-pct">36,9%</span>)
-            </button>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4 text-xs">
+            <div><label class="block font-medium text-slate-600 mb-1">% Piso</label><input type="number" step="0.1" id="calc-pct-1" value="26.7" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" /></div>
+            <div><label class="block font-medium text-slate-600 mb-1">Meta 1 ($)</label><input type="number" step="50000" id="calc-meta-1" value="3750000" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" /></div>
+            <div><label class="block font-medium text-slate-600 mb-1">% Tramo 2</label><input type="number" step="0.1" id="calc-pct-2" value="30.7" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold text-blue-700" /></div>
+            <div><label class="block font-medium text-slate-600 mb-1">Meta 2 ($)</label><input type="number" step="50000" id="calc-meta-2" value="4500000" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" /></div>
+            <div><label class="block font-medium text-slate-600 mb-1">% Tope</label><input type="number" step="0.1" id="calc-pct-3" value="33.3" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold text-emerald-700" /></div>
+            <div><label class="block font-medium text-slate-600 mb-1">% Variable</label><input type="number" step="0.1" id="calc-var-pct" value="36.9" oninput="recalcPage2()" class="h-9 w-full border border-amber-400 bg-amber-50 rounded-lg px-2.5 font-bold text-amber-900" /></div>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4 text-xs">
-          <div>
-            <label class="block font-medium text-slate-600 mb-1">% Piso</label>
-            <input type="number" step="0.1" id="calc-pct-1" value="26.7" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 id="sim-driver-title" class="section-title text-sm font-extrabold text-slate-900">Liquidación del Conductor</h3>
+              <p class="section-desc text-xs text-slate-500 mt-0.5">Comisión líquida descontando anticipos y utilidad estimada según los fijos del móvil activo.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs no-print shrink-0">
+              <select id="select-month-sim" onchange="loadMonthIntoSim()" class="h-9 border border-slate-300 rounded-lg px-2.5 bg-white font-medium"></select>
+              <button type="button" onclick="window.print()" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold">🖨 Imprimir</button>
+            </div>
           </div>
-          <div>
-            <label class="block font-medium text-slate-600 mb-1">Meta 1 ($)</label>
-            <input type="number" step="50000" id="calc-meta-1" value="3750000" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
-          </div>
-          <div>
-            <label class="block font-medium text-slate-600 mb-1">% Tramo 2</label>
-            <input type="number" step="0.1" id="calc-pct-2" value="30.7" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold text-blue-700" />
-          </div>
-          <div>
-            <label class="block font-medium text-slate-600 mb-1">Meta 2 ($)</label>
-            <input type="number" step="50000" id="calc-meta-2" value="4500000" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
-          </div>
-          <div>
-            <label class="block font-medium text-slate-600 mb-1">% Tope</label>
-            <input type="number" step="0.1" id="calc-pct-3" value="33.3" oninput="recalcPage2()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold text-emerald-700" />
-          </div>
-          <div>
-            <label class="block font-medium text-slate-600 mb-1">% Variable</label>
-            <input type="number" step="0.1" id="calc-var-pct" value="36.9" oninput="recalcPage2()" class="h-9 w-full border border-amber-400 bg-amber-50 rounded-lg px-2.5 font-bold text-amber-900" />
-          </div>
-        </div>
-      </div>
 
-      <!-- Liquidación Lista con Descuentos Aplicados -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 id="sim-driver-title" class="section-title text-sm font-extrabold text-slate-900">Liquidación del Conductor</h3>
-            <p class="section-desc text-xs text-slate-500 mt-0.5">Cálculo de comisión líquida descontando anticipos o efectivo retenido, junto con la utilidad estimada del propietario según los fijos del móvil.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs no-print shrink-0">
-            <select id="select-month-sim" onchange="loadMonthIntoSim()" class="h-9 border border-slate-300 rounded-lg px-2.5 bg-white font-medium"></select>
-            <button type="button" onclick="copyDriverSettlement()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">
-              📋 Copiar
-            </button>
-            <button type="button" onclick="window.print()" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold">
-              🖨 Imprimir
-            </button>
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end text-xs">
+            <div><label class="block font-medium text-slate-600 mb-1">Neto App ($)</label><input type="number" id="sim-neto" value="3888822" oninput="updateSingleSim()" class="h-10 w-full border border-slate-300 rounded-lg px-3 font-bold text-slate-900" /></div>
+            <div><label class="block font-medium text-slate-600 mb-1">Anticipos ($)</label><input type="number" id="sim-anticipo" value="56005" oninput="updateSingleSim()" class="h-10 w-full border border-slate-300 rounded-lg px-3 font-semibold text-slate-700" /></div>
+            <div class="bg-blue-50 p-3 rounded-xl border border-blue-200">
+              <p class="text-blue-700 font-semibold">Comisión (<span id="sim-pct-applied">30,7%</span>)</p>
+              <p id="sim-comision" class="text-base font-extrabold text-blue-900 mt-0.5">$1.193.868</p>
+              <p class="text-[11px] text-blue-800 mt-0.5">Transferir: <strong id="sim-transferir">$1.137.863</strong></p>
+            </div>
+            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+              <p class="text-amber-800 font-semibold">Fijos + Variable</p>
+              <p id="sim-gastos-totales" class="text-base font-extrabold text-amber-900 mt-0.5">$2.383.247</p>
+              <p id="sim-gastos-detalle" class="text-[11px] text-amber-800 mt-0.5">Fijos + Var.</p>
+            </div>
+            <div id="sim-util-box" class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+              <p class="text-emerald-800 font-semibold">Utilidad Dueño</p>
+              <p id="sim-utilidad" class="text-base font-extrabold text-emerald-900 mt-0.5">$311.707</p>
+              <p id="sim-be-info" class="text-[11px] text-emerald-700 mt-0.5">Equilibrio: $0</p>
+            </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end text-xs">
-          <div>
-            <label class="block font-medium text-slate-600 mb-1">Neto App ($)</label>
-            <input type="number" id="sim-neto" value="3888822" oninput="updateSingleSim()" class="h-10 w-full border border-slate-300 rounded-lg px-3 font-bold text-slate-900" />
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm no-print">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="section-title text-sm font-extrabold text-slate-900">Tabla de Escala ($2,4M – $5,6M)</h3>
+              <p class="section-desc text-xs text-slate-500 mt-0.5">Fijos del móvil: <strong id="lbl-tabla-fijos">$948.370</strong> • Variable: <strong id="lbl-tabla-var">36,9%</strong></p>
+            </div>
+            <button type="button" onclick="exportTableCSV()" class="h-9 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shrink-0">⬇ CSV</button>
           </div>
-          <div>
-            <label class="block font-medium text-slate-600 mb-1">Descuentos / Anticipos ($)</label>
-            <input type="number" id="sim-anticipo" value="56005" oninput="updateSingleSim()" class="h-10 w-full border border-slate-300 rounded-lg px-3 font-semibold text-slate-700" />
-          </div>
-          <div class="bg-blue-50 p-3 rounded-xl border border-blue-200">
-            <p class="text-blue-700 font-semibold">Comisión (<span id="sim-pct-applied">30,7%</span>)</p>
-            <p id="sim-comision" class="text-base font-extrabold text-blue-900 mt-0.5">$1.193.868</p>
-            <p class="text-[11px] text-blue-800 mt-0.5">A transferir: <strong id="sim-transferir">$1.137.863</strong></p>
-          </div>
-          <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
-            <p class="text-amber-800 font-semibold">Fijos + Variable</p>
-            <p id="sim-gastos-totales" class="text-base font-extrabold text-amber-900 mt-0.5">$2.383.247</p>
-            <p id="sim-gastos-detalle" class="text-[11px] text-amber-800 mt-0.5">Fijos + Var.</p>
-          </div>
-          <div id="sim-util-box" class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
-            <p class="text-emerald-800 font-semibold">Utilidad Dueño</p>
-            <p id="sim-utilidad" class="text-base font-extrabold text-emerald-900 mt-0.5">$311.707</p>
-            <p id="sim-be-info" class="text-[11px] text-emerald-700 mt-0.5">Equilibrio: $0</p>
-          </div>
-        </div>
-
-        <p id="copy-settlement-feedback" class="text-xs font-semibold text-emerald-700 hidden"></p>
-      </div>
-
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm no-print">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 class="section-title text-sm font-extrabold text-slate-900">Tabla de Escala de Liquidación ($2,4M – $5,6M)</h3>
-            <p class="section-desc text-xs text-slate-500 mt-0.5">
-              Proyección cada $100.000 usando Fijos del móvil (<strong id="lbl-tabla-fijos">$948.370</strong>) y Variable estimado (<strong id="lbl-tabla-var">36,9%</strong>).
-            </p>
-          </div>
-          <button type="button" onclick="exportTableCSV()" class="h-9 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shrink-0">
-            ⬇ CSV
-          </button>
-        </div>
-
-        <div class="overflow-x-auto max-h-[560px] overflow-y-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead class="sticky top-0 bg-slate-100 text-slate-700 border-b border-slate-300 z-10">
-              <tr>
-                <th class="py-2.5 px-3 font-bold">Neto App</th>
-                <th class="py-2.5 px-3 font-bold text-right">Bruto Est.</th>
-                <th class="py-2.5 px-3 font-bold text-center">% Neto (% Bruto)</th>
-                <th class="py-2.5 px-3 font-bold text-right">Conductor</th>
-                <th class="py-2.5 px-3 font-bold text-right">Var. Est.</th>
-                <th class="py-2.5 px-3 font-bold text-right">Fijos</th>
-                <th class="py-2.5 px-3 font-bold text-right">Utilidad</th>
-              </tr>
-            </thead>
-            <tbody id="schedule-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         PÁGINA 3: ANÁLISIS DE CARRERAS (CSV)
-         ===================================================================== -->
-    <section id="page-3" class="hidden space-y-6">
-
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div>
-            <h2 class="section-title text-sm font-extrabold text-slate-900">🚕 Auditoría y Análisis de Carreras (CSV)</h2>
-            <p class="section-desc text-xs text-slate-500 mt-0.5">Analiza sentidos de viaje, recaudación en efectivo, franjas horarias y rendimiento por minuto de operación del móvil.</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="sendTripTotalToCalc()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
-              Liquidar
-            </button>
-            <button type="button" onclick="clearTripAnalysis()" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold">
-              Limpiar
-            </button>
-          </div>
-        </div>
-
-        <div id="csv-drop-zone" class="border-2 border-dashed border-emerald-300 bg-emerald-50/40 rounded-xl p-5 text-center cursor-pointer hover:bg-emerald-50 transition">
-          <input type="file" id="csv-trip-input" accept=".csv,text/csv" multiple class="hidden" onchange="handleTripCsvUpload(event)" />
-          <p class="text-xs font-bold text-emerald-900">📊 Arrastra o selecciona uno o más CSV de carreras</p>
-          <p id="csv-trip-status" class="text-xs font-semibold text-emerald-700 mt-1.5">Sin archivo cargado</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-          <div>
-            <label class="block font-semibold text-slate-600 mb-1">Sentido</label>
-            <select id="filter-sentido" onchange="renderTripAnalysis()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 bg-white">
-              <option value="ALL">Todos</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-600 mb-1">Pago</label>
-            <select id="filter-pago" onchange="renderTripAnalysis()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 bg-white">
-              <option value="ALL">Todos</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-600 mb-1">Franja</label>
-            <select id="filter-franja" onchange="renderTripAnalysis()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 bg-white">
-              <option value="ALL">Todas</option>
-              <option value="Madrugada (00-04h)">Madrugada (00-04h)</option>
-              <option value="Mañana (05-11h)">Mañana (05-11h)</option>
-              <option value="Tarde (12-17h)">Tarde (12-17h)</option>
-              <option value="Noche (18-23h)">Noche (18-23h)</option>
-            </select>
-          </div>
-          <div class="flex items-end">
-            <button type="button" onclick="resetTripFilters()" class="h-9 w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg border border-slate-300">
-              Reset
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Viajes</p>
-          <p id="trip-kpi-count" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
-          <p id="trip-kpi-rango" class="text-xs text-slate-500 mt-1">-</p>
-        </div>
-        <div class="bg-blue-50 p-4 rounded-2xl border border-blue-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Ganancia Total</p>
-          <p id="trip-kpi-total" class="text-2xl font-extrabold text-blue-900 mt-1">$0</p>
-          <p id="trip-kpi-base-add" class="text-xs text-blue-700 mt-1">Viajes: $0 | Adic.: $0</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ticket Prom.</p>
-          <p id="trip-kpi-avg" class="text-2xl font-extrabold text-slate-900 mt-1">$0</p>
-          <p id="trip-kpi-median" class="text-xs text-slate-500 mt-1">Mediana: $0</p>
-        </div>
-        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Efectivo</p>
-          <p id="trip-kpi-efectivo" class="text-2xl font-extrabold text-amber-900 mt-1">$0</p>
-          <p id="trip-kpi-ef-count" class="text-xs text-amber-800 mt-1">0 viajes</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ritmo / Min</p>
-          <p id="trip-kpi-rate-min" class="text-xl font-extrabold text-emerald-700 mt-1">$0 / min</p>
-          <p id="trip-kpi-dur-avg" class="text-xs text-slate-500 mt-1">Prom.: 0 min</p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="section-title text-sm font-extrabold text-slate-900 mb-3">Distribución por Sentido</h3>
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto max-h-[560px] overflow-y-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
-                  <th class="py-2 px-3 font-bold">Sentido</th>
-                  <th class="py-2 px-3 font-bold text-right">Viajes</th>
-                  <th class="py-2 px-3 font-bold text-right">Prom.</th>
-                  <th class="py-2 px-3 font-bold text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody id="trip-sentido-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="section-title text-sm font-extrabold text-slate-900 mb-3">Distribución por Método de Pago</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
-                  <th class="py-2 px-3 font-bold">Método</th>
-                  <th class="py-2 px-3 font-bold text-right">Viajes</th>
-                  <th class="py-2 px-3 font-bold text-right">Efectivo</th>
-                  <th class="py-2 px-3 font-bold text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody id="trip-pago-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-6 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="section-title text-sm font-extrabold text-slate-900 mb-3">Rendimiento por Franja Horaria</h3>
-          <div id="trip-hour-chart-container" class="w-full overflow-x-auto"></div>
-        </div>
-
-        <div class="lg:col-span-6 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="section-title text-sm font-extrabold text-slate-900 mb-3">Top 5 Carreras de Mayor Valor</h3>
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <thead class="sticky top-0 bg-slate-100 text-slate-700 border-b border-slate-300 z-10">
                 <tr>
-                  <th class="py-2 px-2.5 font-bold">Ticket</th>
-                  <th class="py-2 px-2.5 font-bold">Fecha</th>
-                  <th class="py-2 px-2.5 font-bold">Sentido</th>
-                  <th class="py-2 px-2.5 font-bold">Pago</th>
-                  <th class="py-2 px-2.5 font-bold text-right">Ganancia</th>
+                  <th class="py-2.5 px-3 font-bold">Neto App</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Bruto Est.</th>
+                  <th class="py-2.5 px-3 font-bold text-center">% Neto (% Bruto)</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Conductor</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Var. Est.</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Fijos</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Utilidad</th>
                 </tr>
               </thead>
-              <tbody id="trip-top5-tbody" class="divide-y divide-slate-100"></tbody>
+              <tbody id="schedule-tbody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="section-title text-sm font-extrabold text-slate-900">Detalle Completo de Carreras</h3>
-          <span id="trip-table-counter" class="text-xs text-slate-500">0</span>
+      <!-- ===================================================================
+           PÁGINA 3: CARRERAS CSV
+           =================================================================== -->
+      <section id="page-3" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="section-title text-sm font-extrabold text-slate-900">🚕 Auditoría de Carreras (CSV)</h2>
+              <p class="section-desc text-xs text-slate-500 mt-0.5">Filtra por sentido, método de pago y franja horaria para auditar recaudación y ritmo por minuto.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="sendTripTotalToCalc()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Liquidar</button>
+              <button type="button" onclick="clearTripAnalysis()" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold">Limpiar</button>
+            </div>
+          </div>
+
+          <div id="csv-drop-zone" class="border-2 border-dashed border-emerald-300 bg-emerald-50/40 rounded-xl p-5 text-center cursor-pointer hover:bg-emerald-50 transition">
+            <input type="file" id="csv-trip-input" accept=".csv,text/csv" multiple class="hidden" onchange="handleTripCsvUpload(event)" />
+            <p class="text-xs font-bold text-emerald-900">📊 Arrastra o selecciona uno o más CSV de carreras</p>
+            <p id="csv-trip-status" class="text-xs font-semibold text-emerald-700 mt-1.5">Sin archivo cargado</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+            <div><label class="block font-semibold text-slate-600 mb-1">Sentido</label><select id="filter-sentido" onchange="renderTripAnalysis()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 bg-white"><option value="ALL">Todos</option></select></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Pago</label><select id="filter-pago" onchange="renderTripAnalysis()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 bg-white"><option value="ALL">Todos</option></select></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Franja</label><select id="filter-franja" onchange="renderTripAnalysis()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 bg-white"><option value="ALL">Todas</option><option value="Madrugada (00-04h)">Madrugada (00-04h)</option><option value="Mañana (05-11h)">Mañana (05-11h)</option><option value="Tarde (12-17h)">Tarde (12-17h)</option><option value="Noche (18-23h)">Noche (18-23h)</option></select></div>
+            <div class="flex items-end"><button type="button" onclick="resetTripFilters()" class="h-9 w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg border border-slate-300">Reset</button></div>
+          </div>
         </div>
-        <div class="overflow-x-auto max-h-72 overflow-y-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead class="sticky top-0 bg-slate-100 text-slate-700 border-b border-slate-200">
-              <tr>
-                <th class="py-2 px-2.5 font-bold">Ticket</th>
-                <th class="py-2 px-2.5 font-bold">Inicio</th>
-                <th class="py-2 px-2.5 font-bold">Sentido</th>
-                <th class="py-2 px-2.5 font-bold">Pago</th>
-                <th class="py-2 px-2.5 font-bold text-right">Efectivo</th>
-                <th class="py-2 px-2.5 font-bold text-right">Adic.</th>
-                <th class="py-2 px-2.5 font-bold text-right">Ganancia</th>
-              </tr>
-            </thead>
-            <tbody id="trip-detail-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Viajes</p><p id="trip-kpi-count" class="text-2xl font-extrabold text-slate-900 mt-1">0</p><p id="trip-kpi-rango" class="text-xs text-slate-500 mt-1">-</p></div>
+          <div class="bg-blue-50 p-4 rounded-2xl border border-blue-200 shadow-sm"><p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Ganancia Total</p><p id="trip-kpi-total" class="text-2xl font-extrabold text-blue-900 mt-1">$0</p><p id="trip-kpi-base-add" class="text-xs text-blue-700 mt-1">Viajes: $0 | Adic.: $0</p></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ticket Prom.</p><p id="trip-kpi-avg" class="text-2xl font-extrabold text-slate-900 mt-1">$0</p><p id="trip-kpi-median" class="text-xs text-slate-500 mt-1">Mediana: $0</p></div>
+          <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 shadow-sm"><p class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Efectivo</p><p id="trip-kpi-efectivo" class="text-2xl font-extrabold text-amber-900 mt-1">$0</p><p id="trip-kpi-ef-count" class="text-xs text-amber-800 mt-1">0 viajes</p></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ritmo / Min</p><p id="trip-kpi-rate-min" class="text-xl font-extrabold text-emerald-700 mt-1">$0 / min</p><p id="trip-kpi-dur-avg" class="text-xs text-slate-500 mt-1">Prom.: 0 min</p></div>
         </div>
-      </div>
 
-    </section>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="section-title text-sm font-extrabold text-slate-900 mb-3">Distribución por Sentido</h3>
+            <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead><tr class="border-b border-slate-200 bg-slate-50 text-slate-600"><th class="py-2 px-3 font-bold">Sentido</th><th class="py-2 px-3 font-bold text-right">Viajes</th><th class="py-2 px-3 font-bold text-right">Prom.</th><th class="py-2 px-3 font-bold text-right">Total</th></tr></thead><tbody id="trip-sentido-tbody" class="divide-y divide-slate-100"></tbody></table></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="section-title text-sm font-extrabold text-slate-900 mb-3">Distribución por Método de Pago</h3>
+            <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead><tr class="border-b border-slate-200 bg-slate-50 text-slate-600"><th class="py-2 px-3 font-bold">Método</th><th class="py-2 px-3 font-bold text-right">Viajes</th><th class="py-2 px-3 font-bold text-right">Efectivo</th><th class="py-2 px-3 font-bold text-right">Total</th></tr></thead><tbody id="trip-pago-tbody" class="divide-y divide-slate-100"></tbody></table></div>
+          </div>
+        </div>
 
-  </main>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><h3 class="section-title text-sm font-extrabold text-slate-900 mb-3">Rendimiento por Franja Horaria</h3><div id="trip-hour-chart-container" class="w-full overflow-x-auto"></div></div>
+          <div class="lg:col-span-6 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="section-title text-sm font-extrabold text-slate-900 mb-3">Top 5 Carreras de Mayor Valor</h3>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-left border-collapse text-xs"><thead class="bg-slate-100 text-slate-700 border-b border-slate-200"><tr><th class="py-2 px-2.5 font-bold">Ticket</th><th class="py-2 px-2.5 font-bold">Fecha</th><th class="py-2 px-2.5 font-bold">Sentido</th><th class="py-2 px-2.5 font-bold">Pago</th><th class="py-2 px-2.5 font-bold text-right">Ganancia</th></tr></thead><tbody id="trip-top5-tbody" class="divide-y divide-slate-100"></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3"><h3 class="section-title text-sm font-extrabold text-slate-900">Detalle Completo de Carreras</h3><span id="trip-table-counter" class="text-xs text-slate-500">0</span></div>
+          <div class="overflow-x-auto max-h-72 overflow-y-auto border border-slate-200 rounded-xl"><table class="w-full text-left border-collapse text-xs"><thead class="sticky top-0 bg-slate-100 text-slate-700 border-b border-slate-200"><tr><th class="py-2 px-2.5 font-bold">Ticket</th><th class="py-2 px-2.5 font-bold">Inicio</th><th class="py-2 px-2.5 font-bold">Sentido</th><th class="py-2 px-2.5 font-bold">Pago</th><th class="py-2 px-2.5 font-bold text-right">Efectivo</th><th class="py-2 px-2.5 font-bold text-right">Adic.</th><th class="py-2 px-2.5 font-bold text-right">Ganancia</th></tr></thead><tbody id="trip-detail-tbody" class="divide-y divide-slate-100"></tbody></table></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
 
   <script>
     if (window.pdfjsLib) {
@@ -805,7 +568,6 @@
     };
 
     const FIRESTORE_COLLECTION = 'suv_transfer_movil_6326';
-    const ADMIN_DIRECTORY_DOC = 'saas_admin_directory';
     const DEFAULT_FIXED = { leasing: 749999, seguro: 78371, tarjeta: 20000, mant: 100000 };
     const DEFAULT_RECORDS = [
       { id: 101, mes: 'Enero 2026', neto: 2928011, comb: 457158, tag: 505458, anticipo: 0, fijos: 948370 },
@@ -831,10 +593,72 @@
     let currentCompanyName = 'SUV TRANSFER SpA';
     let currentDriverId = 'movil_6326';
     let driversMap = {};
-    let adminTenantsList = [];
     let alertsHidden = false;
     let firestoreDb = null;
     let firebaseAuth = null;
+
+    function showAppScreen(userLabel = '') {
+      document.getElementById('login-screen')?.classList.add('hidden');
+      document.getElementById('app-shell')?.classList.remove('hidden');
+      const sub = document.getElementById('session-user-subtitle');
+      if (sub) {
+        sub.textContent = userLabel
+          ? `Sesión: ${userLabel} • Empresa: ${currentTenant}`
+          : `Modo prueba sin validación • Empresa: ${currentTenant}`;
+      }
+      try { sessionStorage.setItem('rutacontrol_entered', '1'); } catch (e) {}
+      renderAllViews();
+      syncFromFirebase();
+    }
+
+    function openLoginScreen() {
+      document.getElementById('app-shell')?.classList.add('hidden');
+      document.getElementById('login-screen')?.classList.remove('hidden');
+      const tenantInp = document.getElementById('login-tenant');
+      if (tenantInp) tenantInp.value = currentTenant;
+      const fb = document.getElementById('login-feedback');
+      if (fb) fb.textContent = '';
+    }
+
+    // Entra sin bloquear aunque no se complete correo o contraseña
+    function enterWithoutValidation() {
+      const rawTenant = (document.getElementById('login-tenant')?.value || '').trim();
+      const emailVal = (document.getElementById('login-email')?.value || '').trim();
+      currentTenant = rawTenant ? rawTenant.replace(/[^a-zA-Z0-9_-]/g, '_') : 'suv_transfer_6326';
+      document.getElementById('tenant-id-input').value = currentTenant;
+      loadLocalOnly();
+      loadDriverIntoInputs();
+      showAppScreen(emailVal || 'Modo prueba libre');
+    }
+
+    // Intenta autenticar con Firebase si hay correo/clave; si falla o queda vacío, permite entrar igual en modo prueba
+    async function handleLoginSubmit() {
+      const email = (document.getElementById('login-email')?.value || '').trim();
+      const pass = document.getElementById('login-password')?.value || '';
+      const rawTenant = (document.getElementById('login-tenant')?.value || '').trim();
+      const fb = document.getElementById('login-feedback');
+
+      currentTenant = rawTenant ? rawTenant.replace(/[^a-zA-Z0-9_-]/g, '_') : 'suv_transfer_6326';
+      document.getElementById('tenant-id-input').value = currentTenant;
+      loadLocalOnly();
+      loadDriverIntoInputs();
+
+      if (!email || !pass || !firebaseAuth) {
+        if (fb) fb.textContent = 'Entrando en modo prueba sin validación estricta...';
+        showAppScreen(email || 'Modo prueba libre');
+        return;
+      }
+
+      if (fb) fb.textContent = 'Conectando con Firebase...';
+      try {
+        const cred = await firebaseAuth.signInWithEmailAndPassword(email, pass);
+        showAppScreen(cred?.user?.email || email);
+      } catch (err) {
+        // Sin validación bloqueante: permite continuar en modo prueba y muestra aviso informativo
+        if (fb) fb.textContent = `Aviso (${err.code || 'auth'}): entrando en modo prueba local/nube.`;
+        showAppScreen(`${email} (prueba)`);
+      }
+    }
 
     function getTenantStorageKey() {
       return `rutacontrol_tenant_${currentTenant}`;
@@ -928,10 +752,7 @@
     function saveTripsLocal() {
       try {
         const d = getActiveDriver();
-        localStorage.setItem(getTripsStorageKey(), JSON.stringify({
-          rows: d.tripRows,
-          files: d.tripFilesLoaded
-        }));
+        localStorage.setItem(getTripsStorageKey(), JSON.stringify({ rows: d.tripRows, files: d.tripFilesLoaded }));
       } catch (e) {}
     }
 
@@ -977,9 +798,7 @@
           currentCompanyName = parsed.companyName || (currentTenant === 'suv_transfer_6326' ? 'SUV TRANSFER SpA' : currentTenant);
           if (parsed && parsed.driversMap && Object.keys(parsed.driversMap).length > 0) {
             driversMap = parsed.driversMap;
-            currentDriverId = (parsed.currentDriverId && driversMap[parsed.currentDriverId])
-              ? parsed.currentDriverId
-              : Object.keys(driversMap)[0];
+            currentDriverId = (parsed.currentDriverId && driversMap[parsed.currentDriverId]) ? parsed.currentDriverId : Object.keys(driversMap)[0];
           } else {
             driversMap = createDefaultDriversMap();
           }
@@ -1002,176 +821,10 @@
     function updateCloudBadge(connected, msg) {
       const dot = document.getElementById('cloud-status-dot');
       const txt = document.getElementById('cloud-status-text');
+      const loginInd = document.getElementById('login-cloud-indicator');
       if (dot) dot.className = connected ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block' : 'w-2.5 h-2.5 rounded-full bg-amber-400 inline-block';
       if (txt && msg) txt.textContent = msg;
-    }
-
-    function toggleAuthPanel() {
-      document.getElementById('firebase-auth-panel')?.classList.toggle('hidden');
-    }
-
-    function toggleAdminPanel() {
-      const panel = document.getElementById('saas-admin-panel');
-      if (!panel) return;
-      panel.classList.toggle('hidden');
-      if (!panel.classList.contains('hidden')) loadAdminDirectory();
-    }
-
-    async function signInFirebaseUser() {
-      const email = document.getElementById('auth-email').value.trim();
-      const pass = document.getElementById('auth-password').value;
-      const msgEl = document.getElementById('auth-status-msg');
-      if (!firebaseAuth || !email || !pass) { msgEl.textContent = 'Ingresa correo y contraseña.'; return; }
-      try {
-        await firebaseAuth.signInWithEmailAndPassword(email, pass);
-        msgEl.textContent = `Sesión iniciada: ${email}`;
-        await syncFromFirebase();
-      } catch (err) {
-        msgEl.textContent = `Aviso: ${err.message}`;
-      }
-    }
-
-    async function signOutFirebaseUser() {
-      if (!firebaseAuth) return;
-      try { await firebaseAuth.signOut(); document.getElementById('auth-status-msg').textContent = 'Sesión cerrada.'; } catch (err) {}
-    }
-
-    async function adminCreateFirebaseUser() {
-      const email = (document.getElementById('admin-new-email')?.value || '').trim();
-      const pass = document.getElementById('admin-new-pass')?.value || '';
-      const company = (document.getElementById('admin-new-company')?.value || '').trim() || 'Nueva Flota';
-      const rawTenant = (document.getElementById('admin-new-tenant')?.value || '').trim();
-      const tenantSlug = (rawTenant || company.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('empresa_' + Date.now()));
-      const plan = document.getElementById('admin-new-plan')?.value || 'Prueba (1 Móvil)';
-      const fb = document.getElementById('admin-feedback-msg');
-
-      fb.classList.remove('hidden', 'text-rose-700', 'text-emerald-700');
-      if (!email || pass.length < 6) {
-        fb.classList.add('text-rose-700');
-        fb.textContent = 'Ingresa un correo válido y una contraseña de al menos 6 caracteres.';
-        return;
-      }
-
-      fb.classList.add('text-slate-700');
-      fb.textContent = 'Creando usuario en Firebase Authentication y preparando empresa...';
-
-      try {
-        let secondaryApp = firebase.apps.find(a => a.name === 'AdminProvisioningApp');
-        if (!secondaryApp) {
-          secondaryApp = firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG, 'AdminProvisioningApp');
-        }
-        const secondaryAuth = secondaryApp.auth();
-        const cred = await secondaryAuth.createUserWithEmailAndPassword(email, pass);
-        const newUid = cred?.user?.uid || '';
-        await secondaryAuth.signOut();
-
-        const newEntry = {
-          uid: newUid,
-          email,
-          companyName: company,
-          tenantId: tenantSlug,
-          plan,
-          createdAt: new Date().toISOString()
-        };
-
-        if (firestoreDb) {
-          const docId = `tenant_${tenantSlug.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
-          await firestoreDb.collection(FIRESTORE_COLLECTION).doc(docId).set({
-            tenant: tenantSlug,
-            companyName: company,
-            ownerEmail: email,
-            ownerUid: newUid,
-            plan,
-            currentDriverId: 'movil_1',
-            driversMap: {
-              movil_1: {
-                name: 'Móvil 1 (Principal)',
-                records: [],
-                fixedCosts: { ...DEFAULT_FIXED },
-                tripFilesLoaded: []
-              }
-            },
-            updatedAt: new Date().toISOString()
-          }, { merge: true });
-
-          await loadAdminDirectory(true);
-          adminTenantsList = adminTenantsList.filter(t => t.tenantId !== tenantSlug);
-          adminTenantsList.unshift(newEntry);
-          await firestoreDb.collection(FIRESTORE_COLLECTION).doc(ADMIN_DIRECTORY_DOC).set({
-            tenants: adminTenantsList,
-            updatedAt: new Date().toISOString()
-          }, { merge: true });
-        } else {
-          adminTenantsList.unshift(newEntry);
-        }
-
-        try { localStorage.setItem('rutacontrol_admin_directory', JSON.stringify(adminTenantsList)); } catch (e) {}
-        renderAdminDirectory();
-
-        ['admin-new-email', 'admin-new-pass', 'admin-new-company', 'admin-new-tenant'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.value = '';
-        });
-
-        fb.classList.remove('text-slate-700');
-        fb.classList.add('text-emerald-700');
-        fb.textContent = `✓ Usuario ${email} creado en Firebase Auth y empresa "${company}" (${tenantSlug}) lista.`;
-      } catch (err) {
-        fb.classList.remove('text-slate-700');
-        fb.classList.add('text-rose-700');
-        fb.textContent = `Error al crear usuario: ${err.message}`;
-      }
-    }
-
-    async function loadAdminDirectory(silent = false) {
-      try {
-        const localRaw = localStorage.getItem('rutacontrol_admin_directory');
-        if (localRaw) adminTenantsList = JSON.parse(localRaw) || [];
-      } catch (e) {}
-
-      if (firestoreDb) {
-        try {
-          const doc = await firestoreDb.collection(FIRESTORE_COLLECTION).doc(ADMIN_DIRECTORY_DOC).get();
-          if (doc.exists && Array.isArray(doc.data()?.tenants)) {
-            adminTenantsList = doc.data().tenants;
-            try { localStorage.setItem('rutacontrol_admin_directory', JSON.stringify(adminTenantsList)); } catch (e) {}
-          }
-        } catch (err) {}
-      }
-      if (!silent) renderAdminDirectory();
-    }
-
-    function renderAdminDirectory() {
-      const tbody = document.getElementById('admin-tenants-tbody');
-      if (!tbody) return;
-      if (!adminTenantsList.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-3 px-3 text-center text-slate-400">Sin empresas adicionales registradas aún</td></tr>';
-        return;
-      }
-      tbody.innerHTML = adminTenantsList.map(item => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2 px-3 font-bold text-slate-900">${item.companyName || item.tenantId}</td>
-          <td class="py-2 px-3 font-mono text-slate-600">${item.tenantId}</td>
-          <td class="py-2 px-3 text-slate-700">${item.email || '-'}</td>
-          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-semibold">${item.plan || 'Prueba'}</span></td>
-          <td class="py-2 px-3 text-center">
-            <button type="button" onclick="openTenantFromAdmin('${item.tenantId}', '${(item.companyName || item.tenantId).replace(/'/g, "\\'")}')" class="h-7 px-2.5 rounded bg-blue-600 hover:bg-blue-700 text-white font-semibold">
-              Abrir Flota
-            </button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function openTenantFromAdmin(tenantId, companyName) {
-      currentTenant = tenantId;
-      currentCompanyName = companyName || tenantId;
-      document.getElementById('tenant-id-input').value = currentTenant;
-      document.getElementById('company-name-input').value = currentCompanyName;
-      loadLocalOnly();
-      loadDriverIntoInputs();
-      renderAllViews();
-      syncFromFirebase();
+      if (loginInd && msg) loginInd.textContent = `Firebase: ${msg}`;
     }
 
     async function connectFirebase() {
@@ -1183,12 +836,7 @@
         if (!firebase.apps.length) firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
         firestoreDb = firebase.firestore();
         firebaseAuth = firebase.auth ? firebase.auth() : null;
-        if (firebaseAuth) {
-          firebaseAuth.onAuthStateChanged(user => {
-            const msgEl = document.getElementById('auth-status-msg');
-            if (msgEl) msgEl.textContent = user ? `Usuario activo: ${user.email}` : 'Modo conectado sin login obligatorio.';
-          });
-        }
+        updateCloudBadge(true, 'Firebase listo');
         await syncFromFirebase();
       } catch (err) {
         firestoreDb = null;
@@ -1323,10 +971,6 @@
       syncDriverSelector();
     }
 
-    function applyFixedToForm() {
-      document.getElementById('in-fijos-mes').value = getTotalFixed();
-    }
-
     function renderFleetSummary() {
       const tbody = document.getElementById('fleet-summary-tbody');
       const tfoot = document.getElementById('fleet-summary-tfoot');
@@ -1358,25 +1002,13 @@
             <td class="py-2 px-3 text-right">${fmtCLP(neto)}</td>
             <td class="py-2 px-3 text-right text-amber-700">${fmtCLP(varTot)}</td>
             <td class="py-2 px-3 text-right text-slate-600">${fmtCLP(fijos)}</td>
-            <td class="py-2 px-3 text-center">
-              <button type="button" onclick="selectDriverFromFleet('${id}')" class="h-7 px-2.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">Ver</button>
-            </td>
+            <td class="py-2 px-3 text-center"><button type="button" onclick="selectDriverFromFleet('${id}')" class="h-7 px-2.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">Ver</button></td>
           </tr>
         `;
       }).join('');
 
       if (tfoot) {
-        tfoot.innerHTML = `
-          <tr>
-            <td class="py-2 px-3">TOTAL FLOTA (${entries.length})</td>
-            <td></td>
-            <td class="py-2 px-3 text-right">${fmtCLP(totFijosBaseFlota)}/mes</td>
-            <td class="py-2 px-3 text-right">${fmtCLP(totNetoFlota)}</td>
-            <td class="py-2 px-3 text-right text-amber-800">${fmtCLP(totVarFlota)}</td>
-            <td class="py-2 px-3 text-right">${fmtCLP(totFijosFlota)}</td>
-            <td></td>
-          </tr>
-        `;
+        tfoot.innerHTML = `<tr><td class="py-2 px-3">TOTAL FLOTA (${entries.length})</td><td></td><td class="py-2 px-3 text-right">${fmtCLP(totFijosBaseFlota)}/mes</td><td class="py-2 px-3 text-right">${fmtCLP(totNetoFlota)}</td><td class="py-2 px-3 text-right text-amber-800">${fmtCLP(totVarFlota)}</td><td class="py-2 px-3 text-right">${fmtCLP(totFijosFlota)}</td><td></td></tr>`;
       }
     }
 
@@ -1395,20 +1027,10 @@
 
         const neto = Number(r.neto) || 0;
         const varTot = (Number(r.comb) || 0) + (Number(r.tag) || 0);
-        if (neto > 0 && (varTot / neto) > 0.45) {
-          alerts.push({ level: 'warn', text: `${r.mes}: gasto variable alto (${fmtPct((varTot / neto) * 100)}).` });
-        }
+        if (neto > 0 && (varTot / neto) > 0.45) alerts.push({ level: 'warn', text: `${r.mes}: gasto variable alto (${fmtPct((varTot / neto) * 100)}).` });
 
         const fijosMes = Number(r.fijos) || 0;
-        if (baseFixed > 0 && fijosMes > 0 && fijosMes < baseFixed * 0.5) {
-          alerts.push({ level: 'info', text: `${r.mes}: fijos descontados (${fmtCLP(fijosMes)}) bajo base (${fmtCLP(baseFixed)}). Posible mes sin leasing.` });
-        }
-
-        const comisionEst = neto * (getAppliedPct(neto) / 100);
-        const ant = Number(r.anticipo) || 0;
-        if (ant > 0 && comisionEst > 0 && ant > comisionEst) {
-          alerts.push({ level: 'warn', text: `${r.mes}: anticipos/efectivo (${fmtCLP(ant)}) superan la comisión estimada (${fmtCLP(comisionEst)}).` });
-        }
+        if (baseFixed > 0 && fijosMes > 0 && fijosMes < baseFixed * 0.5) alerts.push({ level: 'info', text: `${r.mes}: fijos descontados (${fmtCLP(fijosMes)}) bajo base (${fmtCLP(baseFixed)}).` });
       });
 
       const badDur = trips.filter(t => (Number(t.durMin) || 0) <= 0).length;
@@ -1463,12 +1085,7 @@
       const cur = sel.value || 'ALL';
       const years = [...new Set(recs.map(r => extractYearFromLabel(r.mes)))].sort();
       sel.innerHTML = '<option value="ALL">Todos</option>';
-      years.forEach(y => {
-        const opt = document.createElement('option');
-        opt.value = y; opt.textContent = y;
-        if (y === cur) opt.selected = true;
-        sel.appendChild(opt);
-      });
+      years.forEach(y => { const opt = document.createElement('option'); opt.value = y; opt.textContent = y; if (y === cur) opt.selected = true; sel.appendChild(opt); });
     }
 
     function getSortedRecords(applyYearFilter = false) {
@@ -1508,8 +1125,13 @@
 
       loadLocalOnly();
       loadDriverIntoInputs();
-      renderAllViews();
       await connectFirebase();
+
+      let alreadyEntered = false;
+      try { alreadyEntered = sessionStorage.getItem('rutacontrol_entered') === '1'; } catch (e) {}
+      if (alreadyEntered) {
+        showAppScreen('Sesión activa');
+      }
     }
 
     function updateFixedCosts(shouldSave = true) {
@@ -1668,7 +1290,6 @@
       if (neto <= 0) { alert('Ingresa un monto neto válido.'); return; }
 
       d.records.push({ id: Date.now(), mes, neto, comb, tag, anticipo, fijos });
-      document.getElementById('pdf-preview-box')?.classList.add('hidden');
       saveData();
       renderAllViews();
 
@@ -1774,12 +1395,9 @@
 
     async function processPdfFile(file) {
       const statusEl = document.getElementById('pdf-status');
-      const prevBox = document.getElementById('pdf-preview-box');
-      const prevSummary = document.getElementById('pdf-preview-summary');
       statusEl.classList.remove('hidden', 'text-rose-700');
       statusEl.classList.add('text-emerald-700');
       statusEl.textContent = 'Analizando PDF...';
-
       if (!window.pdfjsLib) { statusEl.textContent = 'PDF.js no disponible.'; return; }
 
       try {
@@ -1832,24 +1450,18 @@
         const mantBase = Number(getActiveDriver().fixedCosts?.mant) || 0;
         const fijosDetectados = (leasingPdf + seguroPdf + adminComb + mantBase) || getTotalFixed();
         const periodoMatch = normalized.match(/(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Octubre|Noviembre|Diciembre)\s*(?:de\s*)?(20\d{2})/i);
-        const mesDetectado = periodoMatch ? `${periodoMatch[1]} ${periodoMatch[2]}` : '';
-
-        if (mesDetectado) document.getElementById('in-mes').value = mesDetectado;
+        if (periodoMatch) document.getElementById('in-mes').value = `${periodoMatch[1]} ${periodoMatch[2]}`;
         if (neto > 0) document.getElementById('in-neto').value = neto;
         if (comb > 0) document.getElementById('in-comb').value = comb;
         if (tagSum > 0) document.getElementById('in-tag').value = tagSum;
         document.getElementById('in-fijos-mes').value = fijosDetectados;
         document.getElementById('in-anticipo').value = antProd + efAnt;
 
-        statusEl.textContent = `✓ Detectado en PDF (${file.name})`;
-        if (prevBox && prevSummary) {
-          prevBox.classList.remove('hidden');
-          prevSummary.textContent = `${mesDetectado || 'Mes'} • Neto: ${fmtCLP(neto)} • Comb.: ${fmtCLP(comb)} • TAG: ${fmtCLP(tagSum)} • Fijos: ${fmtCLP(fijosDetectados)} • Anticipos: ${fmtCLP(antProd + efAnt)}`;
-        }
+        statusEl.textContent = `✓ Detectado: Neto ${fmtCLP(neto)} | Comb. ${fmtCLP(comb)} | TAG ${fmtCLP(tagSum)}`;
       } catch (err) {
         statusEl.classList.remove('text-emerald-700');
         statusEl.classList.add('text-rose-700');
-        statusEl.textContent = 'No se pudo leer el PDF; completa manual.';
+        statusEl.textContent = 'No se pudo leer el PDF; ingresa manual.';
       }
     }
 
@@ -1916,19 +1528,6 @@
       const utilBox = document.getElementById('sim-util-box');
       utilBox.className = utilidad < 0 ? 'bg-rose-50 p-3 rounded-xl border border-rose-200' : 'bg-emerald-50 p-3 rounded-xl border border-emerald-200';
       document.getElementById('sim-utilidad').className = utilidad < 0 ? 'text-base font-extrabold text-rose-800 mt-0.5' : 'text-base font-extrabold text-emerald-900 mt-0.5';
-    }
-
-    function copyDriverSettlement() {
-      const dName = getActiveDriver().name || currentDriverId;
-      const neto = Number(document.getElementById('sim-neto').value) || 0;
-      const ant = Number(document.getElementById('sim-anticipo').value) || 0;
-      const pct = getAppliedPct(neto);
-      const com = neto * (pct / 100);
-      const transf = com - ant;
-      const txt = `Liquidación ${currentCompanyName} — ${dName}\nNeto App: ${fmtCLP(neto)}\nComisión (${fmtPct(pct)}): ${fmtCLP(com)}\nDescuentos/Anticipos: -${fmtCLP(ant)}\nSaldo a transferir: ${fmtCLP(transf)}`;
-      navigator.clipboard?.writeText(txt).catch(() => {});
-      const fb = document.getElementById('copy-settlement-feedback');
-      if (fb) { fb.classList.remove('hidden'); fb.textContent = '✓ Liquidación copiada al portapapeles.'; }
     }
 
     function recalcPage2() {
@@ -2215,4 +1814,3 @@
   </script>
 </body>
 </html>
-<!-- FIN_ARCHIVO_RUTA_CONTROL_OK -->
