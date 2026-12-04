@@ -270,12 +270,16 @@
           class="lg:hidden h-9 w-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 shrink-0">
           ☰
         </button>
-        <div class="hidden lg:block w-9 shrink-0"></div>
+        <div class="hidden lg:block w-24 shrink-0"></div>
         <div class="flex-1 min-w-0 text-center">
           <h2 id="topbar-page-title" class="section-title text-sm font-extrabold text-slate-900 truncate">Flota y Móviles</h2>
           <p id="topbar-session-info" class="text-[11px] text-slate-500 truncate">SUV TRANSFER SpA</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0 no-print">
+          <button type="button" onclick="logoutToStart()"
+            class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 text-xs font-semibold transition">
+            Cambiar usuario
+          </button>
           <label for="filter-year-p1" class="text-xs font-bold text-slate-600 hidden sm:inline">Año:</label>
           <select id="filter-year-p1" onchange="renderHistory()"
             class="h-8 border border-slate-300 rounded-lg px-2 text-xs font-bold bg-slate-50">
@@ -339,9 +343,9 @@
               <p id="kpi-prom-var-clp" class="text-xs text-slate-500 mt-1">Var. total prom.: $0</p>
             </div>
             <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 rounded-2xl shadow-sm text-center">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-blue-100">Costo Comb. Est. / KM</p>
-              <p id="kpi-km-cost" class="text-2xl font-extrabold mt-1">$0 / km</p>
-              <p id="kpi-km-trips-est" class="text-xs text-blue-100 mt-1">Litros est. mes: 0 L</p>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-blue-100">Rentabilidad Est. / KM</p>
+              <p id="kpi-km-net-margin" class="text-2xl font-extrabold mt-1">$0 / km</p>
+              <p id="kpi-km-cost" class="text-xs text-blue-100 mt-1">Comb.: $0 / km</p>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center">
               <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fijos Base Mensuales</p>
@@ -381,19 +385,19 @@
                 </div>
               </div>
 
-              <!-- Rendimiento por KM + Antecedente Combustible -->
+              <!-- Rendimiento (km/L), Valor Promedio Combustible y Rentabilidad KM vs Costo -->
               <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
                 <div class="space-y-1">
-                  <h2 class="section-title text-sm font-extrabold text-slate-900">2. Rendimiento (km/L) y Antecedente Combustible</h2>
-                  <p class="section-desc text-xs text-slate-500">Cambia los km/L según el vehículo y compara el gasto promedio cargado vs. el rendimiento estimado.</p>
+                  <h2 class="section-title text-sm font-extrabold text-slate-900">2. Rendimiento (km/L) vs. Costo Combustible</h2>
+                  <p class="section-desc text-xs text-slate-500">Modifica los km/L del vehículo y el valor promedio de combustible para ver la rentabilidad por km.</p>
                 </div>
                 <div class="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label for="km-rendimiento" class="block font-medium text-slate-600 mb-1">Rendimiento Vehículo (km/L)</label>
+                    <label for="km-rendimiento" class="block font-medium text-slate-600 mb-1">Rendimiento (km / L)</label>
                     <input type="number" step="0.1" id="km-rendimiento" value="14" oninput="updateKmPerformance(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold text-blue-800" />
                   </div>
                   <div>
-                    <label for="km-precio-litro" class="block font-medium text-slate-600 mb-1">Precio Combustible ($/L)</label>
+                    <label for="km-precio-litro" class="block font-medium text-slate-600 mb-1">Precio Comb. ($ / L)</label>
                     <input type="number" step="10" id="km-precio-litro" value="1280" oninput="updateKmPerformance(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
                   </div>
                   <div>
@@ -401,8 +405,8 @@
                     <input type="number" step="100" id="km-mes-ref" value="5500" oninput="updateKmPerformance(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
                   </div>
                   <div>
-                    <label for="km-antecedente-meta" class="block font-medium text-slate-600 mb-1">Antecedente Comb. Mes ($)</label>
-                    <input type="number" step="10000" id="km-antecedente-meta" value="784205" oninput="updateKmPerformance(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold text-slate-700" title="Ej: $784.205 de octubre como antecedente base" />
+                    <label for="km-antecedente-meta" class="block font-medium text-slate-600 mb-1">Prom. Comb. Antecedente ($)</label>
+                    <input type="number" step="10000" id="km-antecedente-meta" value="784205" oninput="updateKmPerformance(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold text-slate-700" title="Monto promedio de referencia en combustible" />
                   </div>
                 </div>
 
@@ -412,23 +416,31 @@
                     <span id="km-out-costo" class="font-extrabold text-amber-700">$91 / km</span>
                   </div>
                   <div class="flex justify-between">
+                    <span class="text-slate-600">Ingreso neto prom. / km:</span>
+                    <span id="km-out-ingreso" class="font-bold text-blue-700">$0 / km</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-600">Rentabilidad neta / km (vs. comb.):</span>
+                    <span id="km-out-margen" class="font-extrabold text-emerald-700">$0 / km</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-600">KM mín. / mes para cubrir fijos:</span>
+                    <span id="km-out-be-km" class="font-bold text-indigo-700">0 km</span>
+                  </div>
+                  <div class="flex justify-between pt-1.5 border-t border-slate-200">
                     <span class="text-slate-600">Prom. dinero cargado / mes:</span>
                     <span id="km-out-prom-cargado" class="font-bold text-slate-900">$0</span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-slate-600">Litros est. prom. / mes:</span>
-                    <span id="km-out-litros-mes" class="font-bold text-slate-800">0 L</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-slate-600">KM est. recorridos / mes (según carga):</span>
-                    <span id="km-out-est-mes" class="font-bold text-blue-700">0 km</span>
+                    <span class="text-slate-600">Litros / KM est. prom. mes:</span>
+                    <span id="km-out-litros-mes" class="font-bold text-slate-800">0 L • 0 km</span>
                   </div>
                   <div class="flex justify-between">
                     <span class="text-slate-600">Gasto est. para KM ref. (km/L):</span>
                     <span id="km-out-gasto-ref" class="font-semibold text-slate-700">$0</span>
                   </div>
                   <div class="flex justify-between pt-1.5 border-t border-slate-200">
-                    <span class="text-slate-700 font-semibold">Vs. Antecedente combustible:</span>
+                    <span class="text-slate-700 font-semibold">Vs. Prom. antecedente:</span>
                     <span id="km-out-vs-antecedente" class="font-extrabold text-emerald-700">$0</span>
                   </div>
                 </div>
@@ -775,10 +787,14 @@
 
     function logoutToStart() {
       if (firebaseAuth?.currentUser) firebaseAuth.signOut().catch(() => {});
+      currentRole = 'empresa';
+      driversMap = {};
+      toggleMobileSidebar(false);
       document.getElementById('app-shell')?.classList.add('hidden');
       document.getElementById('login-screen')?.classList.remove('hidden');
       const p = document.getElementById('login-password'); if (p) p.value = '';
       const fb = document.getElementById('login-feedback'); if (fb) fb.textContent = '';
+      syncLoginRolePreset();
     }
 
     function toggleMobileSidebar(open) {
@@ -997,12 +1013,18 @@
       const litrosEstMes = fuelPrice > 0 ? (promCargadoMes / fuelPrice) : 0;
       const estKmMes = costPerKm > 0 ? (promCargadoMes / costPerKm) : 0;
       const gastoRefKmMes = monthlyKmRef * costPerKm;
+      const ingresoNetoKm = stats.avgNeto / monthlyKmRef;
+      const rentabilidadKm = ingresoNetoKm - costPerKm;
       const diffAntecedente = promCargadoMes - baselineFuelCost;
+      const fijosMensuales = getTotalFixed();
+      const breakEvenKm = rentabilidadKm > 0 ? (fijosMensuales / rentabilidadKm) : 0;
 
       document.getElementById('km-out-costo').textContent = `${fmtCLP(costPerKm)} / km`;
+      document.getElementById('km-out-ingreso').textContent = `${fmtCLP(ingresoNetoKm)} / km`;
+      document.getElementById('km-out-margen').textContent = `${fmtCLP(rentabilidadKm)} / km`;
+      document.getElementById('km-out-be-km').textContent = rentabilidadKm > 0 ? `${Math.ceil(breakEvenKm).toLocaleString('es-CL')} km` : 'Margen insuficiente';
       document.getElementById('km-out-prom-cargado').textContent = fmtCLP(promCargadoMes);
-      document.getElementById('km-out-litros-mes').textContent = `${litrosEstMes.toFixed(1).replace('.', ',')} L`;
-      document.getElementById('km-out-est-mes').textContent = `${Math.round(estKmMes).toLocaleString('es-CL')} km`;
+      document.getElementById('km-out-litros-mes').textContent = `${litrosEstMes.toFixed(1).replace('.', ',')} L • ${Math.round(estKmMes).toLocaleString('es-CL')} km`;
       document.getElementById('km-out-gasto-ref').textContent = fmtCLP(gastoRefKmMes);
 
       const vsEl = document.getElementById('km-out-vs-antecedente');
@@ -1011,17 +1033,17 @@
           vsEl.textContent = 'Sin meses';
           vsEl.className = 'font-bold text-slate-500';
         } else if (diffAntecedente > 0) {
-          vsEl.textContent = `+${fmtCLP(diffAntecedente)} sobre antecedente`;
+          vsEl.textContent = `+${fmtCLP(diffAntecedente)} sobre prom.`;
           vsEl.className = 'font-extrabold text-amber-700';
         } else {
-          vsEl.textContent = `${fmtCLP(diffAntecedente)} bajo antecedente`;
+          vsEl.textContent = `${fmtCLP(diffAntecedente)} bajo prom.`;
           vsEl.className = 'font-extrabold text-emerald-700';
         }
       }
 
       document.getElementById('kpi-prom-comb-mes').textContent = fmtCLP(promCargadoMes);
-      document.getElementById('kpi-km-cost').textContent = `${fmtCLP(costPerKm)} / km`;
-      document.getElementById('kpi-km-trips-est').textContent = `Litros est. mes: ${litrosEstMes.toFixed(1).replace('.', ',')} L`;
+      document.getElementById('kpi-km-net-margin').textContent = `${fmtCLP(rentabilidadKm)} / km`;
+      document.getElementById('kpi-km-cost').textContent = `Comb.: ${fmtCLP(costPerKm)} / km`;
 
       if (shouldSave) { saveLocalOnly(); renderFleetSummary(); }
     }
