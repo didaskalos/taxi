@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FlotaControl SaaS — Gestión de Conductores, Liquidaciones y Carreras</title>
+  <title>Ruta Control SaaS — Gestión de Flotas, Leasing y Liquidaciones</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -14,6 +14,8 @@
     .tab-active { background: #eff6ff; color: #1d4ed8; border-color: #2563eb; font-weight: 700; }
     .tab-inactive { background: #ffffff; color: #64748b; border-color: #e2e8f0; }
     .tab-inactive:hover { color: #0f172a; background: #f8fafc; }
+    .section-title { text-align: left; letter-spacing: -0.01em; line-height: 1.25; }
+    .section-desc { text-align: justify; text-justify: inter-word; line-height: 1.4; }
     input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
     @media print {
       header, .no-print { display: none !important; }
@@ -28,17 +30,18 @@
   <!-- Encabezado SaaS -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-auto lg:h-16 py-2.5 lg:py-0 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-      <div class="flex items-center gap-3">
-        <div class="h-9 px-3 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold text-xs tracking-wider flex items-center shadow-sm">
-          FLOTACONTROL SaaS
+      <div class="flex items-center gap-3.5">
+        <div class="h-10 px-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 text-white flex items-center gap-2 shadow-sm shrink-0">
+          <span class="text-sm font-black tracking-wider">RUTA CONTROL</span>
+          <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-white/20 text-blue-50">SaaS</span>
         </div>
-        <div>
-          <h1 id="brand-header-title" class="text-base font-extrabold text-slate-900 leading-none">SUV TRANSFER SpA</h1>
-          <p class="text-[11px] text-slate-500 mt-1">Plataforma multi-móvil • Liquidaciones listas y auditoría de carreras</p>
+        <div class="min-w-0">
+          <h1 id="brand-header-title" class="text-base font-extrabold text-slate-900 leading-tight truncate">SUV TRANSFER SpA</h1>
+          <p class="text-[11px] text-slate-500 mt-0.5 truncate">Control multi-empresa y multi-móvil • Leasing, liquidaciones y carreras</p>
         </div>
       </div>
 
-      <nav class="flex items-center gap-2">
+      <nav class="flex items-center gap-2 shrink-0">
         <button id="nav-page-1" type="button" onclick="switchPage(1)" class="tab-active h-9 px-3.5 rounded-lg border text-xs flex items-center gap-1.5 transition">
           <span>📂</span><span>Flota</span>
         </button>
@@ -54,19 +57,22 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
 
-    <!-- Barra Tenant (Empresa/Colega) + Móvil/Conductor + Nube -->
-    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3 no-print">
+    <!-- Barra Empresa (Tenant) + Móvil/Conductor + Nube + Admin -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3 no-print">
       <div class="flex flex-wrap items-center gap-2">
         <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
         <span id="cloud-status-text" class="text-xs font-medium text-slate-600">Conectando...</span>
 
-        <label for="tenant-id-input" class="text-xs font-bold text-slate-700 ml-1">Empresa (tenant):</label>
-        <input type="text" id="tenant-id-input" value="suv_transfer_6326" onchange="switchTenant()" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs font-mono bg-slate-50 w-36" />
+        <label for="tenant-id-input" class="text-xs font-bold text-slate-700 ml-1">ID Empresa:</label>
+        <input type="text" id="tenant-id-input" value="suv_transfer_6326" onchange="switchTenant()" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs font-mono bg-slate-50 w-36" title="Código único de empresa o colega" />
+
+        <label for="company-name-input" class="text-xs font-bold text-slate-700">Razón / Nombre:</label>
+        <input type="text" id="company-name-input" value="SUV TRANSFER SpA" onchange="updateCompanyName()" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs font-semibold bg-slate-50 w-40" />
 
         <label for="driver-select" class="text-xs font-bold text-slate-700">Móvil / Chofer:</label>
         <select id="driver-select" onchange="switchDriverProfile()" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs font-bold bg-slate-50 text-slate-900"></select>
 
-        <input type="text" id="new-driver-name" placeholder="Nuevo móvil / chofer" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs w-40" />
+        <input type="text" id="new-driver-name" placeholder="Nuevo móvil / chofer" class="h-9 border border-slate-300 rounded-lg px-2.5 text-xs w-36" />
         <button type="button" onclick="addDriverProfile()" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
           + Móvil
         </button>
@@ -75,6 +81,9 @@
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="toggleAuthPanel()" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold">
           🔐 Login
+        </button>
+        <button type="button" onclick="toggleAdminPanel()" class="h-9 px-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold">
+          ⚙️ Admin
         </button>
         <button type="button" onclick="syncFromFirebase()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
           ↻ Nube
@@ -86,25 +95,109 @@
       </div>
     </div>
 
-    <!-- Login Opcional -->
-    <div id="firebase-auth-panel" class="hidden bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 no-print">
-      <p class="text-xs text-slate-600">Login opcional para pruebas con usuarios de Firebase Auth:</p>
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
-        <input type="email" id="auth-email" placeholder="correo@ejemplo.com" class="h-9 border border-slate-300 rounded-lg px-3 bg-slate-50" />
+    <!-- Panel Login -->
+    <div id="firebase-auth-panel" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 no-print">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <div>
+          <h2 class="section-title text-sm font-extrabold text-slate-900">🔐 Acceso de Usuario SaaS</h2>
+          <p class="section-desc text-xs text-slate-500 mt-0.5">Inicia sesión con tu correo y contraseña registrados en Firebase Authentication para vincular tu empresa.</p>
+        </div>
+        <button type="button" onclick="toggleAuthPanel()" class="text-xs text-slate-500 hover:text-slate-800 font-semibold">Cerrar ✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+        <input type="email" id="auth-email" placeholder="correo@empresa.cl" class="h-9 border border-slate-300 rounded-lg px-3 bg-slate-50" />
         <input type="password" id="auth-password" placeholder="Contraseña" class="h-9 border border-slate-300 rounded-lg px-3 bg-slate-50" />
-        <button type="button" onclick="signInFirebaseUser()" class="h-9 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg">Entrar</button>
-        <button type="button" onclick="signOutFirebaseUser()" class="h-9 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold rounded-lg">Salir</button>
+        <button type="button" onclick="signInFirebaseUser()" class="h-9 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg">Iniciar Sesión</button>
+        <button type="button" onclick="signOutFirebaseUser()" class="h-9 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold rounded-lg">Cerrar Sesión</button>
       </div>
       <p id="auth-status-msg" class="text-xs font-medium text-slate-600"></p>
     </div>
 
-    <!-- Alertas Preventivas -->
-    <div id="alerts-panel" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm no-print">
-      <div class="flex items-center justify-between mb-2">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">🚨 Alertas Preventivas de Operación y Liquidación</h2>
-        <span id="alerts-count-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 alertas</span>
+    <!-- Panel Admin SaaS (Crear Usuarios Firebase + Empresas) -->
+    <div id="saas-admin-panel" class="hidden bg-white p-5 rounded-2xl border border-indigo-200 shadow-sm space-y-4 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-indigo-100 pb-3">
+        <div>
+          <h2 class="section-title text-sm font-extrabold text-indigo-950">⚙️ Panel Administrador SaaS — Alta de Usuarios y Empresas</h2>
+          <p class="section-desc text-xs text-slate-600 mt-0.5">Crea usuarios directamente en Firebase Authentication sin cerrar tu sesión actual y asígnales su empresa y plan inicial en Firestore.</p>
+        </div>
+        <button type="button" onclick="toggleAdminPanel()" class="h-8 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold self-start sm:self-center">
+          Cerrar Admin ✕
+        </button>
       </div>
-      <ul id="alerts-list" class="space-y-1.5 text-xs"></ul>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs items-end">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Correo Nuevo Usuario</label>
+          <input type="email" id="admin-new-email" placeholder="colega@flota.cl" class="h-9 w-full border border-slate-300 rounded-lg px-3 bg-slate-50" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Contraseña (mín. 6)</label>
+          <input type="text" id="admin-new-pass" placeholder="ClaveTemporal2026" class="h-9 w-full border border-slate-300 rounded-lg px-3 bg-slate-50" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nombre Empresa</label>
+          <input type="text" id="admin-new-company" placeholder="Transportes Sur SpA" class="h-9 w-full border border-slate-300 rounded-lg px-3 bg-slate-50" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">ID Empresa (Tenant)</label>
+          <input type="text" id="admin-new-tenant" placeholder="transportes_sur" class="h-9 w-full border border-slate-300 rounded-lg px-3 font-mono bg-slate-50" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Plan SaaS</label>
+          <select id="admin-new-plan" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 bg-slate-50 font-semibold">
+            <option value="Prueba (1 Móvil)">Prueba (1 Móvil)</option>
+            <option value="Colega (2-5 Móviles)">Colega (2-5 Móviles)</option>
+            <option value="Pyme (6+ Móviles)">Pyme (6+ Móviles)</option>
+          </select>
+        </div>
+        <div>
+          <button type="button" onclick="adminCreateFirebaseUser()" class="h-9 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg shadow-sm transition">
+            + Crear en Firebase
+          </button>
+        </div>
+      </div>
+
+      <p id="admin-feedback-msg" class="text-xs font-semibold text-slate-700 hidden"></p>
+
+      <!-- Lista de Empresas / Usuarios Registrados en el Directorio SaaS -->
+      <div class="pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="section-title text-xs font-extrabold uppercase tracking-wider text-slate-600">Directorio de Empresas y Usuarios Creados</h3>
+          <button type="button" onclick="loadAdminDirectory()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">↻ Actualizar lista</button>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="py-2 px-3 font-bold">Empresa</th>
+                <th class="py-2 px-3 font-bold">ID Tenant</th>
+                <th class="py-2 px-3 font-bold">Usuario / Correo</th>
+                <th class="py-2 px-3 font-bold">Plan</th>
+                <th class="py-2 px-3 font-bold text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tenants-tbody" class="divide-y divide-slate-100">
+              <tr><td colspan="5" class="py-3 px-3 text-center text-slate-400">Sin empresas adicionales registradas aún</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alertas Preventivas (Ocultable / Desplegable a voluntad) -->
+    <div id="alerts-panel" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm no-print">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <h2 class="section-title text-xs font-extrabold uppercase tracking-wider text-slate-700">🚨 Alertas Preventivas de Operación y Liquidación</h2>
+          <span id="alerts-count-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 alertas</span>
+        </div>
+        <button type="button" id="toggle-alerts-btn" onclick="toggleAlertsVisibility()" class="h-7 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          Ocultar
+        </button>
+      </div>
+      <div id="alerts-body" class="mt-2.5">
+        <ul id="alerts-list" class="space-y-1.5 text-xs"></ul>
+      </div>
     </div>
 
     <!-- =====================================================================
@@ -116,10 +209,10 @@
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-extrabold text-slate-900">🏢 Consolidado de Flota por Móvil / Conductor</h2>
-            <p class="text-xs text-slate-500">Compara rendimiento de cada vehículo o chofer dentro de la empresa activa</p>
+            <h2 class="section-title text-sm font-extrabold text-slate-900">🏢 Consolidado de Flota por Móvil / Conductor</h2>
+            <p class="section-desc text-xs text-slate-500 mt-0.5">Compara la producción neta, costos variables y estructura de gastos fijos (leasing, seguro y mantención) de cada vehículo dentro de la empresa.</p>
           </div>
-          <span id="fleet-count-badge" class="text-xs bg-indigo-50 text-indigo-800 font-bold px-3 py-1 rounded-full">1 móvil</span>
+          <span id="fleet-count-badge" class="text-xs bg-indigo-50 text-indigo-800 font-bold px-3 py-1 rounded-full shrink-0">1 móvil</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -127,6 +220,7 @@
               <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
                 <th class="py-2 px-3 font-bold">Móvil / Conductor</th>
                 <th class="py-2 px-3 font-bold text-right">Meses</th>
+                <th class="py-2 px-3 font-bold text-right">Fijos Base/Mes</th>
                 <th class="py-2 px-3 font-bold text-right">Neto Acum.</th>
                 <th class="py-2 px-3 font-bold text-right">Variable Acum.</th>
                 <th class="py-2 px-3 font-bold text-right">Fijos Acum.</th>
@@ -134,6 +228,7 @@
               </tr>
             </thead>
             <tbody id="fleet-summary-tbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="fleet-summary-tfoot" class="bg-slate-50 font-bold text-slate-900 border-t border-slate-200"></tfoot>
           </table>
         </div>
       </div>
@@ -158,7 +253,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fijos Base Mensuales</p>
           <p id="kpi-fijos-mensual" class="text-2xl font-extrabold text-slate-900 mt-1">$948.370</p>
-          <p class="text-xs text-emerald-600 font-semibold mt-1">Activo en calculadora</p>
+          <p class="text-xs text-emerald-600 font-semibold mt-1">Configurable por móvil</p>
         </div>
       </div>
 
@@ -166,10 +261,10 @@
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-sm font-extrabold text-slate-900">📊 Infografía Operativa del Móvil</h2>
-            <p class="text-xs text-slate-500">Promedios, acumulados y peso porcentual</p>
+            <h2 class="section-title text-sm font-extrabold text-slate-900">📊 Infografía Operativa del Móvil</h2>
+            <p class="section-desc text-xs text-slate-500 mt-0.5">Resumen de promedios mensuales, acumulados históricos y distribución porcentual sobre la producción neta del vehículo.</p>
           </div>
-          <span id="info-badge-equilibrio" class="text-xs bg-blue-50 text-blue-800 font-bold px-3 py-1 rounded-full">
+          <span id="info-badge-equilibrio" class="text-xs bg-blue-50 text-blue-800 font-bold px-3 py-1 rounded-full shrink-0">
             Prom. Neto: $0
           </span>
         </div>
@@ -214,41 +309,52 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 space-y-6">
-          <!-- Fijos Base -->
+          <!-- Fijos Base por Móvil -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-extrabold text-slate-900">1. Gastos Fijos Base</h2>
-              <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Mensual</span>
+              <div>
+                <h2 class="section-title text-sm font-extrabold text-slate-900">1. Gastos Fijos del Móvil Activo</h2>
+                <p class="section-desc text-xs text-slate-500 mt-0.5">Ajusta valores individuales según el contrato de leasing, seguro y mantención de este vehículo.</p>
+              </div>
+              <span class="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-semibold shrink-0">Por Móvil</span>
             </div>
             <div class="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <label class="block font-medium text-slate-600 mb-1">Leasing</label>
-                <input type="number" id="fix-leasing" value="749999" onchange="updateFixedCosts()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5" />
+                <label class="block font-medium text-slate-600 mb-1">Cuota Leasing ($)</label>
+                <input type="number" id="fix-leasing" value="749999" oninput="updateFixedCosts(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
               </div>
               <div>
-                <label class="block font-medium text-slate-600 mb-1">Seguro y GPS</label>
-                <input type="number" id="fix-seguro" value="78371" onchange="updateFixedCosts()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5" />
+                <label class="block font-medium text-slate-600 mb-1">Seguro y GPS ($)</label>
+                <input type="number" id="fix-seguro" value="78371" oninput="updateFixedCosts(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
               </div>
               <div>
-                <label class="block font-medium text-slate-600 mb-1">Adm. Comb.</label>
-                <input type="number" id="fix-tarjeta" value="20000" onchange="updateFixedCosts()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5" />
+                <label class="block font-medium text-slate-600 mb-1">Adm. Combustible ($)</label>
+                <input type="number" id="fix-tarjeta" value="20000" oninput="updateFixedCosts(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
               </div>
               <div>
-                <label class="block font-medium text-slate-600 mb-1">Mantención</label>
-                <input type="number" id="fix-mant" value="100000" onchange="updateFixedCosts()" class="h-9 w-full border border-slate-300 rounded-lg px-2.5" />
+                <label class="block font-medium text-slate-600 mb-1">Fondo Mantención ($)</label>
+                <input type="number" id="fix-mant" value="100000" oninput="updateFixedCosts(true)" class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
               </div>
             </div>
-            <div class="pt-2.5 border-t border-slate-100 flex justify-between items-center text-xs">
-              <span class="font-semibold text-slate-600">Total Fijos Base:</span>
-              <span id="fix-total-label" class="font-extrabold text-slate-900 text-sm">$948.370</span>
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2 text-xs">
+              <div>
+                <span class="font-semibold text-slate-600">Total Fijos Base: </span>
+                <span id="fix-total-label" class="font-extrabold text-slate-900 text-sm">$948.370</span>
+              </div>
+              <button type="button" onclick="applyFixedToForm()" class="h-7 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+                Usar en Registro ↓
+              </button>
             </div>
           </div>
 
           <!-- PDF Asistido + Registro -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-extrabold text-slate-900">2. PDF Asistido o Registro</h2>
-              <button type="button" onclick="resetDemoData()" class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="section-title text-sm font-extrabold text-slate-900">2. Carga PDF Asistida o Registro Manual</h2>
+                <p class="section-desc text-xs text-slate-500 mt-0.5">Sube la cartola o liquidación en PDF para autodetectar montos o ingrésalos manualmente.</p>
+              </div>
+              <button type="button" onclick="resetDemoData()" class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">
                 Reset
               </button>
             </div>
@@ -256,7 +362,7 @@
             <div id="drop-zone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-4 text-center cursor-pointer hover:bg-blue-50 transition">
               <input type="file" id="pdf-input" accept=".pdf,application/pdf" class="hidden" onchange="handlePdfUpload(event)" />
               <p class="text-xs font-bold text-blue-800">📄 Subir PDF de liquidación (extrae y previsualiza)</p>
-              <p class="text-[11px] text-slate-500 mt-1">Neto, Copec, 7 TAGs, leasing y anticipos sin digitar a mano</p>
+              <p class="text-[11px] text-slate-500 mt-1">Neto, Copec, TAGs, leasing y anticipos sin digitar a mano</p>
               <p id="pdf-status" class="text-xs font-semibold text-emerald-700 mt-1 hidden"></p>
             </div>
 
@@ -308,10 +414,10 @@
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
               <div>
-                <h2 class="text-sm font-extrabold text-slate-900">Historial Cronológico</h2>
-                <p class="text-xs text-slate-500">Ordenado por año y mes</p>
+                <h2 class="section-title text-sm font-extrabold text-slate-900">Historial Cronológico del Móvil</h2>
+                <p class="section-desc text-xs text-slate-500 mt-0.5">Registro mensual ordenado cronológicamente con importación y respaldo en CSV.</p>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 shrink-0">
                 <input type="file" id="import-history-csv-input" accept=".csv,text/csv" class="hidden" onchange="handleImportHistoryCSV(event)" />
                 <button type="button" onclick="document.getElementById('import-history-csv-input').click()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
                   ⬆ CSV
@@ -344,27 +450,33 @@
 
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between mb-2">
-              <h3 class="text-sm font-extrabold text-slate-800">Evolución: Neto vs. Combustible y TAG</h3>
-              <span class="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-bold">Cronológico</span>
+              <div>
+                <h3 class="section-title text-sm font-extrabold text-slate-800">Evolución Mensual: Producción Neta vs. Gasto Variable</h3>
+                <p class="section-desc text-xs text-slate-500 mt-0.5">Comparativa visual entre ingresos netos y costos operacionales directos (combustible y pórticos TAG).</p>
+              </div>
+              <span class="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-bold shrink-0">Cronológico</span>
             </div>
             <div id="history-chart-container" class="w-full overflow-x-auto"></div>
           </div>
 
           <!-- Planes SaaS (Referencia) -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 class="text-sm font-extrabold text-slate-900 mb-2">💼 Estructura SaaS (Prueba y Escalamiento)</h3>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+            <div>
+              <h3 class="section-title text-sm font-extrabold text-slate-900">💼 Estructura Comercial SaaS (Escalamiento)</h3>
+              <p class="section-desc text-xs text-slate-500 mt-0.5">Modalidades disponibles para operar con un vehículo propio, administrar una flota de colegas o gestionar una pyme de transporte.</p>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <p class="font-extrabold text-slate-900">Plan Prueba (1 Móvil)</p>
-                <p class="text-slate-600 mt-1">Gratis para validar PDF, CSV y liquidaciones.</p>
+                <p class="text-slate-600 mt-1">Validación gratuita de lectura PDF, carreras CSV y liquidación mensual.</p>
               </div>
               <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-200">
                 <p class="font-extrabold text-blue-900">Plan Colega (2–5 Móviles)</p>
-                <p class="text-blue-800 mt-1">Panel multi-chofer y alertas de descuentos.</p>
+                <p class="text-blue-800 mt-1">Control multi-chofer, leasing diferenciados y alertas operativas.</p>
               </div>
               <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-200">
                 <p class="font-extrabold text-indigo-900">Plan Pyme (6+ Móviles)</p>
-                <p class="text-indigo-800 mt-1">Consolidado de flota y roles por empresa.</p>
+                <p class="text-indigo-800 mt-1">Consolidado ejecutivo de flota, directorio de usuarios y nube aislada.</p>
               </div>
             </div>
           </div>
@@ -380,10 +492,10 @@
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm no-print">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div>
-            <h2 class="text-sm font-extrabold text-slate-900">Tramos y Costos Operacionales</h2>
-            <p class="text-xs text-slate-500">Escala cada $100.000 desde $2.400.000 hasta $5.600.000 netos</p>
+            <h2 class="section-title text-sm font-extrabold text-slate-900">Tramos de Comisión y Costos Operacionales</h2>
+            <p class="section-desc text-xs text-slate-500 mt-0.5">Configura las metas de producción neta y porcentajes de comisión aplicados en la escala de $2.400.000 a $5.600.000.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button type="button" onclick="applyPresetRules('estandar')" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold">
               Base ($3,75M/$4,5M)
             </button>
@@ -428,10 +540,10 @@
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 id="sim-driver-title" class="text-sm font-extrabold text-slate-900">Liquidación del Conductor</h3>
-            <p class="text-xs text-slate-500">Comisión con descuentos aplicados y lista para enviar</p>
+            <h3 id="sim-driver-title" class="section-title text-sm font-extrabold text-slate-900">Liquidación del Conductor</h3>
+            <p class="section-desc text-xs text-slate-500 mt-0.5">Cálculo de comisión líquida descontando anticipos o efectivo retenido, junto con la utilidad estimada del propietario según los fijos del móvil.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs no-print">
+          <div class="flex flex-wrap items-center gap-2 text-xs no-print shrink-0">
             <select id="select-month-sim" onchange="loadMonthIntoSim()" class="h-9 border border-slate-300 rounded-lg px-2.5 bg-white font-medium"></select>
             <button type="button" onclick="copyDriverSettlement()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">
               📋 Copiar
@@ -474,12 +586,12 @@
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm no-print">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="text-sm font-extrabold text-slate-900">Tabla de Tramos ($2,4M – $5,6M)</h3>
-            <p class="text-xs text-slate-500">
-              Fijos: <strong id="lbl-tabla-fijos">$948.370</strong> • Variable: <strong id="lbl-tabla-var">36,9%</strong>
+            <h3 class="section-title text-sm font-extrabold text-slate-900">Tabla de Escala de Liquidación ($2,4M – $5,6M)</h3>
+            <p class="section-desc text-xs text-slate-500 mt-0.5">
+              Proyección cada $100.000 usando Fijos del móvil (<strong id="lbl-tabla-fijos">$948.370</strong>) y Variable estimado (<strong id="lbl-tabla-var">36,9%</strong>).
             </p>
           </div>
-          <button type="button" onclick="exportTableCSV()" class="h-9 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
+          <button type="button" onclick="exportTableCSV()" class="h-9 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shrink-0">
             ⬇ CSV
           </button>
         </div>
@@ -511,10 +623,10 @@
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-sm font-extrabold text-slate-900">🚕 Análisis de Carreras (CSV)</h2>
-            <p class="text-xs text-slate-500">Sentidos, métodos de pago, franjas horarias y ritmo por minuto</p>
+            <h2 class="section-title text-sm font-extrabold text-slate-900">🚕 Auditoría y Análisis de Carreras (CSV)</h2>
+            <p class="section-desc text-xs text-slate-500 mt-0.5">Analiza sentidos de viaje, recaudación en efectivo, franjas horarias y rendimiento por minuto de operación del móvil.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 shrink-0">
             <button type="button" onclick="sendTripTotalToCalc()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
               Liquidar
             </button>
@@ -591,7 +703,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="text-sm font-extrabold text-slate-900 mb-3">Por Sentido</h3>
+          <h3 class="section-title text-sm font-extrabold text-slate-900 mb-3">Distribución por Sentido</h3>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -608,7 +720,7 @@
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="text-sm font-extrabold text-slate-900 mb-3">Por Método de Pago</h3>
+          <h3 class="section-title text-sm font-extrabold text-slate-900 mb-3">Distribución por Método de Pago</h3>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -627,12 +739,12 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-6 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="text-sm font-extrabold text-slate-900 mb-3">Por Franja Horaria</h3>
+          <h3 class="section-title text-sm font-extrabold text-slate-900 mb-3">Rendimiento por Franja Horaria</h3>
           <div id="trip-hour-chart-container" class="w-full overflow-x-auto"></div>
         </div>
 
         <div class="lg:col-span-6 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="text-sm font-extrabold text-slate-900 mb-3">Top 5 Carreras</h3>
+          <h3 class="section-title text-sm font-extrabold text-slate-900 mb-3">Top 5 Carreras de Mayor Valor</h3>
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse text-xs">
               <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
@@ -652,7 +764,7 @@
 
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-extrabold text-slate-900">Detalle de Carreras</h3>
+          <h3 class="section-title text-sm font-extrabold text-slate-900">Detalle Completo de Carreras</h3>
           <span id="trip-table-counter" class="text-xs text-slate-500">0</span>
         </div>
         <div class="overflow-x-auto max-h-72 overflow-y-auto border border-slate-200 rounded-xl">
@@ -693,6 +805,7 @@
     };
 
     const FIRESTORE_COLLECTION = 'suv_transfer_movil_6326';
+    const ADMIN_DIRECTORY_DOC = 'saas_admin_directory';
     const DEFAULT_FIXED = { leasing: 749999, seguro: 78371, tarjeta: 20000, mant: 100000 };
     const DEFAULT_RECORDS = [
       { id: 101, mes: 'Enero 2026', neto: 2928011, comb: 457158, tag: 505458, anticipo: 0, fijos: 948370 },
@@ -715,24 +828,38 @@
     };
 
     let currentTenant = 'suv_transfer_6326';
+    let currentCompanyName = 'SUV TRANSFER SpA';
     let currentDriverId = 'movil_6326';
     let driversMap = {};
+    let adminTenantsList = [];
+    let alertsHidden = false;
     let firestoreDb = null;
     let firebaseAuth = null;
 
     function getTenantStorageKey() {
-      return `flotacontrol_tenant_${currentTenant}`;
+      return `rutacontrol_tenant_${currentTenant}`;
     }
 
     function getTripsStorageKey() {
-      return `flotacontrol_trips_${currentTenant}_${currentDriverId}`;
+      return `rutacontrol_trips_${currentTenant}_${currentDriverId}`;
     }
 
     function createDefaultDriversMap() {
+      if (currentTenant === 'suv_transfer_6326') {
+        return {
+          movil_6326: {
+            name: 'Móvil 6.326 (KDFG16-C)',
+            records: [...DEFAULT_RECORDS],
+            fixedCosts: { ...DEFAULT_FIXED },
+            tripRows: [],
+            tripFilesLoaded: []
+          }
+        };
+      }
       return {
-        movil_6326: {
-          name: 'Móvil 6.326 (KDFG16-C)',
-          records: [...DEFAULT_RECORDS],
+        movil_1: {
+          name: 'Móvil 1 (Principal)',
+          records: [],
           fixedCosts: { ...DEFAULT_FIXED },
           tripRows: [],
           tripFilesLoaded: []
@@ -764,9 +891,38 @@
       return (Number(num) || 0).toFixed(1).replace('.', ',') + '%';
     }
 
-    function getTotalFixed() {
-      const fc = getActiveDriver().fixedCosts;
+    function getDriverFixedTotal(driverObj) {
+      const fc = (driverObj && driverObj.fixedCosts) ? driverObj.fixedCosts : DEFAULT_FIXED;
       return (Number(fc.leasing) || 0) + (Number(fc.seguro) || 0) + (Number(fc.tarjeta) || 0) + (Number(fc.mant) || 0);
+    }
+
+    function getTotalFixed() {
+      return getDriverFixedTotal(getActiveDriver());
+    }
+
+    function applyCompanyHeader() {
+      const titleEl = document.getElementById('brand-header-title');
+      const inputEl = document.getElementById('company-name-input');
+      if (titleEl) titleEl.textContent = currentCompanyName || currentTenant;
+      if (inputEl && inputEl.value !== currentCompanyName) inputEl.value = currentCompanyName;
+    }
+
+    function updateCompanyName() {
+      const inp = document.getElementById('company-name-input');
+      currentCompanyName = (inp?.value || '').trim() || currentTenant;
+      applyCompanyHeader();
+      saveData();
+    }
+
+    function toggleAlertsVisibility(forceState) {
+      if (typeof forceState === 'boolean') alertsHidden = forceState;
+      else alertsHidden = !alertsHidden;
+
+      const body = document.getElementById('alerts-body');
+      const btn = document.getElementById('toggle-alerts-btn');
+      if (body) body.classList.toggle('hidden', alertsHidden);
+      if (btn) btn.textContent = alertsHidden ? 'Mostrar' : 'Ocultar';
+      try { localStorage.setItem('rutacontrol_alerts_hidden', alertsHidden ? '1' : '0'); } catch (e) {}
     }
 
     function saveTripsLocal() {
@@ -795,7 +951,6 @@
 
     function saveLocalOnly() {
       try {
-        // Guardamos resúmenes y configuración por tenant, manteniendo viajes en su clave dedicada
         const lightMap = {};
         Object.entries(driversMap).forEach(([id, d]) => {
           lightMap[id] = {
@@ -806,6 +961,7 @@
           };
         });
         localStorage.setItem(getTenantStorageKey(), JSON.stringify({
+          companyName: currentCompanyName,
           currentDriverId,
           driversMap: lightMap
         }));
@@ -818,6 +974,7 @@
         const raw = localStorage.getItem(getTenantStorageKey());
         if (raw) {
           const parsed = JSON.parse(raw);
+          currentCompanyName = parsed.companyName || (currentTenant === 'suv_transfer_6326' ? 'SUV TRANSFER SpA' : currentTenant);
           if (parsed && parsed.driversMap && Object.keys(parsed.driversMap).length > 0) {
             driversMap = parsed.driversMap;
             currentDriverId = (parsed.currentDriverId && driversMap[parsed.currentDriverId])
@@ -827,8 +984,10 @@
             driversMap = createDefaultDriversMap();
           }
         } else {
+          currentCompanyName = currentTenant === 'suv_transfer_6326' ? 'SUV TRANSFER SpA' : currentTenant;
           driversMap = createDefaultDriversMap();
         }
+        applyCompanyHeader();
         loadTripsLocal();
       } catch (e) {
         driversMap = createDefaultDriversMap();
@@ -851,6 +1010,13 @@
       document.getElementById('firebase-auth-panel')?.classList.toggle('hidden');
     }
 
+    function toggleAdminPanel() {
+      const panel = document.getElementById('saas-admin-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) loadAdminDirectory();
+    }
+
     async function signInFirebaseUser() {
       const email = document.getElementById('auth-email').value.trim();
       const pass = document.getElementById('auth-password').value;
@@ -870,6 +1036,144 @@
       try { await firebaseAuth.signOut(); document.getElementById('auth-status-msg').textContent = 'Sesión cerrada.'; } catch (err) {}
     }
 
+    async function adminCreateFirebaseUser() {
+      const email = (document.getElementById('admin-new-email')?.value || '').trim();
+      const pass = document.getElementById('admin-new-pass')?.value || '';
+      const company = (document.getElementById('admin-new-company')?.value || '').trim() || 'Nueva Flota';
+      const rawTenant = (document.getElementById('admin-new-tenant')?.value || '').trim();
+      const tenantSlug = (rawTenant || company.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('empresa_' + Date.now()));
+      const plan = document.getElementById('admin-new-plan')?.value || 'Prueba (1 Móvil)';
+      const fb = document.getElementById('admin-feedback-msg');
+
+      fb.classList.remove('hidden', 'text-rose-700', 'text-emerald-700');
+      if (!email || pass.length < 6) {
+        fb.classList.add('text-rose-700');
+        fb.textContent = 'Ingresa un correo válido y una contraseña de al menos 6 caracteres.';
+        return;
+      }
+
+      fb.classList.add('text-slate-700');
+      fb.textContent = 'Creando usuario en Firebase Authentication y preparando empresa...';
+
+      try {
+        let secondaryApp = firebase.apps.find(a => a.name === 'AdminProvisioningApp');
+        if (!secondaryApp) {
+          secondaryApp = firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG, 'AdminProvisioningApp');
+        }
+        const secondaryAuth = secondaryApp.auth();
+        const cred = await secondaryAuth.createUserWithEmailAndPassword(email, pass);
+        const newUid = cred?.user?.uid || '';
+        await secondaryAuth.signOut();
+
+        const newEntry = {
+          uid: newUid,
+          email,
+          companyName: company,
+          tenantId: tenantSlug,
+          plan,
+          createdAt: new Date().toISOString()
+        };
+
+        if (firestoreDb) {
+          const docId = `tenant_${tenantSlug.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+          await firestoreDb.collection(FIRESTORE_COLLECTION).doc(docId).set({
+            tenant: tenantSlug,
+            companyName: company,
+            ownerEmail: email,
+            ownerUid: newUid,
+            plan,
+            currentDriverId: 'movil_1',
+            driversMap: {
+              movil_1: {
+                name: 'Móvil 1 (Principal)',
+                records: [],
+                fixedCosts: { ...DEFAULT_FIXED },
+                tripFilesLoaded: []
+              }
+            },
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+
+          await loadAdminDirectory(true);
+          adminTenantsList = adminTenantsList.filter(t => t.tenantId !== tenantSlug);
+          adminTenantsList.unshift(newEntry);
+          await firestoreDb.collection(FIRESTORE_COLLECTION).doc(ADMIN_DIRECTORY_DOC).set({
+            tenants: adminTenantsList,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        } else {
+          adminTenantsList.unshift(newEntry);
+        }
+
+        try { localStorage.setItem('rutacontrol_admin_directory', JSON.stringify(adminTenantsList)); } catch (e) {}
+        renderAdminDirectory();
+
+        ['admin-new-email', 'admin-new-pass', 'admin-new-company', 'admin-new-tenant'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+
+        fb.classList.remove('text-slate-700');
+        fb.classList.add('text-emerald-700');
+        fb.textContent = `✓ Usuario ${email} creado en Firebase Auth y empresa "${company}" (${tenantSlug}) lista.`;
+      } catch (err) {
+        fb.classList.remove('text-slate-700');
+        fb.classList.add('text-rose-700');
+        fb.textContent = `Error al crear usuario: ${err.message}`;
+      }
+    }
+
+    async function loadAdminDirectory(silent = false) {
+      try {
+        const localRaw = localStorage.getItem('rutacontrol_admin_directory');
+        if (localRaw) adminTenantsList = JSON.parse(localRaw) || [];
+      } catch (e) {}
+
+      if (firestoreDb) {
+        try {
+          const doc = await firestoreDb.collection(FIRESTORE_COLLECTION).doc(ADMIN_DIRECTORY_DOC).get();
+          if (doc.exists && Array.isArray(doc.data()?.tenants)) {
+            adminTenantsList = doc.data().tenants;
+            try { localStorage.setItem('rutacontrol_admin_directory', JSON.stringify(adminTenantsList)); } catch (e) {}
+          }
+        } catch (err) {}
+      }
+      if (!silent) renderAdminDirectory();
+    }
+
+    function renderAdminDirectory() {
+      const tbody = document.getElementById('admin-tenants-tbody');
+      if (!tbody) return;
+      if (!adminTenantsList.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-3 px-3 text-center text-slate-400">Sin empresas adicionales registradas aún</td></tr>';
+        return;
+      }
+      tbody.innerHTML = adminTenantsList.map(item => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-bold text-slate-900">${item.companyName || item.tenantId}</td>
+          <td class="py-2 px-3 font-mono text-slate-600">${item.tenantId}</td>
+          <td class="py-2 px-3 text-slate-700">${item.email || '-'}</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-semibold">${item.plan || 'Prueba'}</span></td>
+          <td class="py-2 px-3 text-center">
+            <button type="button" onclick="openTenantFromAdmin('${item.tenantId}', '${(item.companyName || item.tenantId).replace(/'/g, "\\'")}')" class="h-7 px-2.5 rounded bg-blue-600 hover:bg-blue-700 text-white font-semibold">
+              Abrir Flota
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openTenantFromAdmin(tenantId, companyName) {
+      currentTenant = tenantId;
+      currentCompanyName = companyName || tenantId;
+      document.getElementById('tenant-id-input').value = currentTenant;
+      document.getElementById('company-name-input').value = currentCompanyName;
+      loadLocalOnly();
+      loadDriverIntoInputs();
+      renderAllViews();
+      syncFromFirebase();
+    }
+
     async function connectFirebase() {
       if (!window.firebase || !EMBEDDED_FIREBASE_CONFIG.apiKey) {
         updateCloudBadge(false, 'Modo local');
@@ -882,7 +1186,7 @@
         if (firebaseAuth) {
           firebaseAuth.onAuthStateChanged(user => {
             const msgEl = document.getElementById('auth-status-msg');
-            if (msgEl) msgEl.textContent = user ? `Usuario: ${user.email}` : 'Modo sin login activo.';
+            if (msgEl) msgEl.textContent = user ? `Usuario activo: ${user.email}` : 'Modo conectado sin login obligatorio.';
           });
         }
         await syncFromFirebase();
@@ -907,6 +1211,7 @@
         });
         await firestoreDb.collection(FIRESTORE_COLLECTION).doc(docId).set({
           tenant: currentTenant,
+          companyName: currentCompanyName,
           currentDriverId,
           driversMap: lightMap,
           updatedAt: new Date().toISOString()
@@ -924,6 +1229,8 @@
         const doc = await firestoreDb.collection(FIRESTORE_COLLECTION).doc(docId).get();
         if (doc.exists) {
           const data = doc.data() || {};
+          if (data.companyName) currentCompanyName = data.companyName;
+          applyCompanyHeader();
           if (data.driversMap && typeof data.driversMap === 'object' && Object.keys(data.driversMap).length > 0) {
             driversMap = data.driversMap;
             currentDriverId = (data.currentDriverId && driversMap[data.currentDriverId]) ? data.currentDriverId : Object.keys(driversMap)[0];
@@ -1008,27 +1315,46 @@
       document.getElementById('fix-seguro').value = fc.seguro;
       document.getElementById('fix-tarjeta').value = fc.tarjeta;
       document.getElementById('fix-mant').value = fc.mant;
-      document.getElementById('in-fijos-mes').value = getTotalFixed();
+      const total = getTotalFixed();
+      document.getElementById('fix-total-label').textContent = fmtCLP(total);
+      document.getElementById('kpi-fijos-mensual').textContent = fmtCLP(total);
+      document.getElementById('lbl-tabla-fijos').textContent = fmtCLP(total);
+      document.getElementById('in-fijos-mes').value = total;
       syncDriverSelector();
+    }
+
+    function applyFixedToForm() {
+      document.getElementById('in-fijos-mes').value = getTotalFixed();
     }
 
     function renderFleetSummary() {
       const tbody = document.getElementById('fleet-summary-tbody');
+      const tfoot = document.getElementById('fleet-summary-tfoot');
       const badge = document.getElementById('fleet-count-badge');
       if (!tbody) return;
       const entries = Object.entries(driversMap);
       if (badge) badge.textContent = `${entries.length} ${entries.length === 1 ? 'móvil' : 'móviles'}`;
+
+      let totNetoFlota = 0, totVarFlota = 0, totFijosFlota = 0, totFijosBaseFlota = 0;
 
       tbody.innerHTML = entries.map(([id, d]) => {
         const recs = Array.isArray(d.records) ? d.records : [];
         const neto = recs.reduce((a, r) => a + (Number(r.neto) || 0), 0);
         const varTot = recs.reduce((a, r) => a + (Number(r.comb) || 0) + (Number(r.tag) || 0), 0);
         const fijos = recs.reduce((a, r) => a + (Number(r.fijos) || 0), 0);
+        const fijosBaseMes = getDriverFixedTotal(d);
+
+        totNetoFlota += neto;
+        totVarFlota += varTot;
+        totFijosFlota += fijos;
+        totFijosBaseFlota += fijosBaseMes;
+
         const activeRow = id === currentDriverId ? 'bg-blue-50/60 font-semibold' : 'hover:bg-slate-50';
         return `
           <tr class="${activeRow}">
             <td class="py-2 px-3 text-slate-900">${d.name || id} ${id === currentDriverId ? '<span class="text-[10px] bg-blue-600 text-white px-1.5 py-0.5 rounded ml-1">Activo</span>' : ''}</td>
             <td class="py-2 px-3 text-right">${recs.length}</td>
+            <td class="py-2 px-3 text-right text-slate-700">${fmtCLP(fijosBaseMes)}</td>
             <td class="py-2 px-3 text-right">${fmtCLP(neto)}</td>
             <td class="py-2 px-3 text-right text-amber-700">${fmtCLP(varTot)}</td>
             <td class="py-2 px-3 text-right text-slate-600">${fmtCLP(fijos)}</td>
@@ -1038,6 +1364,20 @@
           </tr>
         `;
       }).join('');
+
+      if (tfoot) {
+        tfoot.innerHTML = `
+          <tr>
+            <td class="py-2 px-3">TOTAL FLOTA (${entries.length})</td>
+            <td></td>
+            <td class="py-2 px-3 text-right">${fmtCLP(totFijosBaseFlota)}/mes</td>
+            <td class="py-2 px-3 text-right">${fmtCLP(totNetoFlota)}</td>
+            <td class="py-2 px-3 text-right text-amber-800">${fmtCLP(totVarFlota)}</td>
+            <td class="py-2 px-3 text-right">${fmtCLP(totFijosFlota)}</td>
+            <td></td>
+          </tr>
+        `;
+      }
     }
 
     function renderAlerts() {
@@ -1161,6 +1501,11 @@
     }
 
     async function initApp() {
+      try {
+        const savedAlertsState = localStorage.getItem('rutacontrol_alerts_hidden');
+        if (savedAlertsState === '1') toggleAlertsVisibility(true);
+      } catch (e) {}
+
       loadLocalOnly();
       loadDriverIntoInputs();
       renderAllViews();
@@ -1340,7 +1685,7 @@
 
     function resetDemoData() {
       const d = getActiveDriver();
-      d.records = [...DEFAULT_RECORDS];
+      d.records = currentTenant === 'suv_transfer_6326' ? [...DEFAULT_RECORDS] : [];
       d.fixedCosts = { ...DEFAULT_FIXED };
       loadDriverIntoInputs();
       saveData();
@@ -1414,7 +1759,6 @@
       e.target.value = '';
     }
 
-    // PDF Asistido con Vista Previa
     const dropZone = document.getElementById('drop-zone');
     dropZone.addEventListener('click', () => document.getElementById('pdf-input').click());
     dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('bg-blue-100'); });
@@ -1509,7 +1853,6 @@
       }
     }
 
-    // Página 2
     function useHistoricalAvgVar() {
       const filteredList = getSortedRecords(true).map(x => x.rec);
       const stats = getHistoricalStats(filteredList);
@@ -1582,7 +1925,7 @@
       const pct = getAppliedPct(neto);
       const com = neto * (pct / 100);
       const transf = com - ant;
-      const txt = `Liquidación ${dName}\nNeto App: ${fmtCLP(neto)}\nComisión (${fmtPct(pct)}): ${fmtCLP(com)}\nDescuentos/Anticipos: -${fmtCLP(ant)}\nSaldo a transferir: ${fmtCLP(transf)}`;
+      const txt = `Liquidación ${currentCompanyName} — ${dName}\nNeto App: ${fmtCLP(neto)}\nComisión (${fmtPct(pct)}): ${fmtCLP(com)}\nDescuentos/Anticipos: -${fmtCLP(ant)}\nSaldo a transferir: ${fmtCLP(transf)}`;
       navigator.clipboard?.writeText(txt).catch(() => {});
       const fb = document.getElementById('copy-settlement-feedback');
       if (fb) { fb.classList.remove('hidden'); fb.textContent = '✓ Liquidación copiada al portapapeles.'; }
@@ -1610,7 +1953,6 @@
       updateSingleSim();
     }
 
-    // Página 3: Carreras CSV (guardado local confiable + actualización inmediata)
     const csvDropZone = document.getElementById('csv-drop-zone');
     csvDropZone.addEventListener('click', () => document.getElementById('csv-trip-input').click());
     csvDropZone.addEventListener('dragover', e => { e.preventDefault(); csvDropZone.classList.add('bg-emerald-100'); });
@@ -1847,7 +2189,7 @@
     function exportHistoryCSV() {
       let csv = 'Periodo;Produccion_Neta_App;Combustible;TAG;Total_Variable;Gastos_Fijos\n';
       getSortedRecords(false).forEach(({ rec: r }) => { csv += `${r.mes};${r.neto};${r.comb};${r.tag};${(Number(r.comb) || 0) + (Number(r.tag) || 0)};${r.fijos}\n`; });
-      downloadCSV(csv, `Historial_${currentDriverId}.csv`);
+      downloadCSV(csv, `Historial_${currentTenant}_${currentDriverId}.csv`);
     }
 
     function exportTableCSV() {
@@ -1858,7 +2200,7 @@
         const bruto = Math.round(neto / 0.75), pctNeto = getAppliedPct(neto), pagoCond = Math.round(neto * (pctNeto / 100)), gastoVar = Math.round(neto * varPct);
         csv += `${neto};${bruto};${pctNeto.toFixed(1)}%;${pagoCond};${gastoVar};${fijos};${neto - pagoCond - gastoVar - fijos}\n`;
       }
-      downloadCSV(csv, 'Tabla_Liquidacion_2.4M_a_5.6M.csv');
+      downloadCSV(csv, `Tabla_Liquidacion_${currentDriverId}_2.4M_a_5.6M.csv`);
     }
 
     function downloadCSV(content, filename) {
@@ -1873,3 +2215,4 @@
   </script>
 </body>
 </html>
+<!-- FIN_ARCHIVO_RUTA_CONTROL_OK -->
