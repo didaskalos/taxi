@@ -14,19 +14,9 @@
     .nav-item-active { background: #eff6ff; color: #1d4ed8; font-weight: 700; border-right: 3px solid #2563eb; }
     .nav-item-inactive { color: #475569; }
     .nav-item-inactive:hover { background: #f8fafc; color: #0f172a; }
-    .section-title { text-align: left; letter-spacing: -0.01em; line-height: 1.25; }
-    .section-desc { text-align: justify; text-justify: inter-word; line-height: 1.45; }
+    .section-title { text-align: center; letter-spacing: -0.01em; line-height: 1.25; }
+    .section-desc { text-align: center; line-height: 1.45; }
     input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
-
-    /* Fondo de flota / aeropuerto en pantalla de inicio */
-    .airport-fleet-bg {
-      background-color: #0b1324;
-      background-image:
-        linear-gradient(135deg, rgba(11, 19, 36, 0.88) 0%, rgba(15, 23, 42, 0.78) 55%, rgba(30, 58, 138, 0.72) 100%),
-        url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=80");
-      background-size: cover;
-      background-position: center;
-    }
 
     @media print {
       aside, header, .no-print, #login-screen { display: none !important; }
@@ -42,38 +32,156 @@
   <!-- =====================================================================
        PANTALLA 0: INICIO SOLO CON LOGIN Y FONDO FLOTA AEROPUERTO
        ===================================================================== -->
-  <section id="login-screen" class="airport-fleet-bg min-h-screen w-full flex items-center justify-center p-4 sm:p-6">
-    <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl border border-white/20 shadow-2xl p-7 sm:p-8 space-y-6">
-      <div class="space-y-2">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold tracking-wide">
-          <span>RUTA CONTROL</span>
-          <span class="text-blue-400">FLOTA</span>
+  <section id="login-screen" class="relative min-h-screen w-full flex items-center justify-center p-4 sm:p-6 overflow-hidden bg-slate-950">
+    <!-- Escena de Fondo: Flota de Autos y Camionetas en Aeropuerto -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full object-cover">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#071124" />
+            <stop offset="60%" stop-color="#0f2342" />
+            <stop offset="100%" stop-color="#17345e" />
+          </linearGradient>
+          <linearGradient id="tarmacGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#111827" />
+            <stop offset="100%" stop-color="#060913" />
+          </linearGradient>
+          <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.25" />
+          </linearGradient>
+        </defs>
+
+        <!-- Cielo nocturno/amanecer de aeropuerto -->
+        <rect width="1600" height="900" fill="url(#skyGrad)" />
+
+        <!-- Avión aproximándose en el horizonte -->
+        <g transform="translate(1160, 225) rotate(-8)" opacity="0.42" fill="#e2e8f0">
+          <ellipse cx="0" cy="0" rx="85" ry="11" />
+          <polygon points="-15,-5 22,-42 36,-42 8,-3" />
+          <polygon points="-15,4 20,28 32,28 8,4" />
+          <polygon points="-78,-4 -98,-26 -86,-26 -64,-4" />
+        </g>
+
+        <!-- Edificio Terminal Aeropuerto -->
+        <g transform="translate(90, 250)" opacity="0.55">
+          <rect x="0" y="65" width="1420" height="175" rx="6" fill="#0f172a" stroke="#334155" stroke-width="2" />
+          <!-- Vidriado panorámico terminal -->
+          <rect x="35" y="95" width="1350" height="82" rx="4" fill="url(#glassGrad)" stroke="#475569" stroke-width="1.5" />
+          <!-- Pilares -->
+          <g fill="#1e293b">
+            <rect x="110" y="95" width="10" height="82" />
+            <rect x="270" y="95" width="10" height="82" />
+            <rect x="430" y="95" width="10" height="82" />
+            <rect x="1160" y="95" width="10" height="82" />
+            <rect x="1320" y="95" width="10" height="82" />
+          </g>
+          <!-- Letrero AEROPUERTO -->
+          <rect x="615" y="34" width="190" height="28" rx="6" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5" />
+          <text x="710" y="53" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="800" letter-spacing="3">AEROPUERTO</text>
+        </g>
+
+        <!-- Plataforma / Calzada de Flota -->
+        <rect y="485" width="1600" height="415" fill="url(#tarmacGrad)" />
+        <line x1="0" y1="485" x2="1600" y2="485" stroke="#38bdf8" stroke-width="2" opacity="0.45" />
+        <!-- Líneas viales -->
+        <line x1="0" y1="620" x2="1600" y2="620" stroke="#facc15" stroke-width="3" stroke-dasharray="28 22" opacity="0.35" />
+        <line x1="0" y1="770" x2="1600" y2="770" stroke="#94a3b8" stroke-width="2" stroke-dasharray="36 28" opacity="0.25" />
+
+        <!-- Camioneta / SUV 1 (Izquierda) -->
+        <g transform="translate(115, 515)" opacity="0.82">
+          <ellipse cx="145" cy="118" rx="135" ry="12" fill="#000" opacity="0.55" />
+          <path d="M22,95 L28,62 L76,54 L112,20 L215,20 L248,56 L276,62 L282,95 Z" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
+          <path d="M118,27 L162,27 L162,55 L92,55 Z" fill="#0ea5e9" opacity="0.45" />
+          <path d="M170,27 L210,27 L234,55 L170,55 Z" fill="#0ea5e9" opacity="0.45" />
+          <!-- Faros -->
+          <rect x="266" y="68" width="14" height="8" rx="2" fill="#fde047" />
+          <!-- Ruedas -->
+          <circle cx="76" cy="98" r="22" fill="#090d16" stroke="#94a3b8" stroke-width="3" />
+          <circle cx="76" cy="98" r="9" fill="#475569" />
+          <circle cx="228" cy="98" r="22" fill="#090d16" stroke="#94a3b8" stroke-width="3" />
+          <circle cx="228" cy="98" r="9" fill="#475569" />
+        </g>
+
+        <!-- Auto Ejecutivo / Sedán 2 (Centro-Izquierda) -->
+        <g transform="translate(435, 650)" opacity="0.88">
+          <ellipse cx="140" cy="106" rx="130" ry="11" fill="#000" opacity="0.55" />
+          <path d="M18,86 L24,62 L85,54 L125,26 L205,26 L244,56 L272,64 L276,86 Z" fill="#172554" stroke="#93c5fd" stroke-width="2" />
+          <path d="M130,32 L166,32 L166,54 L102,54 Z" fill="#38bdf8" opacity="0.4" />
+          <path d="M174,32 L202,32 L226,54 L174,54 Z" fill="#38bdf8" opacity="0.4" />
+          <rect x="260" y="68" width="14" height="7" rx="2" fill="#fef08a" />
+          <circle cx="72" cy="88" r="20" fill="#090d16" stroke="#94a3b8" stroke-width="3" />
+          <circle cx="72" cy="88" r="8" fill="#64748b" />
+          <circle cx="222" cy="88" r="20" fill="#090d16" stroke="#94a3b8" stroke-width="3" />
+          <circle cx="222" cy="88" r="8" fill="#64748b" />
+        </g>
+
+        <!-- Camioneta / SUV 3 (Derecha) -->
+        <g transform="translate(1155, 520)" opacity="0.82">
+          <ellipse cx="145" cy="118" rx="135" ry="12" fill="#000" opacity="0.55" />
+          <path d="M22,95 L28,62 L76,54 L112,20 L215,20 L248,56 L276,62 L282,95 Z" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
+          <path d="M118,27 L162,27 L162,55 L92,55 Z" fill="#0ea5e9" opacity="0.45" />
+          <path d="M170,27 L210,27 L234,55 L170,55 Z" fill="#0ea5e9" opacity="0.45" />
+          <rect x="14" y="68" width="12" height="8" rx="2" fill="#f87171" />
+          <circle cx="76" cy="98" r="22" fill="#090d16" stroke="#94a3b8" stroke-width="3" />
+          <circle cx="76" cy="98" r="9" fill="#475569" />
+          <circle cx="228" cy="98" r="22" fill="#090d16" stroke="#94a3b8" stroke-width="3" />
+          <circle cx="228" cy="98" r="9" fill="#475569" />
+        </g>
+
+        <!-- Auto 4 (Inferior Derecha) -->
+        <g transform="translate(1060, 665)" opacity="0.85">
+          <ellipse cx="135" cy="104" rx="125" ry="10" fill="#000" opacity="0.55" />
+          <path d="M16,84 L22,60 L82,52 L120,25 L198,25 L236,55 L264,62 L268,84 Z" fill="#0f172a" stroke="#60a5fa" stroke-width="2" />
+          <rect x="8" y="66" width="12" height="7" rx="2" fill="#f87171" />
+          <circle cx="68" cy="86" r="19" fill="#090d16" stroke="#94a3b8" stroke-width="3" />
+          <circle cx="214" cy="86" r="19" fill="#090d16" stroke="#94a3b8" stroke-width="3" />
+        </g>
+      </svg>
+      <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/45 to-slate-950/65"></div>
+    </div>
+
+    <!-- Tarjeta Única de Login -->
+    <div class="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl border border-white/30 shadow-2xl p-7 sm:p-8 space-y-6">
+      <div class="flex flex-col items-center space-y-2.5">
+        <!-- Logo SVG de la App -->
+        <div class="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-slate-900 text-white shadow-md">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#2563eb" />
+            <path d="M7 20L10.5 13H21.5L25 20V23.5H7V20Z" fill="#ffffff" />
+            <path d="M11.5 14.5H20.5L22.2 18H9.8L11.5 14.5Z" fill="#1e3a8a" />
+            <circle cx="10.5" cy="23.5" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1.2" />
+            <circle cx="21.5" cy="23.5" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1.2" />
+            <path d="M16 5.5L18.5 9.5H13.5L16 5.5Z" fill="#93c5fd" />
+          </svg>
+          <span class="text-sm font-black tracking-wider">RUTA CONTROL</span>
         </div>
+
         <h1 class="section-title text-2xl font-extrabold text-slate-900">Iniciar Sesión</h1>
-        <p class="section-desc text-xs text-slate-500">
-          Acceso para administración de flota y liquidaciones de transporte aeropuerto.
+        <p class="section-desc text-xs text-slate-500 max-w-xs">
+          Gestión de flota aeropuerto, leasing, rendimiento por kilómetro y liquidaciones.
         </p>
       </div>
 
       <form onsubmit="handleLoginSubmit(event)" class="space-y-4 text-xs">
         <div>
           <label for="login-email" class="block font-bold text-slate-700 mb-1">Correo electrónico</label>
-          <input type="email" id="login-email" autocomplete="email" placeholder="usuario@flota.cl"
+          <input type="email" id="login-email" required autocomplete="email" placeholder="usuario@flota.cl"
             class="h-10 w-full border border-slate-300 rounded-xl px-3.5 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
         </div>
 
         <div>
           <label for="login-password" class="block font-bold text-slate-700 mb-1">Contraseña</label>
-          <input type="password" id="login-password" autocomplete="current-password" placeholder="••••••••"
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••"
             class="h-10 w-full border border-slate-300 rounded-xl px-3.5 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
         </div>
 
         <div>
-          <label for="login-role" class="block font-bold text-slate-700 mb-1">Perfil de acceso (pruebas)</label>
+          <label for="login-role" class="block font-bold text-slate-700 mb-1">Tipo de acceso</label>
           <select id="login-role" onchange="syncLoginRolePreset()"
             class="h-10 w-full border border-slate-300 rounded-xl px-3 bg-slate-50 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
-            <option value="empresa">Empresa / Flota (Solo móviles y operación)</option>
-            <option value="admin">Administrador de la App (Panel global y usuarios)</option>
+            <option value="empresa">Empresa / Flota</option>
+            <option value="admin">Administrador de la App</option>
           </select>
         </div>
 
@@ -85,20 +193,14 @@
 
         <button type="submit"
           class="h-11 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition">
-          Entrar
+          Ingresar
         </button>
 
-        <button type="button" onclick="enterQuickTest()"
-          class="h-10 w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl border border-slate-200 transition">
-          Acceso rápido de prueba
-        </button>
-
-        <p id="login-feedback" class="text-xs font-medium text-slate-600 min-h-[1rem]"></p>
+        <p id="login-feedback" class="text-xs font-medium text-center text-rose-600 min-h-[1rem]"></p>
       </form>
 
-      <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-slate-500">
-        <span id="login-cloud-status">Nube: conectando...</span>
-        <span>Flota & Aeropuerto</span>
+      <div class="pt-3 border-t border-slate-200/80 flex items-center justify-center text-[11px] text-slate-500">
+        <span id="login-cloud-status">Conexión nube: preparando...</span>
       </div>
     </div>
   </section>
@@ -108,7 +210,6 @@
        ===================================================================== -->
   <div id="app-shell" class="hidden min-h-screen flex">
 
-    <!-- Overlay móvil para sidebar -->
     <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)"
       class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
 
@@ -116,15 +217,21 @@
     <aside id="sidebar"
       class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 no-print shrink-0">
       <div class="p-4 space-y-5 overflow-y-auto">
-        <!-- Marca en Sidebar -->
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-wide">
+          <div class="w-full flex flex-col items-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold tracking-wide">
+              <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <rect width="32" height="32" rx="8" fill="#2563eb" />
+                <path d="M7 20L10.5 13H21.5L25 20V23.5H7V20Z" fill="#ffffff" />
+                <path d="M11.5 14.5H20.5L22.2 18H9.8L11.5 14.5Z" fill="#1e3a8a" />
+                <circle cx="10.5" cy="23.5" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1.2" />
+                <circle cx="21.5" cy="23.5" r="2.2" fill="#0f172a" stroke="#ffffff" stroke-width="1.2" />
+              </svg>
               <span>RUTA CONTROL</span>
             </div>
-            <p id="sidebar-company-name" class="text-xs font-bold text-slate-800 mt-2 truncate">SUV TRANSFER SpA</p>
+            <p id="sidebar-company-name" class="text-xs font-bold text-slate-800 mt-2 text-center truncate w-full">SUV TRANSFER SpA</p>
             <span id="sidebar-role-badge"
-              class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+              class="inline-block mt-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">
               Perfil Empresa
             </span>
           </div>
@@ -132,9 +239,8 @@
             class="lg:hidden text-slate-400 hover:text-slate-700 text-sm px-2 py-1">✕</button>
         </div>
 
-        <!-- Menú de Navegación -->
         <nav class="space-y-1 text-xs">
-          <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Operación</p>
+          <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 text-center mb-1.5">Menú</p>
           <button id="nav-page-1" type="button" onclick="switchPage(1)"
             class="nav-item-active w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition">
             <span>📂</span><span>Flota y Móviles</span>
@@ -148,9 +254,8 @@
             <span>🚕</span><span>Carreras CSV</span>
           </button>
 
-          <!-- Visible solo para Administrador de la App -->
           <div id="admin-nav-group" class="hidden pt-3 mt-3 border-t border-slate-100 space-y-1">
-            <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-indigo-500 mb-1.5">Administración App</p>
+            <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-indigo-500 text-center mb-1.5">Administración</p>
             <button id="nav-page-admin" type="button" onclick="switchPage('admin')"
               class="nav-item-inactive w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition">
               <span>⚙️</span><span>Panel Admin</span>
@@ -158,7 +263,7 @@
           </div>
         </nav>
 
-        <!-- Selector y Alta Rápida de Móviles (Visible para Empresa y Admin) -->
+        <!-- Selector y Alta de Móviles -->
         <div class="pt-3 border-t border-slate-100 space-y-2.5 text-xs">
           <div class="flex items-center justify-between">
             <label for="driver-select" class="font-bold text-slate-700">Móvil activo</label>
@@ -168,7 +273,7 @@
             class="h-9 w-full border border-slate-300 rounded-xl px-2.5 text-xs font-bold bg-slate-50 text-slate-900"></select>
 
           <div class="space-y-1.5 pt-1">
-            <label for="new-driver-name" class="block font-semibold text-slate-600">Agregar móvil a la empresa</label>
+            <label for="new-driver-name" class="block font-semibold text-slate-600">Agregar móvil</label>
             <div class="flex gap-1.5">
               <input type="text" id="new-driver-name" placeholder="Ej: Móvil 02 / Patente"
                 class="h-9 flex-1 min-w-0 border border-slate-300 rounded-xl px-2.5 text-xs bg-slate-50" />
@@ -181,7 +286,6 @@
         </div>
       </div>
 
-      <!-- Pie de Sidebar: Estado Nube y Salir -->
       <div class="p-4 border-t border-slate-100 space-y-2.5 text-xs bg-slate-50/60">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
@@ -202,20 +306,20 @@
     <!-- Columna Principal -->
     <div class="flex-1 flex flex-col min-w-0">
 
-      <!-- Barra Superior Compacta -->
+      <!-- Barra Superior con Título Centrado -->
       <header class="bg-white border-b border-slate-200 sticky top-0 z-20 h-14 px-4 sm:px-6 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <button type="button" onclick="toggleMobileSidebar(true)"
-            class="lg:hidden h-9 w-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50">
-            ☰
-          </button>
-          <div class="min-w-0">
-            <h2 id="topbar-page-title" class="section-title text-sm font-extrabold text-slate-900 truncate">Flota y Móviles</h2>
-            <p id="topbar-session-info" class="text-[11px] text-slate-500 truncate">SUV TRANSFER SpA</p>
-          </div>
+        <button type="button" onclick="toggleMobileSidebar(true)"
+          class="lg:hidden h-9 w-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 shrink-0">
+          ☰
+        </button>
+        <div class="hidden lg:block w-9 shrink-0"></div>
+
+        <div class="flex-1 min-w-0 text-center">
+          <h2 id="topbar-page-title" class="section-title text-sm font-extrabold text-slate-900 truncate">Flota y Móviles</h2>
+          <p id="topbar-session-info" class="text-[11px] text-slate-500 truncate">SUV TRANSFER SpA</p>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0 no-print">
+        <div class="flex items-center gap-1.5 shrink-0 no-print">
           <label for="filter-year-p1" class="text-xs font-bold text-slate-600 hidden sm:inline">Año:</label>
           <select id="filter-year-p1" onchange="renderHistory()"
             class="h-8 border border-slate-300 rounded-lg px-2 text-xs font-bold bg-slate-50">
@@ -230,7 +334,7 @@
         <div id="alerts-panel" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm no-print">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
-              <h3 class="section-title text-xs font-extrabold uppercase tracking-wider text-slate-700">Alertas Preventivas</h3>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Alertas Preventivas</h3>
               <span id="alerts-count-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 alertas</span>
             </div>
             <button type="button" id="toggle-alerts-btn" onclick="toggleAlertsVisibility()"
@@ -248,14 +352,13 @@
              ================================================================= -->
         <section id="page-1" class="space-y-6">
 
-          <!-- Resumen Consolidado de Móviles de la Empresa -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h2 class="section-title text-sm font-extrabold text-slate-900">Móviles de la Empresa</h2>
-                <p class="section-desc text-xs text-slate-500 mt-0.5">Selecciona cualquier móvil para editar sus valores fijos de leasing, su rendimiento por kilómetro o revisar su historial.</p>
-              </div>
-              <span id="fleet-count-badge" class="text-xs bg-blue-50 text-blue-800 font-bold px-3 py-1 rounded-full shrink-0">1 móvil</span>
+            <div class="space-y-1">
+              <h2 class="section-title text-sm font-extrabold text-slate-900">Móviles de la Empresa</h2>
+              <p class="section-desc text-xs text-slate-500">Selecciona un vehículo para revisar sus valores fijos, rendimiento por kilómetro o historial mensual.</p>
+            </div>
+            <div class="flex justify-center">
+              <span id="fleet-count-badge" class="text-xs bg-blue-50 text-blue-800 font-bold px-3 py-1 rounded-full">1 móvil</span>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
@@ -274,24 +377,23 @@
             </div>
           </div>
 
-          <!-- KPIs del Móvil Activo -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center">
               <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Neto Acumulado</p>
               <p id="kpi-total-neto" class="text-2xl font-extrabold text-slate-900 mt-1">$0</p>
               <p id="kpi-meses-count" class="text-xs text-slate-500 mt-1">0 meses</p>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center">
               <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Variable (Comb. + TAG)</p>
               <p id="kpi-total-var" class="text-2xl font-extrabold text-amber-600 mt-1">$0</p>
               <p id="kpi-prom-var-clp" class="text-xs text-slate-500 mt-1">Prom.: $0</p>
             </div>
-            <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 rounded-2xl shadow-sm">
+            <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 rounded-2xl shadow-sm text-center">
               <p class="text-[11px] font-bold uppercase tracking-wider text-blue-100">Costo Comb. Est. / KM</p>
               <p id="kpi-km-cost" class="text-2xl font-extrabold mt-1">$0 / km</p>
               <p id="kpi-km-trips-est" class="text-xs text-blue-100 mt-1">Recorrido est.: 0 km</p>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center">
               <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fijos Base Mensuales</p>
               <p id="kpi-fijos-mensual" class="text-2xl font-extrabold text-slate-900 mt-1">$948.370</p>
               <p class="text-xs text-emerald-600 font-semibold mt-1">Configurable por móvil</p>
@@ -299,17 +401,12 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Columna Izquierda: Valores Fijos + Rendimiento por KM + Carga PDF -->
             <div class="lg:col-span-5 space-y-6">
 
-              <!-- 1. Valores Fijos Independientes por Móvil -->
               <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <div>
-                    <h2 class="section-title text-sm font-extrabold text-slate-900">1. Valores Fijos del Móvil</h2>
-                    <p class="section-desc text-xs text-slate-500 mt-0.5">Cada vehículo puede tener distinto leasing, seguro o mantención.</p>
-                  </div>
-                  <span class="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-semibold shrink-0">Por móvil</span>
+                <div class="space-y-1">
+                  <h2 class="section-title text-sm font-extrabold text-slate-900">1. Valores Fijos del Móvil</h2>
+                  <p class="section-desc text-xs text-slate-500">Ajusta leasing, seguro, tarjeta y mantención para este vehículo.</p>
                 </div>
                 <div class="grid grid-cols-2 gap-3 text-xs">
                   <div>
@@ -339,16 +436,11 @@
                 </div>
               </div>
 
-              <!-- 2. Estimación de Rendimiento por KM -->
               <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <div>
-                    <h2 class="section-title text-sm font-extrabold text-slate-900">2. Rendimiento Estimado por KM</h2>
-                    <p class="section-desc text-xs text-slate-500 mt-0.5">Calcula costo de combustible por km, km estimados según gasto y margen neto por km.</p>
-                  </div>
-                  <span class="text-[11px] bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full font-semibold shrink-0">KM</span>
+                <div class="space-y-1">
+                  <h2 class="section-title text-sm font-extrabold text-slate-900">2. Rendimiento Estimado por KM</h2>
+                  <p class="section-desc text-xs text-slate-500">Estima costo por km, km mensuales según gasto en combustible y margen neto por km.</p>
                 </div>
-
                 <div class="grid grid-cols-2 gap-3 text-xs">
                   <div>
                     <label for="km-rendimiento" class="block font-medium text-slate-600 mb-1">Rendimiento (km / L)</label>
@@ -361,7 +453,7 @@
                       class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
                   </div>
                   <div class="col-span-2">
-                    <label for="km-mes-ref" class="block font-medium text-slate-600 mb-1">KM Mensuales de Referencia (opcional)</label>
+                    <label for="km-mes-ref" class="block font-medium text-slate-600 mb-1">KM Mensuales de Referencia</label>
                     <input type="number" step="100" id="km-mes-ref" value="5500" oninput="updateKmPerformance(true)"
                       class="h-9 w-full border border-slate-300 rounded-lg px-2.5 font-semibold" />
                   </div>
@@ -373,11 +465,11 @@
                     <span id="km-out-costo" class="font-extrabold text-amber-700">$91 / km</span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-slate-600">KM estimados prom. mes (según comb.):</span>
+                    <span class="text-slate-600">KM estimados prom. mes:</span>
                     <span id="km-out-est-mes" class="font-bold text-slate-900">0 km</span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-slate-600">Ingreso neto prom. / km (ref. km/mes):</span>
+                    <span class="text-slate-600">Ingreso neto prom. / km:</span>
                     <span id="km-out-ingreso" class="font-bold text-blue-700">$0 / km</span>
                   </div>
                   <div class="flex justify-between pt-1.5 border-t border-slate-200">
@@ -387,23 +479,16 @@
                 </div>
               </div>
 
-              <!-- 3. Carga PDF o Registro Mensual -->
               <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                  <div>
-                    <h2 class="section-title text-sm font-extrabold text-slate-900">3. Cargar PDF o Mes</h2>
-                    <p class="section-desc text-xs text-slate-500 mt-0.5">Sube el PDF de liquidación o registra un período manualmente.</p>
-                  </div>
-                  <button type="button" onclick="resetDemoData()"
-                    class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">
-                    Reset
-                  </button>
+                <div class="space-y-1">
+                  <h2 class="section-title text-sm font-extrabold text-slate-900">3. Cargar PDF o Mes</h2>
+                  <p class="section-desc text-xs text-slate-500">Sube la liquidación en PDF para autodetectar montos o ingrésalos manualmente.</p>
                 </div>
 
                 <div id="drop-zone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-4 text-center cursor-pointer hover:bg-blue-50 transition">
                   <input type="file" id="pdf-input" accept=".pdf,application/pdf" class="hidden" onchange="handlePdfUpload(event)" />
                   <p class="text-xs font-bold text-blue-800">📄 Subir PDF de liquidación</p>
-                  <p class="text-[11px] text-slate-500 mt-1">Autodetecta neto, combustible, TAG, leasing y anticipos</p>
+                  <p class="text-[11px] text-slate-500 mt-1">Detecta neto, combustible, TAG, leasing y anticipos</p>
                   <p id="pdf-status" class="text-xs font-semibold text-emerald-700 mt-1 hidden"></p>
                 </div>
 
@@ -434,30 +519,33 @@
                   </div>
                 </div>
 
-                <button type="button" onclick="addMonthlyRecord()"
-                  class="h-10 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition shadow-sm">
-                  + Guardar Mes
-                </button>
+                <div class="flex gap-2">
+                  <button type="button" onclick="addMonthlyRecord()"
+                    class="h-10 flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition shadow-sm">
+                    + Guardar Mes
+                  </button>
+                  <button type="button" onclick="resetDemoData()"
+                    class="h-10 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">
+                    Reset
+                  </button>
+                </div>
               </div>
             </div>
 
-            <!-- Columna Derecha: Historial y Gráfico -->
             <div class="lg:col-span-7 space-y-6">
               <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                  <div>
-                    <h2 class="section-title text-sm font-extrabold text-slate-900">Historial Cronológico</h2>
-                    <p class="section-desc text-xs text-slate-500 mt-0.5">Producción neta, costos variables y fijos del móvil seleccionado.</p>
-                  </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <input type="file" id="import-history-csv-input" accept=".csv,text/csv" class="hidden" onchange="handleImportHistoryCSV(event)" />
-                    <button type="button" onclick="document.getElementById('import-history-csv-input').click()"
-                      class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">⬆ CSV</button>
-                    <button type="button" onclick="exportHistoryCSV()"
-                      class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">⬇ CSV</button>
-                  </div>
+                <div class="space-y-1 mb-3">
+                  <h2 class="section-title text-sm font-extrabold text-slate-900">Historial Cronológico</h2>
+                  <p class="section-desc text-xs text-slate-500">Producción neta, costos variables y fijos del móvil seleccionado.</p>
                 </div>
-                <p id="history-csv-feedback" class="text-xs font-semibold text-emerald-700 mb-2 hidden"></p>
+                <div class="flex justify-center gap-2 mb-3 shrink-0">
+                  <input type="file" id="import-history-csv-input" accept=".csv,text/csv" class="hidden" onchange="handleImportHistoryCSV(event)" />
+                  <button type="button" onclick="document.getElementById('import-history-csv-input').click()"
+                    class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">⬆ CSV</button>
+                  <button type="button" onclick="exportHistoryCSV()"
+                    class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">⬇ CSV</button>
+                </div>
+                <p id="history-csv-feedback" class="text-xs font-semibold text-emerald-700 text-center mb-2 hidden"></p>
                 <div class="overflow-x-auto">
                   <table class="w-full text-left border-collapse text-xs">
                     <thead>
@@ -478,12 +566,9 @@
               </div>
 
               <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="flex items-center justify-between mb-2">
-                  <div>
-                    <h3 class="section-title text-sm font-extrabold text-slate-800">Evolución Mensual: Neto vs. Variable</h3>
-                    <p class="section-desc text-xs text-slate-500 mt-0.5">Comparativa visual entre ingresos netos y costos variables directos.</p>
-                  </div>
-                  <span class="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-bold shrink-0">Cronológico</span>
+                <div class="space-y-1 mb-2">
+                  <h3 class="section-title text-sm font-extrabold text-slate-800">Evolución Mensual: Neto vs. Variable</h3>
+                  <p class="section-desc text-xs text-slate-500">Comparativa visual entre ingresos netos y costos variables directos.</p>
                 </div>
                 <div id="history-chart-container" class="w-full overflow-x-auto"></div>
               </div>
@@ -496,16 +581,14 @@
              ================================================================= -->
         <section id="page-2" class="hidden space-y-6">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm no-print">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-              <div>
-                <h2 class="section-title text-sm font-extrabold text-slate-900">Tramos de Comisión y Costos</h2>
-                <p class="section-desc text-xs text-slate-500 mt-0.5">Configura metas de producción neta y porcentajes para el móvil activo.</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button type="button" onclick="applyPresetRules('estandar')" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold">Base ($3,75M/$4,5M)</button>
-                <button type="button" onclick="applyPresetRules('34m')" class="h-9 px-3 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold">Desde $3,4M</button>
-                <button type="button" onclick="useHistoricalAvgVar()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Var. Prom. (<span id="btn-avg-pct">36,9%</span>)</button>
-              </div>
+            <div class="space-y-1 pb-4 border-b border-slate-100">
+              <h2 class="section-title text-sm font-extrabold text-slate-900">Tramos de Comisión y Costos</h2>
+              <p class="section-desc text-xs text-slate-500">Configura metas de producción neta y porcentajes para el móvil activo.</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 mt-3">
+              <button type="button" onclick="applyPresetRules('estandar')" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold">Base ($3,75M/$4,5M)</button>
+              <button type="button" onclick="applyPresetRules('34m')" class="h-9 px-3 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold">Desde $3,4M</button>
+              <button type="button" onclick="useHistoricalAvgVar()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Var. Prom. (<span id="btn-avg-pct">36,9%</span>)</button>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4 text-xs">
@@ -519,31 +602,29 @@
           </div>
 
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 id="sim-driver-title" class="section-title text-sm font-extrabold text-slate-900">Liquidación del Conductor</h3>
-                <p class="section-desc text-xs text-slate-500 mt-0.5">Comisión líquida descontando anticipos y utilidad estimada del dueño.</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 text-xs no-print shrink-0">
-                <select id="select-month-sim" onchange="loadMonthIntoSim()" class="h-9 border border-slate-300 rounded-lg px-2.5 bg-white font-medium"></select>
-                <button type="button" onclick="window.print()" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold">🖨 Imprimir</button>
-              </div>
+            <div class="space-y-1">
+              <h3 id="sim-driver-title" class="section-title text-sm font-extrabold text-slate-900">Liquidación del Conductor</h3>
+              <p class="section-desc text-xs text-slate-500">Comisión líquida descontando anticipos y utilidad estimada del dueño.</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 text-xs no-print">
+              <select id="select-month-sim" onchange="loadMonthIntoSim()" class="h-9 border border-slate-300 rounded-lg px-2.5 bg-white font-medium"></select>
+              <button type="button" onclick="window.print()" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold">🖨 Imprimir</button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end text-xs">
               <div><label class="block font-medium text-slate-600 mb-1">Neto App ($)</label><input type="number" id="sim-neto" value="3888822" oninput="updateSingleSim()" class="h-10 w-full border border-slate-300 rounded-lg px-3 font-bold text-slate-900" /></div>
               <div><label class="block font-medium text-slate-600 mb-1">Anticipos ($)</label><input type="number" id="sim-anticipo" value="56005" oninput="updateSingleSim()" class="h-10 w-full border border-slate-300 rounded-lg px-3 font-semibold text-slate-700" /></div>
-              <div class="bg-blue-50 p-3 rounded-xl border border-blue-200">
+              <div class="bg-blue-50 p-3 rounded-xl border border-blue-200 text-center">
                 <p class="text-blue-700 font-semibold">Comisión (<span id="sim-pct-applied">30,7%</span>)</p>
                 <p id="sim-comision" class="text-base font-extrabold text-blue-900 mt-0.5">$1.193.868</p>
                 <p class="text-[11px] text-blue-800 mt-0.5">Transferir: <strong id="sim-transferir">$1.137.863</strong></p>
               </div>
-              <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+              <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-center">
                 <p class="text-amber-800 font-semibold">Fijos + Variable</p>
                 <p id="sim-gastos-totales" class="text-base font-extrabold text-amber-900 mt-0.5">$2.383.247</p>
                 <p id="sim-gastos-detalle" class="text-[11px] text-amber-800 mt-0.5">Fijos + Var.</p>
               </div>
-              <div id="sim-util-box" class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+              <div id="sim-util-box" class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-center">
                 <p class="text-emerald-800 font-semibold">Utilidad Dueño</p>
                 <p id="sim-utilidad" class="text-base font-extrabold text-emerald-900 mt-0.5">$311.707</p>
                 <p id="sim-be-info" class="text-[11px] text-emerald-700 mt-0.5">Equilibrio: $0</p>
@@ -552,12 +633,12 @@
           </div>
 
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm no-print">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-              <div>
-                <h3 class="section-title text-sm font-extrabold text-slate-900">Tabla de Escala ($2,4M – $5,6M)</h3>
-                <p class="section-desc text-xs text-slate-500 mt-0.5">Fijos: <strong id="lbl-tabla-fijos">$948.370</strong> • Variable: <strong id="lbl-tabla-var">36,9%</strong></p>
-              </div>
-              <button type="button" onclick="exportTableCSV()" class="h-9 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shrink-0">⬇ CSV</button>
+            <div class="space-y-1 mb-3">
+              <h3 class="section-title text-sm font-extrabold text-slate-900">Tabla de Escala ($2,4M – $5,6M)</h3>
+              <p class="section-desc text-xs text-slate-500">Fijos: <strong id="lbl-tabla-fijos">$948.370</strong> • Variable: <strong id="lbl-tabla-var">36,9%</strong></p>
+            </div>
+            <div class="flex justify-center mb-3">
+              <button type="button" onclick="exportTableCSV()" class="h-9 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">⬇ CSV</button>
             </div>
             <div class="overflow-x-auto max-h-[520px] overflow-y-auto border border-slate-200 rounded-xl">
               <table class="w-full text-left border-collapse text-xs">
@@ -583,15 +664,13 @@
              ================================================================= -->
         <section id="page-3" class="hidden space-y-6">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-              <div>
-                <h2 class="section-title text-sm font-extrabold text-slate-900">Auditoría de Carreras (CSV)</h2>
-                <p class="section-desc text-xs text-slate-500 mt-0.5">Filtra por sentido, método de pago y franja horaria.</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="sendTripTotalToCalc()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Liquidar</button>
-                <button type="button" onclick="clearTripAnalysis()" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold">Limpiar</button>
-              </div>
+            <div class="space-y-1 pb-3 border-b border-slate-100">
+              <h2 class="section-title text-sm font-extrabold text-slate-900">Auditoría de Carreras (CSV)</h2>
+              <p class="section-desc text-xs text-slate-500">Filtra por sentido, método de pago y franja horaria.</p>
+            </div>
+            <div class="flex justify-center gap-2">
+              <button type="button" onclick="sendTripTotalToCalc()" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Liquidar</button>
+              <button type="button" onclick="clearTripAnalysis()" class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold">Limpiar</button>
             </div>
 
             <div id="csv-drop-zone" class="border-2 border-dashed border-emerald-300 bg-emerald-50/40 rounded-xl p-5 text-center cursor-pointer hover:bg-emerald-50 transition">
@@ -608,7 +687,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-center">
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Viajes</p><p id="trip-kpi-count" class="text-2xl font-extrabold text-slate-900 mt-1">0</p><p id="trip-kpi-rango" class="text-xs text-slate-500 mt-1">-</p></div>
             <div class="bg-blue-50 p-4 rounded-2xl border border-blue-200 shadow-sm"><p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Ganancia Total</p><p id="trip-kpi-total" class="text-2xl font-extrabold text-blue-900 mt-1">$0</p><p id="trip-kpi-base-add" class="text-xs text-blue-700 mt-1">Viajes: $0 | Adic.: $0</p></div>
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ticket Prom.</p><p id="trip-kpi-avg" class="text-2xl font-extrabold text-slate-900 mt-1">$0</p><p id="trip-kpi-median" class="text-xs text-slate-500 mt-1">Mediana: $0</p></div>
@@ -636,7 +715,8 @@
           </div>
 
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex items-center justify-between mb-3"><h3 class="section-title text-sm font-extrabold text-slate-900">Detalle de Carreras</h3><span id="trip-table-counter" class="text-xs text-slate-500">0</span></div>
+            <h3 class="section-title text-sm font-extrabold text-slate-900">Detalle de Carreras</h3>
+            <p id="trip-table-counter" class="text-xs text-center text-slate-500 mt-0.5 mb-3">0</p>
             <div class="overflow-x-auto max-h-72 overflow-y-auto border border-slate-200 rounded-xl"><table class="w-full text-left border-collapse text-xs"><thead class="sticky top-0 bg-slate-100 text-slate-700 border-b border-slate-200"><tr><th class="py-2 px-2.5 font-bold">Ticket</th><th class="py-2 px-2.5 font-bold">Inicio</th><th class="py-2 px-2.5 font-bold">Sentido</th><th class="py-2 px-2.5 font-bold">Pago</th><th class="py-2 px-2.5 font-bold text-right">Efectivo</th><th class="py-2 px-2.5 font-bold text-right">Adic.</th><th class="py-2 px-2.5 font-bold text-right">Ganancia</th></tr></thead><tbody id="trip-detail-tbody" class="divide-y divide-slate-100"></tbody></table></div>
           </div>
         </section>
@@ -646,9 +726,9 @@
              ================================================================= -->
         <section id="page-admin" class="hidden space-y-6">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div>
-              <h2 class="section-title text-sm font-extrabold text-slate-900">Alta de Usuarios y Empresas (Admin App)</h2>
-              <p class="section-desc text-xs text-slate-500 mt-0.5">Crea usuarios en Firebase y asigna su empresa para operar con sus propios móviles.</p>
+            <div class="space-y-1">
+              <h2 class="section-title text-sm font-extrabold text-slate-900">Alta de Usuarios y Empresas</h2>
+              <p class="section-desc text-xs text-slate-500">Crea cuentas en Firebase y asigna empresas para operar con sus móviles.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs items-end">
@@ -659,7 +739,7 @@
               <div><button type="button" onclick="adminCreateFirebaseUser()" class="h-9 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition">+ Crear Empresa</button></div>
             </div>
 
-            <p id="admin-feedback-msg" class="text-xs font-semibold text-slate-700 hidden"></p>
+            <p id="admin-feedback-msg" class="text-xs font-semibold text-center text-slate-700 hidden"></p>
 
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
               <table class="w-full text-left border-collapse text-xs">
@@ -723,7 +803,7 @@
       noviembre: 11, nov: 11, diciembre: 12, dic: 12
     };
 
-    let currentRole = 'empresa'; // 'empresa' | 'admin'
+    let currentRole = 'empresa';
     let currentTenant = 'suv_transfer_6326';
     let currentCompanyName = 'SUV TRANSFER SpA';
     let currentDriverId = 'movil_6326';
@@ -743,11 +823,11 @@
     }
 
     function getTenantStorageKey() {
-      return `rutacontrol_v3_${currentTenant}`;
+      return `rutacontrol_v4_${currentTenant}`;
     }
 
     function getTripsStorageKey() {
-      return `rutacontrol_trips_v3_${currentTenant}_${currentDriverId}`;
+      return `rutacontrol_trips_v4_${currentTenant}_${currentDriverId}`;
     }
 
     function createDefaultDriversMap() {
@@ -813,8 +893,8 @@
       if (badge) {
         badge.textContent = isAdmin ? 'Administrador App' : 'Perfil Empresa';
         badge.className = isAdmin
-          ? 'inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800'
-          : 'inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700';
+          ? 'inline-block mt-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800'
+          : 'inline-block mt-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700';
       }
       const compSidebar = document.getElementById('sidebar-company-name');
       if (compSidebar) compSidebar.textContent = currentCompanyName || currentTenant;
@@ -835,27 +915,27 @@
       const tenantInp = (document.getElementById('login-tenant')?.value || '').trim();
       const fb = document.getElementById('login-feedback');
 
+      if (!email || !pass) {
+        if (fb) fb.textContent = 'Ingresa tu correo y contraseña.';
+        return;
+      }
+
       currentRole = role;
       currentTenant = tenantInp ? tenantInp.replace(/[^a-zA-Z0-9_-]/g, '_') : 'suv_transfer_6326';
+      if (fb) fb.textContent = '';
 
-      if (email && pass && firebaseAuth) {
-        if (fb) fb.textContent = 'Conectando...';
+      if (firebaseAuth) {
         try {
           const cred = await firebaseAuth.signInWithEmailAndPassword(email, pass);
           enterApp(cred?.user?.email || email);
           return;
         } catch (err) {
-          if (fb) fb.textContent = 'Acceso directo habilitado para pruebas.';
+          if (fb) fb.textContent = `No se pudo autenticar (${err.code || 'error'}).`;
+          return;
         }
       }
-      enterApp(email || '');
-    }
 
-    function enterQuickTest() {
-      currentRole = document.getElementById('login-role')?.value || 'empresa';
-      const tenantInp = (document.getElementById('login-tenant')?.value || '').trim();
-      currentTenant = tenantInp ? tenantInp.replace(/[^a-zA-Z0-9_-]/g, '_') : 'suv_transfer_6326';
-      enterApp('Prueba');
+      enterApp(email);
     }
 
     function enterApp(userLabel = '') {
@@ -866,7 +946,6 @@
       document.getElementById('login-screen')?.classList.add('hidden');
       document.getElementById('app-shell')?.classList.remove('hidden');
 
-      // Siempre carga solo la página 1 al entrar
       switchPage(1);
       renderAllViews();
       syncFromFirebase();
@@ -878,6 +957,8 @@
       }
       document.getElementById('app-shell')?.classList.add('hidden');
       document.getElementById('login-screen')?.classList.remove('hidden');
+      const passEl = document.getElementById('login-password');
+      if (passEl) passEl.value = '';
       const fb = document.getElementById('login-feedback');
       if (fb) fb.textContent = '';
     }
@@ -896,7 +977,6 @@
     }
 
     function switchPage(pageId) {
-      // Si no es admin e intenta ir a admin, redirige a página 1
       if (pageId === 'admin' && currentRole !== 'admin') pageId = 1;
 
       document.getElementById('page-1')?.classList.toggle('hidden', pageId !== 1);
@@ -1016,7 +1096,7 @@
       const loginSt = document.getElementById('login-cloud-status');
       if (dot) dot.className = connected ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0' : 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
       if (txt && msg) txt.textContent = msg;
-      if (loginSt && msg) loginSt.textContent = `Nube: ${msg}`;
+      if (loginSt && msg) loginSt.textContent = `Conexión nube: ${msg}`;
     }
 
     async function connectFirebase() {
@@ -1028,7 +1108,7 @@
         if (!firebase.apps.length) firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
         firestoreDb = firebase.firestore();
         firebaseAuth = firebase.auth ? firebase.auth() : null;
-        updateCloudBadge(true, 'Conectada');
+        updateCloudBadge(true, 'Lista');
       } catch (err) {
         firestoreDb = null;
         updateCloudBadge(false, 'Local');
@@ -1145,7 +1225,7 @@
           adminTenantsList.unshift(newEntry);
         }
 
-        try { localStorage.setItem('rutacontrol_admin_dir_v3', JSON.stringify(adminTenantsList)); } catch (e) {}
+        try { localStorage.setItem('rutacontrol_admin_dir_v4', JSON.stringify(adminTenantsList)); } catch (e) {}
         renderAdminDirectory();
 
         ['admin-new-email', 'admin-new-pass', 'admin-new-company', 'admin-new-tenant'].forEach(id => {
@@ -1163,7 +1243,7 @@
 
     async function loadAdminDirectory(silent = false) {
       try {
-        const raw = localStorage.getItem('rutacontrol_admin_dir_v3');
+        const raw = localStorage.getItem('rutacontrol_admin_dir_v4');
         if (raw) adminTenantsList = JSON.parse(raw) || [];
       } catch (e) {}
 
@@ -1172,7 +1252,7 @@
           const doc = await firestoreDb.collection(FIRESTORE_COLLECTION).doc(ADMIN_DIRECTORY_DOC).get();
           if (doc.exists && Array.isArray(doc.data()?.tenants)) {
             adminTenantsList = doc.data().tenants;
-            try { localStorage.setItem('rutacontrol_admin_dir_v3', JSON.stringify(adminTenantsList)); } catch (e) {}
+            try { localStorage.setItem('rutacontrol_admin_dir_v4', JSON.stringify(adminTenantsList)); } catch (e) {}
           }
         } catch (err) {}
       }
@@ -1462,7 +1542,7 @@
       const list = targetRecords || [];
       const count = list.length;
       if (!count) {
-        return { count: 0, totalNeto: 0, totalComb: 0, totalTag: 0, totalVar: 0, totalAnticipo: 0, totalFijos: 0, avgNeto: 0, avgComb: 0, avgTag: 0, avgVarClp: 0, avgVarPct: 36.9, avgCombPct: 21.1, avgTagPct: 15.8 };
+        return { count: 0, totalNeto: 0, totalComb: 0, totalTag: 0, totalVar: 0, totalAnticipo: 0, totalFijos: 0, avgNeto: 0, avgComb: 0, avgTag: 0, avgVarClp: 0, avgVarPct: 36.9 };
       }
       const totalNeto = list.reduce((a, r) => a + (Number(r.neto) || 0), 0);
       const totalComb = list.reduce((a, r) => a + (Number(r.comb) || 0), 0);
@@ -1473,9 +1553,7 @@
       return {
         count, totalNeto, totalComb, totalTag, totalVar, totalAnticipo, totalFijos,
         avgNeto: totalNeto / count, avgComb: totalComb / count, avgTag: totalTag / count, avgVarClp: totalVar / count,
-        avgVarPct: totalNeto > 0 ? (totalVar / totalNeto) * 100 : 0,
-        avgCombPct: totalNeto > 0 ? (totalComb / totalNeto) * 100 : 0,
-        avgTagPct: totalNeto > 0 ? (totalTag / totalNeto) * 100 : 0
+        avgVarPct: totalNeto > 0 ? (totalVar / totalNeto) * 100 : 0
       };
     }
 
@@ -1808,7 +1886,7 @@
       document.getElementById('sim-be-info').textContent = margenContrib > 0 ? `Equilibrio: ${fmtCLP(breakEven)}` : 'Margen negativo';
 
       const utilBox = document.getElementById('sim-util-box');
-      utilBox.className = utilidad < 0 ? 'bg-rose-50 p-3 rounded-xl border border-rose-200' : 'bg-emerald-50 p-3 rounded-xl border border-emerald-200';
+      utilBox.className = utilidad < 0 ? 'bg-rose-50 p-3 rounded-xl border border-rose-200 text-center' : 'bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-center';
       document.getElementById('sim-utilidad').className = utilidad < 0 ? 'text-base font-extrabold text-rose-800 mt-0.5' : 'text-base font-extrabold text-emerald-900 mt-0.5';
     }
 
@@ -1834,7 +1912,6 @@
       updateSingleSim();
     }
 
-    // Página 3: Carreras CSV
     const csvDropZone = document.getElementById('csv-drop-zone');
     csvDropZone.addEventListener('click', () => document.getElementById('csv-trip-input').click());
     csvDropZone.addEventListener('dragover', e => { e.preventDefault(); csvDropZone.classList.add('bg-emerald-100'); });
