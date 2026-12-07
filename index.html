@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ruta Control — Gestión Ejecutiva de Flota y Liquidaciones</title>
+  <!-- VERSION: RutaControl v4.1 | Estilo Visual y Colores Clásicos -->
+  <title>Ruta Control v4.1 — Gestión de Flotas y Liquidaciones</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -12,9 +13,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    .nav-btn-active { background-color: #0f172a; color: #ffffff; font-weight: 700; }
-    .nav-btn-inactive { color: #475569; }
-    .nav-btn-inactive:hover { background-color: #f1f5f9; color: #0f172a; }
+    .nav-active { background: #eff6ff; color: #1d4ed8; font-weight: 700; border-right: 3px solid #2563eb; }
+    .nav-inactive { color: #475569; }
+    .nav-inactive:hover { background: #f8fafc; color: #0f172a; }
     .diff-cell { position: relative; cursor: pointer; }
     .diff-popup {
       display: none;
@@ -28,222 +29,205 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
-  <!-- Mini Popup Flotante: Diferencia vs Mes Anterior (reemplaza columna desviaciones) -->
+  <!-- Mini Popup: Diferencia vs Mes Anterior -->
   <div id="diff-popup" class="diff-popup bg-slate-900 text-white text-xs rounded-xl shadow-xl border border-slate-700 px-3.5 py-2.5">
-    <div class="font-bold text-slate-200 mb-1" id="popup-title">Comparativa vs Mes Anterior</div>
+    <div class="font-bold text-blue-300 mb-1" id="popup-title">Comparativa vs Mes Anterior</div>
     <div id="popup-body" class="space-y-0.5 text-[11px]"></div>
   </div>
 
   <!-- =====================================================================
-       PANTALLA DE INICIO: SOLO LOGIN + LOGO SVG + FLOTA AEROPUERTO
+       PANTALLA DE INICIO: LOGIN + LOGO SVG + FLOTA AEROPUERTO
        ===================================================================== -->
   <div id="login-screen" class="min-h-screen relative flex items-center justify-center p-4 overflow-hidden bg-slate-900">
-    <!-- Escena de Avión, Autos y SUV de Flota frente a Terminal Aeroportuaria -->
-    <svg class="absolute inset-0 w-full h-full object-cover opacity-40" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <svg class="absolute inset-0 w-full h-full object-cover opacity-45" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="skyBg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0f172a" />
-          <stop offset="60%" stop-color="#1e293b" />
-          <stop offset="100%" stop-color="#334155" />
+        <linearGradient id="skyGradV41" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0b1324" />
+          <stop offset="55%" stop-color="#0f172a" />
+          <stop offset="100%" stop-color="#1e3a8a" />
         </linearGradient>
       </defs>
-      <rect width="1440" height="900" fill="url(#skyBg)" />
-      <!-- Avión en aproximación -->
+      <rect width="1440" height="900" fill="url(#skyGradV41)" />
+      <!-- Avión en escena -->
       <g transform="translate(920, 165) rotate(-7)">
-        <line x1="-380" y1="18" x2="220" y2="18" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="9 8" opacity="0.3" />
+        <line x1="-380" y1="18" x2="220" y2="18" stroke="#93c5fd" stroke-width="2" stroke-dasharray="9 8" opacity="0.35" />
         <path d="M-120,10 Q35,-4 210,7 Q235,10 242,17 Q230,25 202,26 L-116,24 Q-136,21 -140,15 Z" fill="#f8fafc" />
         <path d="M-116,12 L-148,-40 L-114,-40 L-88,11 Z" fill="#cbd5e1" />
         <polygon points="-20,18 55,18 12,64 -40,64" fill="#e2e8f0" />
       </g>
-      <!-- Terminal aeropuerto -->
-      <rect x="0" y="540" width="1440" height="360" fill="#0f172a" />
+      <!-- Terminal y flota en pista -->
+      <rect x="0" y="540" width="1440" height="360" fill="#0b1324" />
       <rect x="120" y="450" width="540" height="95" rx="6" fill="#1e293b" />
-      <rect x="140" y="470" width="500" height="20" rx="3" fill="#38bdf8" opacity="0.2" />
-      <line x1="0" y1="730" x2="1440" y2="730" stroke="#eab308" stroke-width="3" stroke-dasharray="32 24" opacity="0.55" />
-      <!-- Flota de autos y camionetas (SUV) en fila -->
+      <rect x="140" y="470" width="500" height="20" rx="3" fill="#38bdf8" opacity="0.22" />
+      <line x1="0" y1="730" x2="1440" y2="730" stroke="#60a5fa" stroke-width="3" stroke-dasharray="32 24" opacity="0.45" />
       <g transform="translate(220, 625)">
-        <!-- Sedán 1 -->
         <path d="M10,38 L22,16 L68,16 L84,38 L125,38 Q134,38 134,47 L134,58 L0,58 L0,47 Q0,38 10,38 Z" fill="#f8fafc" />
-        <circle cx="30" cy="60" r="11" fill="#0f172a" /><circle cx="104" cy="60" r="11" fill="#0f172a" />
-        <!-- SUV / Camioneta 2 -->
+        <circle cx="30" cy="60" r="11" fill="#0b1324" /><circle cx="104" cy="60" r="11" fill="#0b1324" />
         <g transform="translate(175, -14)">
-          <path d="M8,46 L18,12 L92,12 L106,36 L152,36 Q162,36 162,46 L162,72 L0,72 L0,54 Q0,46 8,46 Z" fill="#38bdf8" />
-          <circle cx="36" cy="74" r="12" fill="#0f172a" /><circle cx="128" cy="74" r="12" fill="#0f172a" />
+          <path d="M8,46 L18,12 L92,12 L106,36 L152,36 Q162,36 162,46 L162,72 L0,72 L0,54 Q0,46 8,46 Z" fill="#3b82f6" />
+          <circle cx="36" cy="74" r="12" fill="#0b1324" /><circle cx="128" cy="74" r="12" fill="#0b1324" />
         </g>
-        <!-- Sedán 3 -->
         <g transform="translate(380, 0)">
           <path d="M10,38 L22,16 L68,16 L84,38 L125,38 Q134,38 134,47 L134,58 L0,58 L0,47 Q0,38 10,38 Z" fill="#e2e8f0" />
-          <circle cx="30" cy="60" r="11" fill="#0f172a" /><circle cx="104" cy="60" r="11" fill="#0f172a" />
+          <circle cx="30" cy="60" r="11" fill="#0b1324" /><circle cx="104" cy="60" r="11" fill="#0b1324" />
         </g>
-        <!-- SUV / Camioneta 4 -->
         <g transform="translate(555, -14)">
           <path d="M8,46 L18,12 L92,12 L106,36 L152,36 Q162,36 162,46 L162,72 L0,72 L0,54 Q0,46 8,46 Z" fill="#f8fafc" />
-          <circle cx="36" cy="74" r="12" fill="#0f172a" /><circle cx="128" cy="74" r="12" fill="#0f172a" />
+          <circle cx="36" cy="74" r="12" fill="#0b1324" /><circle cx="128" cy="74" r="12" fill="#0b1324" />
         </g>
       </g>
     </svg>
 
-    <!-- Tarjeta de Login Exclusiva -->
-    <div class="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200 p-7 space-y-5">
+    <div class="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl border border-white/25 shadow-2xl p-7 sm:p-8 space-y-5">
       <div class="text-center space-y-2">
-        <!-- Logo SVG Propio: Ruta Control -->
         <div class="flex justify-center">
           <svg class="w-14 h-14" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="64" height="64" rx="16" fill="#0f172a" />
-            <path d="M14 44C22 30 32 34 40 20L50 14" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="50" cy="14" r="4" fill="#f8fafc" />
-            <rect x="15" y="38" width="20" height="10" rx="3" fill="#f8fafc" />
-            <circle cx="20" cy="49" r="3" fill="#38bdf8" />
-            <circle cx="30" cy="49" r="3" fill="#38bdf8" />
+            <rect width="64" height="64" rx="16" fill="#2563eb" />
+            <path d="M14 44C22 30 32 34 40 20L50 14" stroke="#e0f2fe" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="50" cy="14" r="4" fill="#ffffff" />
+            <rect x="15" y="38" width="20" height="10" rx="3" fill="#ffffff" />
+            <circle cx="20" cy="49" r="3" fill="#1e3a8a" />
+            <circle cx="30" cy="49" r="3" fill="#1e3a8a" />
           </svg>
         </div>
-        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Ruta Control</h1>
-        <p class="text-xs text-slate-500">Acceso Ejecutivo · Flota, Liquidación y Leasing</p>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight text-center">Ruta Control</h1>
+        <p class="text-xs text-slate-500 text-center">Versión v4.1 · Control de Flota, Liquidación y Leasing</p>
       </div>
 
       <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5 text-sm">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Correo electrónico</label>
-          <input type="email" id="login-email" required placeholder="usuario@empresa.cl" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-slate-900 outline-none bg-white" />
+          <input type="email" id="login-email" required placeholder="usuario@empresa.cl" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-600 outline-none bg-slate-50 focus:bg-white" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
-          <input type="password" id="login-pass" required placeholder="••••••••" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-slate-900 outline-none bg-white" />
+          <input type="password" id="login-pass" required placeholder="••••••••" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-600 outline-none bg-slate-50 focus:bg-white" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Empresa / Cuenta</label>
-            <input type="text" id="login-tenant" value="SUV TRANSFER SpA" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Empresa</label>
+            <input type="text" id="login-tenant" value="SUV TRANSFER SpA" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs bg-slate-50 focus:bg-white" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Perfil de Acceso</label>
-            <select id="login-role" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-semibold">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Perfil</label>
+            <select id="login-role" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs bg-slate-50 focus:bg-white font-semibold">
               <option value="empresa">Empresa / Flota</option>
               <option value="admin">Admin App</option>
             </select>
           </div>
         </div>
         <p id="login-error" class="text-xs text-rose-600 font-medium hidden"></p>
-        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg transition shadow">
-          Iniciar Sesión
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition shadow-md">
+          Ingresar
         </button>
       </form>
 
       <div class="pt-2 border-t border-slate-200 text-center text-[11px] text-slate-500" id="firebase-login-status">
-        Firebase: verificando conexión...
+        Firebase: verificando...
       </div>
     </div>
   </div>
 
   <!-- =====================================================================
-       APLICACIÓN PRINCIPAL CON BARRA LATERAL (SIDEBAR) + 4 PÁGINAS
+       APLICACIÓN PRINCIPAL: SIDEBAR + 4 SECCIONES (ESTILO v4.1)
        ===================================================================== -->
   <div id="app-shell" class="hidden min-h-screen flex">
 
-    <!-- Barra Lateral Izquierda (Sidebar) -->
-    <aside id="sidebar" class="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between">
+    <aside class="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between">
       <div class="p-4 space-y-5">
-        <!-- Marca en Sidebar -->
-        <div class="flex items-center gap-2.5 pb-3 border-b border-slate-200">
-          <svg class="w-9 h-9 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="64" height="64" rx="14" fill="#0f172a" />
-            <path d="M14 44C22 30 32 34 40 20L50 14" stroke="#38bdf8" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="50" cy="14" r="4" fill="#f8fafc" />
-            <rect x="15" y="38" width="20" height="10" rx="3" fill="#f8fafc" />
-          </svg>
-          <div class="min-w-0">
-            <p class="text-sm font-extrabold text-slate-900 truncate">Ruta Control</p>
-            <p id="sidebar-company-label" class="text-[11px] text-slate-500 truncate">SUV TRANSFER SpA</p>
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-9 h-9 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="64" height="64" rx="14" fill="#2563eb" />
+              <path d="M14 44C22 30 32 34 40 20L50 14" stroke="#e0f2fe" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="50" cy="14" r="4" fill="#ffffff" />
+              <rect x="15" y="38" width="20" height="10" rx="3" fill="#ffffff" />
+            </svg>
+            <div class="min-w-0">
+              <p class="text-sm font-extrabold text-slate-900 truncate">Ruta Control</p>
+              <p id="sidebar-company-label" class="text-[11px] text-slate-500 truncate">SUV TRANSFER SpA</p>
+            </div>
           </div>
+          <span class="text-[10px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">v4.1</span>
         </div>
 
-        <!-- Selector de Móvil / Vehículo -->
+        <!-- Selector de Móvil -->
         <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1.5">
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Móvil Activo</label>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Móvil / Vehículo</label>
           <select id="sidebar-mobile-select" onchange="switchMobile(this.value)" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-semibold bg-white text-slate-900"></select>
           <div class="flex gap-1.5 pt-1">
-            <input type="text" id="new-mobile-name" placeholder="Ej: Móvil 6.327" class="w-full border border-slate-300 rounded px-2 py-1 text-[11px] bg-white" />
-            <button onclick="addMobileUnit()" class="bg-slate-900 text-white text-[11px] font-bold px-2 py-1 rounded hover:bg-slate-800">+</button>
+            <input type="text" id="new-mobile-name" placeholder="Nuevo móvil..." class="w-full border border-slate-300 rounded px-2 py-1 text-[11px] bg-white" />
+            <button onclick="addMobileUnit()" class="bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1 rounded hover:bg-blue-700">+</button>
           </div>
         </div>
 
-        <!-- Navegación de las 4 Páginas -->
+        <!-- Navegación -->
         <nav class="space-y-1 text-xs sm:text-sm">
-          <button id="nav-p1" onclick="switchPage(1)" class="w-full text-left px-3 py-2.5 rounded-xl nav-btn-active flex items-center gap-2 transition">
+          <button id="nav-p1" onclick="switchPage(1)" class="w-full text-left px-3 py-2.5 rounded-xl nav-active flex items-center gap-2 transition">
             <span>1.</span><span>Registro Mensual</span>
           </button>
-          <button id="nav-p2" onclick="switchPage(2)" class="w-full text-left px-3 py-2.5 rounded-xl nav-btn-inactive flex items-center gap-2 transition">
+          <button id="nav-p2" onclick="switchPage(2)" class="w-full text-left px-3 py-2.5 rounded-xl nav-inactive flex items-center gap-2 transition">
             <span>2.</span><span>Liquidación (3 Tramos)</span>
           </button>
-          <button id="nav-p3" onclick="switchPage(3)" class="w-full text-left px-3 py-2.5 rounded-xl nav-btn-inactive flex items-center gap-2 transition">
-            <span>3.</span><span>Carreras CSV y Ritmo</span>
+          <button id="nav-p3" onclick="switchPage(3)" class="w-full text-left px-3 py-2.5 rounded-xl nav-inactive flex items-center gap-2 transition">
+            <span>3.</span><span>Carreras CSV</span>
           </button>
-          <button id="nav-p4" onclick="switchPage(4)" class="w-full text-left px-3 py-2.5 rounded-xl nav-btn-inactive flex items-center gap-2 transition">
-            <span>4.</span><span>Provisiones y Cierre 2027</span>
+          <button id="nav-p4" onclick="switchPage(4)" class="w-full text-left px-3 py-2.5 rounded-xl nav-inactive flex items-center gap-2 transition">
+            <span>4.</span><span>Cobro Único y 2027</span>
           </button>
         </nav>
 
-        <!-- Panel Admin (visible cuando el rol es admin) -->
-        <div id="admin-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2 text-xs">
-          <p class="font-bold text-amber-900">Panel Admin App</p>
-          <input type="text" id="admin-new-tenant" placeholder="Nueva empresa / tenant" class="w-full border border-amber-300 rounded px-2 py-1 bg-white text-[11px]" />
-          <button onclick="createTenantFromAdmin()" class="w-full bg-amber-800 text-white font-semibold py-1 rounded text-[11px] hover:bg-amber-900">
-            Registrar Empresa
+        <div id="admin-box" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-3 space-y-2 text-xs">
+          <p class="font-bold text-indigo-900">Panel Admin</p>
+          <input type="text" id="admin-new-tenant" placeholder="Nombre empresa..." class="w-full border border-indigo-300 rounded px-2 py-1 bg-white text-[11px]" />
+          <button onclick="createTenantFromAdmin()" class="w-full bg-indigo-700 text-white font-semibold py-1 rounded text-[11px] hover:bg-indigo-800">
+            Cambiar Empresa
           </button>
         </div>
       </div>
 
-      <!-- Pie de Sidebar: Cerrar sesión / Cambiar usuario -->
-      <div class="p-4 border-t border-slate-200 space-y-2 text-xs">
+      <div class="p-4 border-t border-slate-100 space-y-2 text-xs bg-slate-50/60">
         <div id="sync-status-label" class="text-[11px] text-slate-500">Móvil 6.326 · KDFG16-C</div>
         <div class="flex gap-2">
-          <button onclick="syncAllFromFirebase(true)" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-1.5 rounded-lg border border-slate-300">
-            Nube
+          <button onclick="syncAllFromFirebase(true)" class="flex-1 bg-white hover:bg-slate-100 text-slate-800 font-semibold py-1.5 rounded-lg border border-slate-300">
+            Sincronizar
           </button>
           <button onclick="logoutSession()" class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold py-1.5 rounded-lg border border-rose-200">
-            Cerrar sesión
+            Salir
           </button>
         </div>
       </div>
     </aside>
 
-    <!-- Área Principal -->
     <div class="flex-1 flex flex-col min-w-0">
       <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
-        <div>
-          <h2 id="page-heading" class="text-base font-extrabold text-slate-900">1. Registro Mensual y Promedios</h2>
-          <p id="page-subheading" class="text-xs text-slate-500">Mes y año editables · Comparativa vs. mes anterior en popup · Cuota única $89.809 sin prorratear</p>
-        </div>
-        <div class="flex items-center gap-2 text-xs">
-          <span id="role-badge" class="bg-slate-100 text-slate-700 font-bold px-2.5 py-1 rounded-full border border-slate-200">
-            Perfil: Empresa
-          </span>
+        <div class="w-full">
+          <h2 id="page-heading" class="text-base font-extrabold text-slate-900 text-center">1. Registro Mensual y Promedios</h2>
+          <p id="page-subheading" class="text-xs text-slate-500 text-center">Mes y año editables · Popup vs. mes anterior · Pago único $89.809 sin prorratear</p>
         </div>
       </header>
 
       <main class="p-6 space-y-6 flex-1">
 
-        <!-- =================================================================
-             PÁGINA 1: REGISTRO MENSUAL (MES/AÑO EDITABLES + POPUP DIFERENCIA)
-             ================================================================= -->
+        <!-- PÁGINA 1 -->
         <section id="page-1" class="space-y-6">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
               <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Neto Acumulado</p>
               <p id="kpi-total-neto" class="text-2xl font-extrabold text-slate-900 mt-1">$0</p>
               <p id="kpi-meses-count" class="text-xs text-slate-500 mt-1">0 meses cargados</p>
             </div>
-            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
               <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Variable (Comb. + TAG)</p>
-              <p id="kpi-total-var" class="text-2xl font-extrabold text-amber-700 mt-1">$0</p>
-              <p id="kpi-prom-var-clp" class="text-xs text-slate-500 mt-1">Promedio mensual: $0</p>
+              <p id="kpi-total-var" class="text-2xl font-extrabold text-amber-600 mt-1">$0</p>
+              <p id="kpi-prom-var-clp" class="text-xs text-slate-500 mt-1">Promedio: $0</p>
             </div>
-            <div class="bg-slate-900 text-white p-5 rounded-xl border border-slate-800 shadow-sm">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-300">% Promedio Variable</p>
+            <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 rounded-2xl shadow-sm">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-blue-100">% Promedio Variable</p>
               <p id="kpi-prom-var-pct" class="text-2xl font-extrabold mt-1">0,0%</p>
-              <p id="kpi-desglose-pct" class="text-xs text-slate-300 mt-1">Comb: 0,0% | TAG: 0,0%</p>
+              <p id="kpi-desglose-pct" class="text-xs text-blue-100 mt-1">Comb: 0,0% | TAG: 0,0%</p>
             </div>
-            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
               <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fijos Base Mensuales</p>
               <p id="kpi-fijos-mensual" class="text-2xl font-extrabold text-slate-900 mt-1">$948.370</p>
               <p id="kpi-unico-label" class="text-xs text-blue-700 font-semibold mt-1">Pago único $89.809 (sin prorratear)</p>
@@ -252,11 +236,10 @@
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-5 space-y-6">
-              <!-- Fijos Base + Cuota Única Anual ($89.809 sin prorratear) -->
-              <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                 <div class="flex items-center justify-between">
-                  <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-900">Gastos Fijos Base y Cobro Único</h3>
-                  <span class="text-[11px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-semibold">1 cuota · sin prorratear</span>
+                  <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-900">Gastos Fijos y Pago Único</h3>
+                  <span class="text-[11px] bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-semibold">Sin prorratear</span>
                 </div>
                 <div class="grid grid-cols-2 gap-3 text-sm">
                   <div>
@@ -276,7 +259,7 @@
                     <input type="number" id="fix-mant" value="100000" onchange="updateFixedCosts()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" />
                   </div>
                 </div>
-                <div class="pt-3 border-t border-slate-200 bg-slate-50 p-3 rounded-lg grid grid-cols-2 gap-2.5 text-sm">
+                <div class="pt-3 border-t border-slate-200 bg-slate-50 p-3 rounded-xl grid grid-cols-2 gap-2.5 text-sm">
                   <div>
                     <label class="block text-[11px] font-medium text-slate-600 mb-1">Cuota Única Anual ($)</label>
                     <input type="number" id="annual-oneoff-amount" value="89809" onchange="updateFixedCosts()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold" />
@@ -297,15 +280,14 @@
                 </div>
               </div>
 
-              <!-- Agregar Mes y Año + PDF -->
-              <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                 <div class="flex items-center justify-between">
-                  <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-900">Agregar Registro Mensual</h3>
-                  <button onclick="resetDemoData()" class="text-xs text-slate-600 hover:text-slate-900 underline">Restaurar 2026</button>
+                  <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-900">Agregar Mes</h3>
+                  <button onclick="resetDemoData()" class="text-xs text-blue-700 hover:text-blue-900 underline font-semibold">Restaurar 2026</button>
                 </div>
-                <div id="drop-zone" class="border-2 border-dashed border-slate-300 bg-slate-50 rounded-xl p-3 text-center cursor-pointer hover:bg-slate-100 transition">
+                <div id="drop-zone" class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-3 text-center cursor-pointer hover:bg-blue-50 transition">
                   <input type="file" id="pdf-input" accept=".pdf" class="hidden" onchange="handlePdfUpload(event)" />
-                  <p class="text-xs font-bold text-slate-800">📄 Subir Liquidación PDF</p>
+                  <p class="text-xs font-bold text-blue-800">📄 Subir PDF de Liquidación</p>
                   <p id="pdf-status" class="text-[11px] text-emerald-700 font-medium mt-1 hidden"></p>
                 </div>
                 <div class="grid grid-cols-2 gap-3 text-sm">
@@ -323,7 +305,7 @@
                     <input type="number" id="in-year-num" value="2026" min="2020" max="2035" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold" />
                   </div>
                   <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Producción Neta ($)</label>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Neto App ($)</label>
                     <input type="number" id="in-neto" placeholder="3888822" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" />
                   </div>
                   <div>
@@ -331,7 +313,7 @@
                     <input type="number" id="in-comb" placeholder="875000" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" />
                   </div>
                   <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Total TAG ($)</label>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">TAG ($)</label>
                     <input type="number" id="in-tag" placeholder="700000" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" />
                   </div>
                   <div>
@@ -339,21 +321,20 @@
                     <input type="number" id="in-anticipo" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" />
                   </div>
                 </div>
-                <button onclick="addMonthlyRecord()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+                <button onclick="addMonthlyRecord()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition shadow-sm">
                   + Guardar Mes
                 </button>
               </div>
             </div>
 
-            <!-- Tabla Sin Columna Desviaciones + Popup Flotante + Gráfico -->
             <div class="lg:col-span-7 space-y-6">
-              <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="flex items-center justify-between mb-3">
                   <div>
                     <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-900">Historial Mensual</h3>
-                    <p class="text-[11px] text-slate-500">Mes y año editables · Pasa el cursor sobre una celda para ver diferencia vs. mes anterior</p>
+                    <p class="text-[11px] text-slate-500">Edita mes/año en la fila · Pasa el cursor sobre una celda para ver diferencia vs. mes anterior</p>
                   </div>
-                  <button onclick="exportHistoryCSV()" class="text-xs bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg font-semibold">
+                  <button onclick="exportHistoryCSV()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-semibold">
                     CSV
                   </button>
                 </div>
@@ -372,12 +353,12 @@
                       </tr>
                     </thead>
                     <tbody id="history-tbody" class="divide-y divide-slate-100"></tbody>
-                    <tfoot id="history-tfoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300"></tfoot>
+                    <tfoot id="history-tfoot" class="bg-blue-50/70 font-bold text-slate-900 border-t-2 border-blue-200"></tfoot>
                   </table>
                 </div>
               </div>
 
-              <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                 <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-700 mb-3">Evolución Mensual</h3>
                 <div class="h-60"><canvas id="historyChart"></canvas></div>
               </div>
@@ -385,24 +366,19 @@
           </div>
         </section>
 
-        <!-- =================================================================
-             PÁGINA 2: LIQUIDACIÓN EN 3 TRAMOS + TABLA ($2,4M A $5,6M)
-             ================================================================= -->
+        <!-- PÁGINA 2: 3 TRAMOS + TABLA -->
         <section id="page-2" class="hidden space-y-6">
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
-                <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-900">Configuración de 3 Tramos de Pago</h3>
-                <p class="text-xs text-slate-500">Tramo 1 (Piso) · Tramo 2 (30,7%) · Tramo 3 (33,3%)</p>
+                <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-900">3 Tramos de Liquidación</h3>
+                <p class="text-xs text-slate-500">Bajo $3,3M (29,4%) · $3,3M a $4,5M (30,7%) · Sobre $4,5M (33,3%)</p>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button onclick="applyPresetRules('estandar')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg border border-slate-300">
-                  Metas $3,75M / $4,5M
+                <button onclick="applyPresetRules()" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-900 font-semibold px-3 py-1.5 rounded-lg border border-blue-200">
+                  Base 29,4% / 30,7% / 33,3%
                 </button>
-                <button onclick="applyPresetRules('33m')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-900 font-semibold px-3 py-1.5 rounded-lg border border-blue-200">
-                  Tramo 2 desde $3,3M
-                </button>
-                <button onclick="useHistoricalAvgVar()" class="text-xs bg-slate-900 hover:bg-slate-800 text-white font-semibold px-3 py-1.5 rounded-lg">
+                <button onclick="useHistoricalAvgVar()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg">
                   Usar % Prom. (<span id="btn-avg-pct">36,9%</span>)
                 </button>
               </div>
@@ -410,12 +386,12 @@
 
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-sm">
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Tramo 1 (% Piso)</label>
-                <input type="number" step="0.1" id="calc-pct-1" value="26.7" oninput="recalcPage2()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold" />
+                <label class="block text-xs font-medium text-slate-600 mb-1">Tramo 1 (%)</label>
+                <input type="number" step="0.1" id="calc-pct-1" value="29.4" oninput="recalcPage2()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold" />
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Corte Tramo 2 ($)</label>
-                <input type="number" step="50000" id="calc-meta-1" value="3750000" oninput="recalcPage2()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold" />
+                <input type="number" step="50000" id="calc-meta-1" value="3300000" oninput="recalcPage2()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold" />
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Tramo 2 (%)</label>
@@ -436,8 +412,7 @@
             </div>
           </div>
 
-          <!-- Simulador -->
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-900">Simulador Mensual</h3>
               <select id="select-month-sim" onchange="loadMonthIntoSim()" class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white font-semibold"></select>
@@ -451,17 +426,17 @@
                 <label class="block text-xs font-medium text-slate-600 mb-1">Anticipos ($)</label>
                 <input type="number" id="sim-anticipo" value="56005" oninput="updateSingleSim()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold" />
               </div>
-              <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
-                <p class="text-xs text-slate-600 font-medium">Tramo (<span id="sim-pct-applied">30,7%</span>)</p>
-                <p id="sim-comision" class="text-lg font-extrabold text-slate-900">$0</p>
-                <p class="text-xs text-slate-600 mt-0.5">Transferir: <strong id="sim-transferir">$0</strong></p>
+              <div class="bg-blue-50 p-3 rounded-xl border border-blue-200">
+                <p class="text-xs text-blue-700 font-medium">Tramo (<span id="sim-pct-applied">30,7%</span>)</p>
+                <p id="sim-comision" class="text-lg font-extrabold text-blue-900">$0</p>
+                <p class="text-xs text-blue-800 mt-0.5">Transferir: <strong id="sim-transferir">$0</strong></p>
               </div>
-              <div class="bg-amber-50 p-3 rounded-lg border border-amber-200">
+              <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
                 <p class="text-xs text-amber-800 font-medium">Fijos + Var. Est.</p>
                 <p id="sim-gastos-totales" class="text-lg font-extrabold text-amber-900">$0</p>
                 <p id="sim-gastos-detalle" class="text-xs text-amber-800 mt-0.5"></p>
               </div>
-              <div id="sim-util-box" class="bg-emerald-50 p-3 rounded-lg border border-emerald-200">
+              <div id="sim-util-box" class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
                 <p class="text-xs text-emerald-800 font-medium">Utilidad Dueño</p>
                 <p id="sim-utilidad" class="text-lg font-extrabold text-emerald-900">$0</p>
                 <p id="sim-be-info" class="text-xs text-emerald-700 mt-0.5"></p>
@@ -469,8 +444,7 @@
             </div>
           </div>
 
-          <!-- Tabla $2.4M a $5.6M cada $100k -->
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-900">Tabla de Liquidación ($2.400.000 a $5.600.000)</h3>
@@ -480,7 +454,7 @@
                 Exportar CSV
               </button>
             </div>
-            <div class="overflow-x-auto max-h-[520px] overflow-y-auto border border-slate-200 rounded-lg">
+            <div class="overflow-x-auto max-h-[520px] overflow-y-auto border border-slate-200 rounded-xl">
               <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead class="sticky top-0 bg-slate-100 text-slate-700 border-b border-slate-300 z-10">
                   <tr>
@@ -499,86 +473,80 @@
           </div>
         </section>
 
-        <!-- =================================================================
-             PÁGINA 3: CARRERAS CSV Y RITMO POR MINUTO
-             ================================================================= -->
+        <!-- PÁGINA 3: CARRERAS CSV -->
         <section id="page-3" class="hidden space-y-6">
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-900">Análisis de Carreras (CSV)</h3>
-                <p class="text-xs text-slate-500">Carga archivos de viajes para analizar monto, duración y ritmo $/min</p>
+                <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-900">Carreras CSV y Ritmo $/min</h3>
+                <p class="text-xs text-slate-500">Análisis de viajes y planificación 2027</p>
               </div>
-              <label class="text-xs bg-slate-900 hover:bg-slate-800 text-white font-semibold px-3.5 py-2 rounded-lg cursor-pointer">
-                <span>Subir CSV Carreras</span>
+              <label class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3.5 py-2 rounded-lg cursor-pointer">
+                <span>Subir CSV</span>
                 <input type="file" id="csv-trips-input" accept=".csv" class="hidden" onchange="handleTripsCsvUpload(event)" />
               </label>
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
               <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <p class="text-[11px] font-bold text-slate-500 uppercase">Total Carreras</p>
+                <p class="text-[11px] font-bold text-slate-500 uppercase">Carreras</p>
                 <p id="trip-kpi-count" class="text-xl font-extrabold text-slate-900 mt-1">0</p>
               </div>
-              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <p class="text-[11px] font-bold text-slate-500 uppercase">Producción CSV</p>
-                <p id="trip-kpi-total" class="text-xl font-extrabold text-slate-900 mt-1">$0</p>
+              <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+                <p class="text-[11px] font-bold text-blue-700 uppercase">Total CSV</p>
+                <p id="trip-kpi-total" class="text-xl font-extrabold text-blue-900 mt-1">$0</p>
               </div>
               <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <p class="text-[11px] font-bold text-slate-500 uppercase">Ticket Promedio</p>
+                <p class="text-[11px] font-bold text-slate-500 uppercase">Promedio</p>
                 <p id="trip-kpi-avg" class="text-xl font-extrabold text-blue-700 mt-1">$0</p>
               </div>
-              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <p class="text-[11px] font-bold text-slate-500 uppercase">Ritmo Promedio ($/min)</p>
-                <p id="trip-kpi-pace" class="text-xl font-extrabold text-emerald-700 mt-1">$0/min</p>
+              <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+                <p class="text-[11px] font-bold text-emerald-700 uppercase">Ritmo $/min</p>
+                <p id="trip-kpi-pace" class="text-xl font-extrabold text-emerald-800 mt-1">$0/min</p>
               </div>
             </div>
-
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-              <p id="trip-csv-status" class="text-xs text-slate-600">Sin archivo CSV cargado en esta sesión.</p>
+              <p id="trip-csv-status" class="text-xs text-slate-600">Sin archivo CSV cargado.</p>
               <button onclick="sendTripsTotalToSim()" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-3 py-1.5 rounded-lg">
-                Enviar Total al Simulador (Pág. 2) →
+                Enviar al Simulador →
               </button>
             </div>
           </div>
         </section>
 
-        <!-- =================================================================
-             PÁGINA 4: PROVISIONES, COBRO ÚNICO $89.809 Y CIERRE 2027
-             ================================================================= -->
+        <!-- PÁGINA 4: COBRO ÚNICO $89.809 SIN PRORRATEAR Y CIERRE 2027 -->
         <section id="page-4" class="hidden space-y-6">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cuota Única Anual (Sin Prorratear)</p>
-              <p id="p4-oneoff-amount" class="text-2xl font-extrabold text-blue-800 mt-1">$89.809</p>
-              <p id="p4-oneoff-desc" class="text-xs text-slate-500 mt-1">Se aplica 1 sola vez en Septiembre (0 prorrateo)</p>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cuota Única Anual</p>
+              <p id="p4-oneoff-amount" class="text-2xl font-extrabold text-blue-700 mt-1">$89.809</p>
+              <p id="p4-oneoff-desc" class="text-xs text-slate-500 mt-1">1 sola cuota sin prorratear en Septiembre</p>
             </div>
-            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Meta Última Renta ("Cuotón")</p>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Última Renta ("Cuotón")</p>
               <p class="text-2xl font-extrabold text-slate-900 mt-1">$1.324.400</p>
               <p class="text-xs text-slate-500 mt-1">Referencia cierre contrato leasing</p>
             </div>
-            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Meta Opción de Compra</p>
-              <p class="text-2xl font-extrabold text-emerald-800 mt-1">$650.000</p>
-              <p class="text-xs text-slate-500 mt-1">Reserva cierre / transferencia 2027</p>
+            <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 rounded-2xl shadow-sm">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-blue-100">Opción de Compra</p>
+              <p class="text-2xl font-extrabold mt-1">$650.000</p>
+              <p class="text-xs text-blue-100 mt-1">Reserva cierre 2027</p>
             </div>
           </div>
 
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-            <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-900">Proyección de Reserva para Cierre 2027</h3>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-900">Reserva para Cierre 2027</h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Meses Restantes de Proyección</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Meses de Proyección</label>
                 <input type="number" id="p4-months-left" value="12" min="1" max="48" oninput="recalcPage4()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 font-semibold" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Fondo Acumulado Actual ($)</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Fondo Acumulado ($)</label>
                 <input type="number" id="p4-current-reserve" value="0" oninput="recalcPage4()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 font-semibold" />
               </div>
-              <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
-                <p class="text-xs text-slate-600 font-medium">Ahorro Mensual Sugerido ($1.974.400 total)</p>
-                <p id="p4-monthly-needed" class="text-lg font-extrabold text-slate-900 mt-0.5">$164.533 / mes</p>
+              <div class="bg-blue-50 p-3 rounded-xl border border-blue-200">
+                <p class="text-xs text-blue-800 font-medium">Ahorro Mensual Sugerido ($1.974.400)</p>
+                <p id="p4-monthly-needed" class="text-lg font-extrabold text-blue-950 mt-0.5">$164.533 / mes</p>
               </div>
             </div>
           </div>
@@ -593,11 +561,8 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const MONTH_NAMES = [
-      '', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-    ];
-
+    const APP_VERSION = 'v4.1';
+    const MONTH_NAMES = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     const FIREBASE_CONFIG = window.__FIREBASE_CONFIG__ || {
       apiKey: "AIzaSyCCZa_SNl8qGR12IGYkwKLQ6frMU00Lwdk",
       authDomain: "suv-transfer-6326.firebaseapp.com",
@@ -608,8 +573,7 @@
       measurementId: "G-5HDD6T2NPH"
     };
 
-    const STORAGE_KEY_APP = 'rutacontrol_app_v4_2026';
-
+    const STORAGE_KEY = 'rutacontrol_v41_state';
     const DEFAULT_RECORDS = [
       { id: 202601, monthNum: 1, yearNum: 2026, neto: 2928011, comb: 457158, tag: 505458, anticipo: 0 },
       { id: 202602, monthNum: 2, yearNum: 2026, neto: 2978286, comb: 465165, tag: 497140, anticipo: 0 },
@@ -622,133 +586,44 @@
       { id: 202610, monthNum: 10, yearNum: 2026, neto: 3676170, comb: 784205, tag: 705024, anticipo: 635275 },
       { id: 202611, monthNum: 11, yearNum: 2026, neto: 3888822, comb: 875000, tag: 700000, anticipo: 56005 }
     ];
-
-    const DEFAULT_FIXED = {
-      leasing: 749999,
-      seguro: 78371,
-      tarjeta: 20000,
-      mant: 100000,
-      oneOffAmount: 89809,
-      oneOffMonth: 9
-    };
+    const DEFAULT_FIXED = { leasing: 749999, seguro: 78371, tarjeta: 20000, mant: 100000, oneOffAmount: 89809, oneOffMonth: 9 };
 
     let appState = {
+      version: APP_VERSION,
       company: 'SUV TRANSFER SpA',
       role: 'empresa',
       activeMobileId: 'movil-6326',
-      mobiles: [
-        {
-          id: 'movil-6326',
-          name: 'Móvil 6.326 · KDFG16-C',
-          fixedCosts: { ...DEFAULT_FIXED },
-          records: DEFAULT_RECORDS.map(r => ({ ...r }))
-        }
-      ]
+      mobiles: [{ id: 'movil-6326', name: 'Móvil 6.326 · KDFG16-C', fixedCosts: { ...DEFAULT_FIXED }, records: DEFAULT_RECORDS.map(r => ({ ...r })) }]
     };
 
-    let lastCsvTotal = 0;
-    let historyChartInstance = null;
-    let db = null;
-    let auth = null;
-    let currentUserUid = 'local_user';
+    let lastCsvTotal = 0, historyChartInstance = null, db = null, auth = null, currentUserUid = 'local_user';
 
-    function getActiveMobile() {
-      let m = appState.mobiles.find(item => item.id === appState.activeMobileId);
-      if (!m) {
-        m = appState.mobiles[0];
-        if (m) appState.activeMobileId = m.id;
-      }
-      return m;
-    }
+    const getActiveMobile = () => appState.mobiles.find(m => m.id === appState.activeMobileId) || appState.mobiles[0];
+    const getRecords = () => getActiveMobile().records;
+    const getFixed = () => getActiveMobile().fixedCosts;
+    const fmtCLP = (n) => (Math.round(n || 0) < 0 ? '-$' : '$') + Math.abs(Math.round(n || 0)).toLocaleString('es-CL');
+    const fmtSignedCLP = (n) => { const v = Math.round(n || 0); return v > 0 ? '+$' + v.toLocaleString('es-CL') : (v < 0 ? '-$' + Math.abs(v).toLocaleString('es-CL') : '$0'); };
+    const fmtSignedPct = (d, p) => (!p ? 's/base' : ((d / p * 100) > 0 ? '+' : '') + (d / p * 100).toFixed(1).replace('.', ',') + '%');
+    const fmtPct = (n) => (n || 0).toFixed(1).replace('.', ',') + '%';
+    const formatPeriodLabel = (r) => `${MONTH_NAMES[Number(r.monthNum)] || 'Mes'} ${r.yearNum}`;
+    const sortChronologically = (list) => [...list].sort((a, b) => ((Number(a.yearNum) || 0) * 100 + (Number(a.monthNum) || 0)) - ((Number(b.yearNum) || 0) * 100 + (Number(b.monthNum) || 0)));
+    const getBaseFixed = () => { const f = getFixed(); return (Number(f.leasing) || 0) + (Number(f.seguro) || 0) + (Number(f.tarjeta) || 0) + (Number(f.mant) || 0); };
+    const getMonthFixedTotal = (rec) => { const f = getFixed(); return (rec && Number(rec.monthNum) === Number(f.oneOffMonth)) ? getBaseFixed() + (Number(f.oneOffAmount) || 0) : getBaseFixed(); };
 
-    function getRecords() {
-      const m = getActiveMobile();
-      return m ? m.records : [];
-    }
-
-    function getFixed() {
-      const m = getActiveMobile();
-      return m ? m.fixedCosts : DEFAULT_FIXED;
-    }
-
-    function fmtCLP(num) {
-      const val = Math.round(num || 0);
-      return (val < 0 ? '-$' : '$') + Math.abs(val).toLocaleString('es-CL');
-    }
-
-    function fmtSignedCLP(num) {
-      const val = Math.round(num || 0);
-      if (val > 0) return '+$' + val.toLocaleString('es-CL');
-      if (val < 0) return '-$' + Math.abs(val).toLocaleString('es-CL');
-      return '$0';
-    }
-
-    function fmtSignedPct(diff, prev) {
-      if (!prev || prev === 0) return 's/base';
-      const pct = (diff / prev) * 100;
-      const sign = pct > 0 ? '+' : '';
-      return sign + pct.toFixed(1).replace('.', ',') + '%';
-    }
-
-    function fmtPct(num) {
-      return (num || 0).toFixed(1).replace('.', ',') + '%';
-    }
-
-    function formatPeriodLabel(r) {
-      return `${MONTH_NAMES[Number(r.monthNum)] || 'Mes'} ${r.yearNum}`;
-    }
-
-    function sortChronologically(list) {
-      return [...list].sort((a, b) => ((Number(a.yearNum) || 0) * 100 + (Number(a.monthNum) || 0)) - ((Number(b.yearNum) || 0) * 100 + (Number(b.monthNum) || 0)));
-    }
-
-    function getBaseFixed() {
-      const f = getFixed();
-      return (Number(f.leasing) || 0) + (Number(f.seguro) || 0) + (Number(f.tarjeta) || 0) + (Number(f.mant) || 0);
-    }
-
-    // Cuota única anual NO prorrateada
-    function getMonthFixedTotal(rec) {
-      const f = getFixed();
-      const base = getBaseFixed();
-      const oneOff = Number(f.oneOffAmount) || 0;
-      const oneOffMonth = Number(f.oneOffMonth) || 9;
-      return (rec && Number(rec.monthNum) === oneOffMonth) ? (base + oneOff) : base;
-    }
-
-    // Mini popup flotante vs mes anterior
-    function showDiffPopup(event, currIdx, metricKey, metricLabel) {
-      const recs = getRecords();
-      const curr = recs[currIdx];
+    function showDiffPopup(event, idx, key, label) {
+      const recs = getRecords(), curr = recs[idx];
       if (!curr) return;
-
-      const getVal = (r) => {
-        if (metricKey === 'neto') return r.neto;
-        if (metricKey === 'comb') return r.comb;
-        if (metricKey === 'tag') return r.tag;
-        if (metricKey === 'var') return r.comb + r.tag;
-        if (metricKey === 'fijos') return getMonthFixedTotal(r);
-        return 0;
-      };
-
-      const currVal = getVal(curr);
-      document.getElementById('popup-title').textContent = `${metricLabel} · ${formatPeriodLabel(curr)}`;
-      const bodyEl = document.getElementById('popup-body');
-
-      if (currIdx === 0) {
-        bodyEl.innerHTML = `<div class="text-slate-300">Actual: <strong>${fmtCLP(currVal)}</strong></div><div class="text-slate-400">Primer mes registrado</div>`;
+      const val = (r) => key === 'neto' ? r.neto : key === 'comb' ? r.comb : key === 'tag' ? r.tag : key === 'var' ? r.comb + r.tag : getMonthFixedTotal(r);
+      const cVal = val(curr);
+      document.getElementById('popup-title').textContent = `${label} · ${formatPeriodLabel(curr)}`;
+      const body = document.getElementById('popup-body');
+      if (idx === 0) {
+        body.innerHTML = `<div class="text-slate-300">Actual: <strong>${fmtCLP(cVal)}</strong></div><div class="text-slate-400">Primer mes registrado</div>`;
       } else {
-        const prev = recs[currIdx - 1];
-        const prevVal = getVal(prev);
-        const diff = currVal - prevVal;
-        const color = diff > 0 ? 'text-emerald-400' : (diff < 0 ? 'text-rose-400' : 'text-slate-300');
-        bodyEl.innerHTML = `
-          <div class="text-slate-300">Anterior (${formatPeriodLabel(prev)}): <strong>${fmtCLP(prevVal)}</strong></div>
-          <div class="text-slate-300">Actual (${formatPeriodLabel(curr)}): <strong>${fmtCLP(currVal)}</strong></div>
-          <div class="pt-1 border-t border-slate-700 font-bold ${color}">Diferencia: ${fmtSignedCLP(diff)} (${fmtSignedPct(diff, prevVal)})</div>
-        `;
+        const prev = recs[idx - 1], pVal = val(prev), diff = cVal - pVal;
+        const cls = diff > 0 ? 'text-emerald-400' : (diff < 0 ? 'text-rose-400' : 'text-slate-300');
+        body.innerHTML = `<div class="text-slate-300">Anterior (${formatPeriodLabel(prev)}): <strong>${fmtCLP(pVal)}</strong></div><div class="text-slate-300">Actual (${formatPeriodLabel(curr)}): <strong>${fmtCLP(cVal)}</strong></div><div class="pt-1 border-t border-slate-700 font-bold ${cls}">Diferencia: ${fmtSignedCLP(diff)} (${fmtSignedPct(diff, pVal)})</div>`;
       }
-
       const popup = document.getElementById('diff-popup');
       popup.style.left = Math.min(window.innerWidth - 240, event.clientX + 12) + 'px';
       popup.style.top = Math.max(12, event.clientY - 72) + 'px';
@@ -762,65 +637,37 @@
       popup.style.top = Math.max(12, event.clientY - 72) + 'px';
     }
 
-    function hideDiffPopup() {
-      document.getElementById('diff-popup').classList.remove('active');
-    }
+    function hideDiffPopup() { document.getElementById('diff-popup').classList.remove('active'); }
 
-    // Sesión y Firebase
     function initFirebase() {
       const el = document.getElementById('firebase-login-status');
-      if (!FIREBASE_CONFIG || !window.firebase) {
-        el.textContent = 'Respaldo local listo';
-        return;
-      }
+      if (!FIREBASE_CONFIG || !window.firebase) { el.textContent = 'Respaldo local activo'; return; }
       try {
         if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-        auth = firebase.auth();
-        db = firebase.firestore();
+        auth = firebase.auth(); db = firebase.firestore();
         el.textContent = `Firebase: ${FIREBASE_CONFIG.projectId}`;
-        auth.onAuthStateChanged(async (user) => {
-          if (user) {
-            currentUserUid = user.uid;
-            openApp();
-            await syncAllFromFirebase(false);
-          }
-        });
-      } catch (e) {
-        el.textContent = 'Modo local activo';
-      }
+        auth.onAuthStateChanged(async (u) => { if (u) { currentUserUid = u.uid; openApp(); await syncAllFromFirebase(false); } });
+      } catch (e) { el.textContent = 'Modo local listo'; }
     }
 
     async function handleLoginSubmit(e) {
       e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
-      const pass = document.getElementById('login-pass').value;
       appState.company = document.getElementById('login-tenant').value.trim() || 'SUV TRANSFER SpA';
       appState.role = document.getElementById('login-role').value;
-      const errEl = document.getElementById('login-error');
-      errEl.classList.add('hidden');
-
+      const err = document.getElementById('login-error'); err.classList.add('hidden');
       if (auth) {
         try {
-          const cred = await auth.signInWithEmailAndPassword(email, pass);
-          currentUserUid = cred.user.uid;
-          openApp();
-          await syncAllFromFirebase(true);
-          return;
-        } catch (err) {
-          errEl.textContent = err.message || 'Error al autenticar.';
-          errEl.classList.remove('hidden');
-          return;
-        }
+          const cred = await auth.signInWithEmailAndPassword(document.getElementById('login-email').value.trim(), document.getElementById('login-pass').value);
+          currentUserUid = cred.user.uid; openApp(); await syncAllFromFirebase(true); return;
+        } catch (ex) { err.textContent = ex.message || 'Error de inicio de sesión'; err.classList.remove('hidden'); return; }
       }
-      openApp();
-      renderAll();
+      openApp(); renderAll();
     }
 
     function openApp() {
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       document.getElementById('sidebar-company-label').textContent = appState.company;
-      document.getElementById('role-badge').textContent = appState.role === 'admin' ? 'Perfil: Admin App' : 'Perfil: Empresa';
       document.getElementById('admin-box').classList.toggle('hidden', appState.role !== 'admin');
       renderMobileSelector();
     }
@@ -833,108 +680,63 @@
     }
 
     function createTenantFromAdmin() {
-      const val = document.getElementById('admin-new-tenant').value.trim();
-      if (!val) return;
-      appState.company = val;
-      document.getElementById('sidebar-company-label').textContent = val;
-      document.getElementById('admin-new-tenant').value = '';
-      saveLocal();
+      const v = document.getElementById('admin-new-tenant').value.trim();
+      if (!v) return;
+      appState.company = v; document.getElementById('sidebar-company-label').textContent = v;
+      document.getElementById('admin-new-tenant').value = ''; saveLocal();
     }
 
     function renderMobileSelector() {
-      const sel = document.getElementById('sidebar-mobile-select');
-      sel.innerHTML = '';
+      const sel = document.getElementById('sidebar-mobile-select'); sel.innerHTML = '';
       appState.mobiles.forEach(m => {
-        const opt = document.createElement('option');
-        opt.value = m.id;
-        opt.textContent = m.name;
-        if (m.id === appState.activeMobileId) opt.selected = true;
-        sel.appendChild(opt);
+        const o = document.createElement('option'); o.value = m.id; o.textContent = m.name;
+        if (m.id === appState.activeMobileId) o.selected = true; sel.appendChild(o);
       });
     }
 
     function addMobileUnit() {
-      const input = document.getElementById('new-mobile-name');
-      const name = input.value.trim();
+      const inp = document.getElementById('new-mobile-name'), name = inp.value.trim();
       if (!name) return;
       const id = 'movil-' + Date.now();
-      appState.mobiles.push({
-        id,
-        name,
-        fixedCosts: { ...DEFAULT_FIXED },
-        records: []
-      });
-      appState.activeMobileId = id;
-      input.value = '';
-      renderMobileSelector();
-      applyFixedToInputs();
-      saveLocal();
-      renderAll();
+      appState.mobiles.push({ id, name, fixedCosts: { ...DEFAULT_FIXED }, records: [] });
+      appState.activeMobileId = id; inp.value = '';
+      renderMobileSelector(); applyFixedToInputs(); saveLocal(); renderAll();
     }
 
-    function switchMobile(id) {
-      appState.activeMobileId = id;
-      applyFixedToInputs();
-      renderAll();
-    }
+    function switchMobile(id) { appState.activeMobileId = id; applyFixedToInputs(); renderAll(); }
 
     function loadLocal() {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_APP) || 'null');
-      if (saved && Array.isArray(saved.mobiles) && saved.mobiles.length) {
-        appState = {
-          ...appState,
-          ...saved,
-          mobiles: saved.mobiles.map(m => ({
-            ...m,
-            fixedCosts: { ...DEFAULT_FIXED, ...(m.fixedCosts || {}) },
-            records: sortChronologically(Array.isArray(m.records) ? m.records : [])
-          }))
-        };
+      const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (s && Array.isArray(s.mobiles) && s.mobiles.length) {
+        appState = { ...appState, ...s, mobiles: s.mobiles.map(m => ({ ...m, fixedCosts: { ...DEFAULT_FIXED, ...(m.fixedCosts || {}) }, records: sortChronologically(Array.isArray(m.records) ? m.records : []) })) };
       }
       applyFixedToInputs();
     }
 
     function saveLocal() {
-      appState.mobiles.forEach(m => {
-        m.records = sortChronologically(m.records);
-      });
-      localStorage.setItem(STORAGE_KEY_APP, JSON.stringify(appState));
+      appState.version = APP_VERSION;
+      appState.mobiles.forEach(m => { m.records = sortChronologically(m.records); });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
     }
 
-    async function syncAllFromFirebase(showNotice = false) {
+    async function syncAllFromFirebase() {
       loadLocal();
-      const statusEl = document.getElementById('sync-status-label');
-      if (!db || !currentUserUid || currentUserUid === 'local_user') {
-        statusEl.textContent = `${getActiveMobile().name} · ${getRecords().length} meses`;
-        renderAll();
-        return;
-      }
+      const st = document.getElementById('sync-status-label');
+      if (!db || !currentUserUid || currentUserUid === 'local_user') { st.textContent = `${getActiveMobile().name} · ${getRecords().length} meses`; renderAll(); return; }
       try {
-        const docSnap = await db.collection('users').doc(currentUserUid).collection('state').doc('app_v4').get();
-        if (docSnap.exists && Array.isArray(docSnap.data().mobiles) && docSnap.data().mobiles.length) {
-          const cloudMobiles = docSnap.data().mobiles;
-          const active = getActiveMobile();
-          if (active && (!active.records || active.records.length === 0)) {
-            appState.mobiles = cloudMobiles;
-            saveLocal();
-          }
+        const doc = await db.collection('users').doc(currentUserUid).collection('state').doc('v4').get();
+        if (doc.exists && Array.isArray(doc.data().mobiles) && doc.data().mobiles.length) {
+          if (!getRecords().length) { appState.mobiles = doc.data().mobiles; saveLocal(); }
         }
-        statusEl.textContent = `Nube OK · ${getRecords().length} meses`;
-        renderAll();
-      } catch (e) {
-        statusEl.textContent = `Local OK · ${getRecords().length} meses`;
-        renderAll();
-      }
+        st.textContent = `Nube OK · ${getRecords().length} meses`; renderAll();
+      } catch (e) { st.textContent = `Local OK · ${getRecords().length} meses`; renderAll(); }
     }
 
     function applyFixedToInputs() {
       const f = getFixed();
-      document.getElementById('fix-leasing').value = f.leasing;
-      document.getElementById('fix-seguro').value = f.seguro;
-      document.getElementById('fix-tarjeta').value = f.tarjeta;
-      document.getElementById('fix-mant').value = f.mant;
-      document.getElementById('annual-oneoff-amount').value = f.oneOffAmount;
-      document.getElementById('annual-oneoff-month').value = f.oneOffMonth;
+      document.getElementById('fix-leasing').value = f.leasing; document.getElementById('fix-seguro').value = f.seguro;
+      document.getElementById('fix-tarjeta').value = f.tarjeta; document.getElementById('fix-mant').value = f.mant;
+      document.getElementById('annual-oneoff-amount').value = f.oneOffAmount; document.getElementById('annual-oneoff-month').value = f.oneOffMonth;
     }
 
     function updateFixedCosts(shouldSave = true) {
@@ -945,135 +747,81 @@
       f.mant = Number(document.getElementById('fix-mant').value) || 0;
       f.oneOffAmount = Number(document.getElementById('annual-oneoff-amount').value) || 0;
       f.oneOffMonth = Number(document.getElementById('annual-oneoff-month').value) || 9;
-
       const base = getBaseFixed();
       document.getElementById('fix-total-label').textContent = fmtCLP(base);
       document.getElementById('kpi-fijos-mensual').textContent = fmtCLP(base);
       document.getElementById('lbl-tabla-fijos').textContent = fmtCLP(base);
-      document.getElementById('kpi-unico-label').textContent =
-        `Pago único ${MONTH_NAMES[f.oneOffMonth]}: ${fmtCLP(f.oneOffAmount)} (sin prorratear)`;
+      document.getElementById('kpi-unico-label').textContent = `Pago único ${MONTH_NAMES[f.oneOffMonth]}: ${fmtCLP(f.oneOffAmount)} (sin prorratear)`;
       document.getElementById('p4-oneoff-amount').textContent = fmtCLP(f.oneOffAmount);
-      document.getElementById('p4-oneoff-desc').textContent =
-        `Se aplica 1 sola vez en ${MONTH_NAMES[f.oneOffMonth]} (sin prorratear)`;
-
+      document.getElementById('p4-oneoff-desc').textContent = `1 sola cuota sin prorratear en ${MONTH_NAMES[f.oneOffMonth]}`;
       if (shouldSave) saveLocal();
-      renderHistory();
-      recalcPage2();
-      recalcPage4();
+      renderHistory(); recalcPage2(); recalcPage4();
     }
 
     function updateRecordMonthYear(idx, field, val) {
-      const recs = getRecords();
-      if (!recs[idx]) return;
+      const recs = getRecords(); if (!recs[idx]) return;
       if (field === 'monthNum') recs[idx].monthNum = Number(val) || 1;
       if (field === 'yearNum') recs[idx].yearNum = Number(val) || 2026;
-      saveLocal();
-      renderAll();
+      saveLocal(); renderAll();
     }
 
     function addMonthlyRecord() {
-      const m = getActiveMobile();
-      const monthNum = Number(document.getElementById('in-month-num').value) || 12;
-      const yearNum = Number(document.getElementById('in-year-num').value) || 2026;
-      const neto = Number(document.getElementById('in-neto').value) || 0;
-      const comb = Number(document.getElementById('in-comb').value) || 0;
-      const tag = Number(document.getElementById('in-tag').value) || 0;
-      const anticipo = Number(document.getElementById('in-anticipo').value) || 0;
+      const m = getActiveMobile(), neto = Number(document.getElementById('in-neto').value) || 0;
       if (neto <= 0) return;
-
-      m.records.push({ id: Date.now(), monthNum, yearNum, neto, comb, tag, anticipo });
-      saveLocal();
-      renderAll();
-      useHistoricalAvgVar();
+      m.records.push({
+        id: Date.now(),
+        monthNum: Number(document.getElementById('in-month-num').value) || 12,
+        yearNum: Number(document.getElementById('in-year-num').value) || 2026,
+        neto,
+        comb: Number(document.getElementById('in-comb').value) || 0,
+        tag: Number(document.getElementById('in-tag').value) || 0,
+        anticipo: Number(document.getElementById('in-anticipo').value) || 0
+      });
+      saveLocal(); renderAll(); useHistoricalAvgVar();
     }
 
-    function deleteRecord(idx) {
-      const m = getActiveMobile();
-      m.records.splice(idx, 1);
-      saveLocal();
-      renderAll();
-    }
+    function deleteRecord(idx) { getActiveMobile().records.splice(idx, 1); saveLocal(); renderAll(); }
 
     function resetDemoData() {
       const m = getActiveMobile();
       m.records = DEFAULT_RECORDS.map(r => ({ ...r }));
       m.fixedCosts = { ...DEFAULT_FIXED };
-      applyFixedToInputs();
-      saveLocal();
-      updateFixedCosts(false);
-      renderAll();
+      applyFixedToInputs(); saveLocal(); updateFixedCosts(false); renderAll();
     }
 
     function getStats() {
       const recs = getRecords();
       if (!recs.length) return { totalNeto: 0, totalComb: 0, totalTag: 0, totalVar: 0, avgVarPct: 36.9, avgCombPct: 21.1, avgTagPct: 15.8, avgVarClp: 0 };
-      const totalNeto = recs.reduce((s, r) => s + r.neto, 0);
-      const totalComb = recs.reduce((s, r) => s + r.comb, 0);
-      const totalTag = recs.reduce((s, r) => s + r.tag, 0);
-      const totalVar = totalComb + totalTag;
-      return {
-        totalNeto,
-        totalComb,
-        totalTag,
-        totalVar,
-        avgVarPct: totalNeto > 0 ? (totalVar / totalNeto) * 100 : 0,
-        avgCombPct: totalNeto > 0 ? (totalComb / totalNeto) * 100 : 0,
-        avgTagPct: totalNeto > 0 ? (totalTag / totalNeto) * 100 : 0,
-        avgVarClp: totalVar / recs.length
-      };
+      const totalNeto = recs.reduce((s, r) => s + r.neto, 0), totalComb = recs.reduce((s, r) => s + r.comb, 0), totalTag = recs.reduce((s, r) => s + r.tag, 0), totalVar = totalComb + totalTag;
+      return { totalNeto, totalComb, totalTag, totalVar, avgVarPct: totalNeto ? totalVar / totalNeto * 100 : 0, avgCombPct: totalNeto ? totalComb / totalNeto * 100 : 0, avgTagPct: totalNeto ? totalTag / totalNeto * 100 : 0, avgVarClp: totalVar / recs.length };
     }
 
     function renderHistory() {
-      const m = getActiveMobile();
-      m.records = sortChronologically(m.records);
-      const recs = m.records;
-      const tbody = document.getElementById('history-tbody');
-      const tfoot = document.getElementById('history-tfoot');
-      const simSel = document.getElementById('select-month-sim');
-      tbody.innerHTML = '';
-      simSel.innerHTML = '';
+      const m = getActiveMobile(); m.records = sortChronologically(m.records); const recs = m.records;
+      const tbody = document.getElementById('history-tbody'), tfoot = document.getElementById('history-tfoot'), simSel = document.getElementById('select-month-sim');
+      tbody.innerHTML = ''; simSel.innerHTML = '';
 
       recs.forEach((r, idx) => {
-        const totVar = r.comb + r.tag;
-        const pctVar = r.neto > 0 ? (totVar / r.neto) * 100 : 0;
-        const fijosMes = getMonthFixedTotal(r);
-        const monthOpts = MONTH_NAMES.slice(1).map((nm, i) => `<option value="${i + 1}" ${Number(r.monthNum) === i + 1 ? 'selected' : ''}>${nm}</option>`).join('');
-
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50';
+        const totVar = r.comb + r.tag, pctVar = r.neto ? totVar / r.neto * 100 : 0, fijosMes = getMonthFixedTotal(r);
+        const mOpts = MONTH_NAMES.slice(1).map((nm, i) => `<option value="${i + 1}" ${Number(r.monthNum) === i + 1 ? 'selected' : ''}>${nm}</option>`).join('');
+        const tr = document.createElement('tr'); tr.className = 'hover:bg-slate-50';
         tr.innerHTML = `
-          <td class="py-2 px-2"><select onchange="updateRecordMonthYear(${idx}, 'monthNum', this.value)" class="border border-slate-200 rounded px-1.5 py-1 text-xs font-semibold bg-white">${monthOpts}</select></td>
+          <td class="py-2 px-2"><select onchange="updateRecordMonthYear(${idx}, 'monthNum', this.value)" class="border border-slate-200 rounded px-1.5 py-1 text-xs font-semibold bg-white">${mOpts}</select></td>
           <td class="py-2 px-2"><input type="number" value="${r.yearNum}" onchange="updateRecordMonthYear(${idx}, 'yearNum', this.value)" class="w-20 border border-slate-200 rounded px-2 py-1 text-xs font-semibold bg-white" /></td>
           <td class="py-2 px-2 text-right font-semibold diff-cell" onmouseenter="showDiffPopup(event, ${idx}, 'neto', 'Neto')" onmousemove="moveDiffPopup(event)" onmouseleave="hideDiffPopup()">${fmtCLP(r.neto)}</td>
           <td class="py-2 px-2 text-right text-slate-600 diff-cell" onmouseenter="showDiffPopup(event, ${idx}, 'comb', 'Combustible')" onmousemove="moveDiffPopup(event)" onmouseleave="hideDiffPopup()">${fmtCLP(r.comb)}</td>
           <td class="py-2 px-2 text-right text-slate-600 diff-cell" onmouseenter="showDiffPopup(event, ${idx}, 'tag', 'TAG')" onmousemove="moveDiffPopup(event)" onmouseleave="hideDiffPopup()">${fmtCLP(r.tag)}</td>
-          <td class="py-2 px-2 text-right font-semibold text-amber-800 diff-cell" onmouseenter="showDiffPopup(event, ${idx}, 'var', 'Variable')" onmousemove="moveDiffPopup(event)" onmouseleave="hideDiffPopup()">${fmtCLP(totVar)} <span class="text-[11px] text-slate-400">(${fmtPct(pctVar)})</span></td>
+          <td class="py-2 px-2 text-right font-semibold text-amber-700 diff-cell" onmouseenter="showDiffPopup(event, ${idx}, 'var', 'Variable')" onmousemove="moveDiffPopup(event)" onmouseleave="hideDiffPopup()">${fmtCLP(totVar)} <span class="text-[11px] text-slate-400">(${fmtPct(pctVar)})</span></td>
           <td class="py-2 px-2 text-right text-slate-700 diff-cell" onmouseenter="showDiffPopup(event, ${idx}, 'fijos', 'Fijos Mes')" onmousemove="moveDiffPopup(event)" onmouseleave="hideDiffPopup()">${fmtCLP(fijosMes)}</td>
           <td class="py-2 px-2 text-center"><button onclick="deleteRecord(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-semibold">Borrar</button></td>
         `;
         tbody.appendChild(tr);
-
-        const opt = document.createElement('option');
-        opt.value = idx;
-        opt.textContent = `${formatPeriodLabel(r)} (${fmtCLP(r.neto)})`;
-        if (idx === recs.length - 1) opt.selected = true;
-        simSel.appendChild(opt);
+        const o = document.createElement('option'); o.value = idx; o.textContent = `${formatPeriodLabel(r)} (${fmtCLP(r.neto)})`;
+        if (idx === recs.length - 1) o.selected = true; simSel.appendChild(o);
       });
 
-      const st = getStats();
-      const totalFijos = recs.reduce((s, r) => s + getMonthFixedTotal(r), 0);
-      tfoot.innerHTML = `
-        <tr>
-          <td colspan="2" class="py-2.5 px-2">TOTAL / PROM</td>
-          <td class="py-2.5 px-2 text-right">${fmtCLP(st.totalNeto)}</td>
-          <td class="py-2.5 px-2 text-right">${fmtCLP(st.totalComb)}</td>
-          <td class="py-2.5 px-2 text-right">${fmtCLP(st.totalTag)}</td>
-          <td class="py-2.5 px-2 text-right">${fmtCLP(st.totalVar)} (${fmtPct(st.avgVarPct)})</td>
-          <td class="py-2.5 px-2 text-right">${fmtCLP(totalFijos)}</td>
-          <td></td>
-        </tr>
-      `;
-
+      const st = getStats(), totFijos = recs.reduce((s, r) => s + getMonthFixedTotal(r), 0);
+      tfoot.innerHTML = `<tr><td colspan="2" class="py-2.5 px-2">TOTAL / PROM</td><td class="py-2.5 px-2 text-right">${fmtCLP(st.totalNeto)}</td><td class="py-2.5 px-2 text-right">${fmtCLP(st.totalComb)}</td><td class="py-2.5 px-2 text-right">${fmtCLP(st.totalTag)}</td><td class="py-2.5 px-2 text-right text-blue-900">${fmtCLP(st.totalVar)} (${fmtPct(st.avgVarPct)})</td><td class="py-2.5 px-2 text-right">${fmtCLP(totFijos)}</td><td></td></tr>`;
       document.getElementById('kpi-total-neto').textContent = fmtCLP(st.totalNeto);
       document.getElementById('kpi-meses-count').textContent = `${recs.length} meses cargados`;
       document.getElementById('kpi-total-var').textContent = fmtCLP(st.totalVar);
@@ -1081,277 +829,151 @@
       document.getElementById('kpi-prom-var-pct').textContent = fmtPct(st.avgVarPct);
       document.getElementById('kpi-desglose-pct').textContent = `Comb: ${fmtPct(st.avgCombPct)} | TAG: ${fmtPct(st.avgTagPct)}`;
       document.getElementById('btn-avg-pct').textContent = fmtPct(st.avgVarPct);
-
       renderChart(recs);
     }
 
     function renderChart(recs) {
-      const ctx = document.getElementById('historyChart');
-      if (!ctx) return;
+      const ctx = document.getElementById('historyChart'); if (!ctx) return;
       if (historyChartInstance) historyChartInstance.destroy();
       historyChartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
           labels: recs.map(r => formatPeriodLabel(r)),
           datasets: [
-            { label: 'Neto', data: recs.map(r => r.neto), backgroundColor: '#0f172a', borderRadius: 6 },
-            { label: 'Combustible', data: recs.map(r => r.comb), backgroundColor: '#d97706', borderRadius: 6 },
+            { label: 'Neto', data: recs.map(r => r.neto), backgroundColor: '#2563eb', borderRadius: 6 },
+            { label: 'Combustible', data: recs.map(r => r.comb), backgroundColor: '#f59e0b', borderRadius: 6 },
             { label: 'TAG', data: recs.map(r => r.tag), backgroundColor: '#64748b', borderRadius: 6 }
           ]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
-          scales: { y: { ticks: { callback: v => '$' + (v / 1000000).toFixed(1) + 'M' } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }, scales: { y: { ticks: { callback: v => '$' + (v / 1000000).toFixed(1) + 'M' } } } }
       });
     }
 
     function switchPage(p) {
-      [1, 2, 3, 4].forEach(num => {
-        document.getElementById(`page-${num}`).classList.toggle('hidden', num !== p);
-        document.getElementById(`nav-p${num}`).className = num === p
-          ? 'w-full text-left px-3 py-2.5 rounded-xl nav-btn-active flex items-center gap-2 transition'
-          : 'w-full text-left px-3 py-2.5 rounded-xl nav-btn-inactive flex items-center gap-2 transition';
+      [1, 2, 3, 4].forEach(n => {
+        document.getElementById(`page-${n}`).classList.toggle('hidden', n !== p);
+        document.getElementById(`nav-p${n}`).className = n === p ? 'w-full text-left px-3 py-2.5 rounded-xl nav-active flex items-center gap-2 transition' : 'w-full text-left px-3 py-2.5 rounded-xl nav-inactive flex items-center gap-2 transition';
       });
-      const titles = {
-        1: ['1. Registro Mensual y Promedios', 'Mes y año editables · Comparativa vs. mes anterior en popup'],
+      const h = {
+        1: ['1. Registro Mensual y Promedios', 'Mes y año editables · Popup vs. mes anterior · Pago único $89.809 sin prorratear'],
         2: ['2. Liquidación en 3 Tramos y Tabla', 'Tabla cada $100.000 desde $2.400.000 hasta $5.600.000 netos'],
-        3: ['3. Carreras CSV y Ritmo por Minuto', 'Análisis de viajes, duración y rendimiento por minuto'],
-        4: ['4. Provisiones, Cobro Único $89.809 y Cierre 2027', 'Cuota única sin prorratear y meta de cierre de leasing']
+        3: ['3. Carreras CSV y Ritmo $/min', 'Análisis de viajes y planificación 2027'],
+        4: ['4. Cobro Único $89.809 y Cierre 2027', 'Cuota única sin prorratear y meta de cierre de leasing']
       };
-      document.getElementById('page-heading').textContent = titles[p][0];
-      document.getElementById('page-subheading').textContent = titles[p][1];
-      if (p === 1) renderHistory();
-      if (p === 2) recalcPage2();
-      if (p === 4) recalcPage4();
+      document.getElementById('page-heading').textContent = h[p][0]; document.getElementById('page-subheading').textContent = h[p][1];
+      if (p === 1) renderHistory(); if (p === 2) recalcPage2(); if (p === 4) recalcPage4();
     }
 
-    // Página 2: 3 Tramos + Tabla
-    function applyPresetRules(preset) {
-      if (preset === 'estandar') {
-        document.getElementById('calc-pct-1').value = '26.7';
-        document.getElementById('calc-meta-1').value = '3750000';
-        document.getElementById('calc-pct-2').value = '30.7';
-        document.getElementById('calc-meta-2').value = '4500000';
-        document.getElementById('calc-pct-3').value = '33.3';
-      } else {
-        document.getElementById('calc-pct-1').value = '29.4';
-        document.getElementById('calc-meta-1').value = '3300000';
-        document.getElementById('calc-pct-2').value = '30.7';
-        document.getElementById('calc-meta-2').value = '4500000';
-        document.getElementById('calc-pct-3').value = '33.3';
-      }
-      recalcPage2();
+    function applyPresetRules() {
+      document.getElementById('calc-pct-1').value = '29.4'; document.getElementById('calc-meta-1').value = '3300000';
+      document.getElementById('calc-pct-2').value = '30.7'; document.getElementById('calc-meta-2').value = '4500000';
+      document.getElementById('calc-pct-3').value = '33.3'; recalcPage2();
     }
 
-    function useHistoricalAvgVar() {
-      document.getElementById('calc-var-pct').value = getStats().avgVarPct.toFixed(1);
-      recalcPage2();
-    }
+    function useHistoricalAvgVar() { document.getElementById('calc-var-pct').value = getStats().avgVarPct.toFixed(1); recalcPage2(); }
 
     function getAppliedPct(neto) {
-      const p1 = Number(document.getElementById('calc-pct-1').value) || 0;
-      const m1 = Number(document.getElementById('calc-meta-1').value) || 0;
-      const p2 = Number(document.getElementById('calc-pct-2').value) || 0;
-      const m2 = Number(document.getElementById('calc-meta-2').value) || 0;
+      const p1 = Number(document.getElementById('calc-pct-1').value) || 0, m1 = Number(document.getElementById('calc-meta-1').value) || 0;
+      const p2 = Number(document.getElementById('calc-pct-2').value) || 0, m2 = Number(document.getElementById('calc-meta-2').value) || 0;
       const p3 = Number(document.getElementById('calc-pct-3').value) || 0;
-      if (neto >= m2) return p3;
-      if (neto >= m1) return p2;
-      return p1;
+      return neto >= m2 ? p3 : (neto >= m1 ? p2 : p1);
     }
 
-    function loadMonthIntoSim() {
-      const idx = Number(document.getElementById('select-month-sim').value);
-      const rec = getRecords()[idx];
-      if (!rec) return;
-      document.getElementById('sim-neto').value = rec.neto;
-      document.getElementById('sim-anticipo').value = rec.anticipo || 0;
-      updateSingleSim();
-    }
+    function loadMonthIntoSim() { const r = getRecords()[Number(document.getElementById('select-month-sim').value)]; if (!r) return; document.getElementById('sim-neto').value = r.neto; document.getElementById('sim-anticipo').value = r.anticipo || 0; updateSingleSim(); }
 
     function updateSingleSim() {
-      const neto = Number(document.getElementById('sim-neto').value) || 0;
-      const anticipo = Number(document.getElementById('sim-anticipo').value) || 0;
-      const varRate = (Number(document.getElementById('calc-var-pct').value) || 0) / 100;
-      const fijos = getBaseFixed();
-      const pct = getAppliedPct(neto);
-      const comision = neto * (pct / 100);
-      const transferir = comision - anticipo;
-      const gastoVar = neto * varRate;
-      const gastosTot = fijos + gastoVar;
-      const utilidad = neto - comision - gastosTot;
-      const margen = 1 - (pct / 100) - varRate;
-      const be = margen > 0 ? fijos / margen : 0;
-
-      document.getElementById('sim-pct-applied').textContent = fmtPct(pct);
-      document.getElementById('sim-comision').textContent = fmtCLP(comision);
-      document.getElementById('sim-transferir').textContent = fmtCLP(transferir);
-      document.getElementById('sim-gastos-totales').textContent = fmtCLP(gastosTot);
-      document.getElementById('sim-gastos-detalle').textContent = `Fijos ${fmtCLP(fijos)} + Var. ${fmtCLP(gastoVar)}`;
-      document.getElementById('sim-utilidad').textContent = fmtCLP(utilidad);
-      document.getElementById('sim-be-info').textContent = `Equilibrio: ${fmtCLP(be)} netos`;
+      const neto = Number(document.getElementById('sim-neto').value) || 0, anticipo = Number(document.getElementById('sim-anticipo').value) || 0;
+      const varRate = (Number(document.getElementById('calc-var-pct').value) || 0) / 100, fijos = getBaseFixed(), pct = getAppliedPct(neto);
+      const comision = neto * (pct / 100), transferir = comision - anticipo, gVar = neto * varRate, gTot = fijos + gVar, util = neto - comision - gTot;
+      const margen = 1 - (pct / 100) - varRate, be = margen > 0 ? fijos / margen : 0;
+      document.getElementById('sim-pct-applied').textContent = fmtPct(pct); document.getElementById('sim-comision').textContent = fmtCLP(comision);
+      document.getElementById('sim-transferir').textContent = fmtCLP(transferir); document.getElementById('sim-gastos-totales').textContent = fmtCLP(gTot);
+      document.getElementById('sim-gastos-detalle').textContent = `Fijos ${fmtCLP(fijos)} + Var. ${fmtCLP(gVar)}`;
+      document.getElementById('sim-utilidad').textContent = fmtCLP(util); document.getElementById('sim-be-info').textContent = `Equilibrio: ${fmtCLP(be)} netos`;
     }
 
     function recalcPage2() {
-      const tbody = document.getElementById('schedule-tbody');
-      const varRate = (Number(document.getElementById('calc-var-pct').value) || 0) / 100;
-      const fijos = getBaseFixed();
-      document.getElementById('lbl-tabla-fijos').textContent = fmtCLP(fijos);
-      document.getElementById('lbl-tabla-var').textContent = fmtPct(varRate * 100);
+      const tbody = document.getElementById('schedule-tbody'), varRate = (Number(document.getElementById('calc-var-pct').value) || 0) / 100, fijos = getBaseFixed();
+      document.getElementById('lbl-tabla-fijos').textContent = fmtCLP(fijos); document.getElementById('lbl-tabla-var').textContent = fmtPct(varRate * 100);
       tbody.innerHTML = '';
-
       for (let neto = 2400000; neto <= 5600000; neto += 100000) {
-        const bruto = neto / 0.75;
-        const pctNeto = getAppliedPct(neto);
-        const pctBruto = pctNeto * 0.75;
-        const pago = neto * (pctNeto / 100);
-        const gVar = neto * varRate;
-        const util = neto - pago - gVar - fijos;
-
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50';
-        tr.innerHTML = `
-          <td class="py-2 px-3 font-semibold text-slate-900">${fmtCLP(neto)}</td>
-          <td class="py-2 px-3 text-right text-slate-500">${fmtCLP(bruto)}</td>
-          <td class="py-2 px-3 text-center">${fmtPct(pctNeto)} <span class="text-xs text-slate-400">(${fmtPct(pctBruto)})</span></td>
-          <td class="py-2 px-3 text-right font-medium">${fmtCLP(pago)}</td>
-          <td class="py-2 px-3 text-right text-amber-700">${fmtCLP(gVar)}</td>
-          <td class="py-2 px-3 text-right text-slate-500">${fmtCLP(fijos)}</td>
-          <td class="py-2 px-3 text-right font-bold ${util < 0 ? 'text-rose-600' : 'text-emerald-700'}">${fmtCLP(util)}</td>
-        `;
+        const bruto = neto / 0.75, pctNeto = getAppliedPct(neto), pctBruto = pctNeto * 0.75, pago = neto * (pctNeto / 100), gVar = neto * varRate, util = neto - pago - gVar - fijos;
+        const tr = document.createElement('tr'); tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `<td class="py-2 px-3 font-semibold text-slate-900">${fmtCLP(neto)}</td><td class="py-2 px-3 text-right text-slate-500">${fmtCLP(bruto)}</td><td class="py-2 px-3 text-center">${fmtPct(pctNeto)} <span class="text-xs text-slate-400">(${fmtPct(pctBruto)})</span></td><td class="py-2 px-3 text-right font-medium text-blue-900">${fmtCLP(pago)}</td><td class="py-2 px-3 text-right text-amber-700">${fmtCLP(gVar)}</td><td class="py-2 px-3 text-right text-slate-500">${fmtCLP(fijos)}</td><td class="py-2 px-3 text-right font-bold ${util < 0 ? 'text-rose-600' : 'text-emerald-700'}">${fmtCLP(util)}</td>`;
         tbody.appendChild(tr);
       }
       updateSingleSim();
     }
 
-    // Página 3: Carreras CSV
     function handleTripsCsvUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
         const lines = String(ev.target.result || '').split(/\r?\n/).filter(Boolean);
-        let count = 0, total = 0, totalMin = 0;
+        let count = 0, total = 0, mins = 0;
         lines.slice(1).forEach(line => {
-          const cols = line.split(/[;,]/);
-          const numCols = cols.map(c => Number(String(c).replace(/[^0-9.-]/g, ''))).filter(n => !isNaN(n) && n > 0);
-          if (numCols.length) {
-            count++;
-            const monto = Math.max(...numCols);
-            total += monto;
-            const mins = numCols.find(n => n < 1000 && n !== monto) || 25;
-            totalMin += mins;
-          }
+          const nums = line.split(/[;,]/).map(c => Number(String(c).replace(/[^0-9.-]/g, ''))).filter(n => !isNaN(n) && n > 0);
+          if (nums.length) { count++; const m = Math.max(...nums); total += m; mins += nums.find(n => n < 1000 && n !== m) || 25; }
         });
         lastCsvTotal = total;
-        document.getElementById('trip-kpi-count').textContent = count;
-        document.getElementById('trip-kpi-total').textContent = fmtCLP(total);
+        document.getElementById('trip-kpi-count').textContent = count; document.getElementById('trip-kpi-total').textContent = fmtCLP(total);
         document.getElementById('trip-kpi-avg').textContent = fmtCLP(count ? total / count : 0);
-        document.getElementById('trip-kpi-pace').textContent = `${fmtCLP(totalMin ? total / totalMin : 0)}/min`;
-        document.getElementById('trip-csv-status').textContent = `Archivo ${file.name} procesado (${count} carreras).`;
+        document.getElementById('trip-kpi-pace').textContent = `${fmtCLP(mins ? total / mins : 0)}/min`;
+        document.getElementById('trip-csv-status').textContent = `Archivo ${file.name} (${count} carreras).`;
       };
       reader.readAsText(file);
     }
 
-    function sendTripsTotalToSim() {
-      if (lastCsvTotal > 0) {
-        document.getElementById('sim-neto').value = Math.round(lastCsvTotal);
-      }
-      switchPage(2);
-    }
+    function sendTripsTotalToSim() { if (lastCsvTotal > 0) document.getElementById('sim-neto').value = Math.round(lastCsvTotal); switchPage(2); }
 
-    // Página 4: Provisiones y Cierre 2027
     function recalcPage4() {
-      const monthsLeft = Math.max(1, Number(document.getElementById('p4-months-left').value) || 12);
-      const currentRes = Number(document.getElementById('p4-current-reserve').value) || 0;
-      const targetClose = 1324400 + 650000;
-      const pending = Math.max(0, targetClose - currentRes);
-      document.getElementById('p4-monthly-needed').textContent = `${fmtCLP(pending / monthsLeft)} / mes`;
+      const mLeft = Math.max(1, Number(document.getElementById('p4-months-left').value) || 12), cur = Number(document.getElementById('p4-current-reserve').value) || 0;
+      document.getElementById('p4-monthly-needed').textContent = `${fmtCLP(Math.max(0, 1974400 - cur) / mLeft)} / mes`;
     }
 
-    // PDF Upload
     const dropZone = document.getElementById('drop-zone');
     dropZone.addEventListener('click', () => document.getElementById('pdf-input').click());
     function handlePdfUpload(e) { if (e.target.files.length) processPdf(e.target.files[0]); }
 
     async function processPdf(file) {
-      const statusEl = document.getElementById('pdf-status');
-      statusEl.classList.remove('hidden');
-      statusEl.textContent = 'Leyendo PDF...';
+      const st = document.getElementById('pdf-status'); st.classList.remove('hidden'); st.textContent = 'Leyendo PDF...';
       try {
-        const buf = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-        let text = '';
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const c = await page.getTextContent();
-          text += c.items.map(it => it.str).join(' ') + '\n';
-        }
-        const grab = (rx) => {
-          const m = text.match(rx);
-          return m ? (Number(m[1].replace(/\./g, '').replace(/,/g, '')) || 0) : 0;
-        };
+        const buf = await file.arrayBuffer(), pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let text = ''; for (let i = 1; i <= pdf.numPages; i++) { const p = await pdf.getPage(i), c = await p.getTextContent(); text += c.items.map(it => it.str).join(' ') + '\n'; }
+        const grab = (rx) => { const m = text.match(rx); return m ? (Number(m[1].replace(/\./g, '').replace(/,/g, '')) || 0) : 0; };
         const neto = grab(/Total Ingresos del Mes\s+([\d\.]+)/i) || grab(/Produccion mensual enlace\s+([\d\.]+)/i);
         const comb = grab(/Copec\s+[A-Za-z]+\s+\d{4}\s+([\d\.]+)/i) || grab(/Combustible[^\d]+([\d\.]+)/i);
-        const tagMatches = [...text.matchAll(/Tag\s+[A-Za-z0-9\s]+?\d{2}-\d{2}-\d{4}\s+al\s+\d{2}-\d{2}-\d{4}\s+([\d\.]+)/gi)];
-        let tag = 0;
-        tagMatches.forEach(m => { tag += Number(m[1].replace(/\./g, '')) || 0; });
-        if (neto > 0) document.getElementById('in-neto').value = neto;
-        if (comb > 0) document.getElementById('in-comb').value = comb;
-        if (tag > 0) document.getElementById('in-tag').value = tag;
-        statusEl.textContent = `✓ Neto ${fmtCLP(neto)} | Comb ${fmtCLP(comb)} | TAG ${fmtCLP(tag)}`;
-      } catch (e) {
-        statusEl.textContent = 'Completa los montos manualmente.';
-      }
+        let tag = 0; [...text.matchAll(/Tag\s+[A-Za-z0-9\s]+?\d{2}-\d{2}-\d{4}\s+al\s+\d{2}-\d{2}-\d{4}\s+([\d\.]+)/gi)].forEach(m => { tag += Number(m[1].replace(/\./g, '')) || 0; });
+        if (neto > 0) document.getElementById('in-neto').value = neto; if (comb > 0) document.getElementById('in-comb').value = comb; if (tag > 0) document.getElementById('in-tag').value = tag;
+        st.textContent = `✓ Neto ${fmtCLP(neto)} | Comb ${fmtCLP(comb)} | TAG ${fmtCLP(tag)}`;
+      } catch (e) { st.textContent = 'Completa manualmente.'; }
     }
 
     function exportHistoryCSV() {
       let csv = 'Mes;Anio;Neto;Combustible;TAG;Variable;Fijos\n';
-      getRecords().forEach(r => {
-        csv += `${MONTH_NAMES[r.monthNum]};${r.yearNum};${r.neto};${r.comb};${r.tag};${r.comb + r.tag};${getMonthFixedTotal(r)}\n`;
-      });
-      downloadCSV(csv, 'Historial_RutaControl.csv');
+      getRecords().forEach(r => { csv += `${MONTH_NAMES[r.monthNum]};${r.yearNum};${r.neto};${r.comb};${r.tag};${r.comb + r.tag};${getMonthFixedTotal(r)}\n`; });
+      downloadCSV(csv, `Historial_RutaControl_${APP_VERSION}.csv`);
     }
 
     function exportTableCSV() {
-      const varRate = (Number(document.getElementById('calc-var-pct').value) || 0) / 100;
-      const fijos = getBaseFixed();
+      const varRate = (Number(document.getElementById('calc-var-pct').value) || 0) / 100, fijos = getBaseFixed();
       let csv = 'Neto;Bruto;Pct_Neto;Pago_Conductor;Variable;Fijos;Utilidad\n';
       for (let neto = 2400000; neto <= 5600000; neto += 100000) {
-        const bruto = Math.round(neto / 0.75);
-        const pct = getAppliedPct(neto);
-        const pago = Math.round(neto * (pct / 100));
-        const gv = Math.round(neto * varRate);
+        const bruto = Math.round(neto / 0.75), pct = getAppliedPct(neto), pago = Math.round(neto * (pct / 100)), gv = Math.round(neto * varRate);
         csv += `${neto};${bruto};${pct}%;${pago};${gv};${fijos};${neto - pago - gv - fijos}\n`;
       }
-      downloadCSV(csv, 'Tabla_Liquidacion.csv');
+      downloadCSV(csv, `Tabla_Liquidacion_${APP_VERSION}.csv`);
     }
 
     function downloadCSV(content, filename) {
       const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
     }
 
-    function renderAll() {
-      updateFixedCosts(false);
-      renderHistory();
-      recalcPage2();
-      recalcPage4();
-    }
+    function renderAll() { updateFixedCosts(false); renderHistory(); recalcPage2(); recalcPage4(); }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadLocal();
-      initFirebase();
-      renderAll();
-      useHistoricalAvgVar();
-    });
+    window.addEventListener('DOMContentLoaded', () => { loadLocal(); initFirebase(); renderAll(); useHistoricalAvgVar(); });
   </script>
 </body>
 </html>
