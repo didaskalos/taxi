@@ -90,7 +90,6 @@
     .login-bg { background: radial-gradient(circle at 20% 30%,rgba(63,76,230,.15) 0%,transparent 50%), radial-gradient(circle at 80% 70%,rgba(217,119,6,.1) 0%,transparent 50%), linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#0f172a 100%); }
     .table-responsive { overflow-x:auto; -webkit-overflow-scrolling:touch; }
     .table-responsive table { min-width:720px; }
-    /* v5.2: UF indicator */
     .uf-badge { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:9999px; font-size:10px; font-weight:700; background:rgba(16,185,129,.1); color:#10b981; border:1px solid rgba(16,185,129,.2); }
     .uf-badge.stale { background:rgba(245,158,11,.1); color:#f59e0b; border-color:rgba(245,158,11,.2); }
     .uf-badge.error { background:rgba(239,68,68,.1); color:#ef4444; border-color:rgba(239,68,68,.2); }
@@ -207,7 +206,7 @@
             </button>
           </div>
 
-          <!-- v5.2: UF Indicator card -->
+          <!-- UF Indicator card -->
           <div class="rounded-xl p-3 space-y-2" style="background:linear-gradient(135deg, rgba(16,185,129,.08), rgba(16,185,129,.02)); border:1px solid rgba(16,185,129,.2);">
             <div class="flex items-center justify-between">
               <label class="block text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5" style="color:#10b981;">
@@ -254,7 +253,7 @@
             </button>
           </nav>
 
-          <!-- v5.2: Backup & Restore -->
+          <!-- Backup & Restore -->
           <div class="rounded-xl p-3 space-y-2" style="background:var(--bg-elevated); border:1px solid var(--border);">
             <p class="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5" style="color:var(--text-secondary);">
               <i data-lucide="database" class="w-3 h-3"></i> Respaldo
@@ -270,10 +269,19 @@
             </div>
           </div>
 
-          <div id="admin-box" class="hidden rounded-xl p-3 space-y-2 text-xs" style="background:rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.3);">
-            <p class="font-bold flex items-center gap-1.5" style="color:#d97706;"><i data-lucide="shield" class="w-3.5 h-3.5"></i> Admin App</p>
-            <input type="text" id="admin-new-tenant" placeholder="Nueva empresa..." class="w-full input-field rounded-md px-2 py-1 text-[11px]"/>
-            <button onclick="createTenantFromAdmin()" class="w-full py-1.5 rounded-md font-semibold text-[11px]" style="background:#d97706; color:white;">Registrar Empresa</button>
+          <!-- Admin App: Gestión de Empresas Activas -->
+          <div id="admin-box" class="hidden rounded-xl p-3 space-y-2.5 text-xs" style="background:rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.3);">
+            <div class="flex items-center justify-between">
+              <p class="font-bold flex items-center gap-1.5" style="color:#d97706;">
+                <i data-lucide="shield" class="w-3.5 h-3.5"></i> Admin App · Empresas
+              </p>
+              <span id="admin-active-count" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full" style="background:rgba(16,185,129,.15); color:#10b981;">0 activas</span>
+            </div>
+            <div class="flex gap-1.5">
+              <input type="text" id="admin-new-tenant" placeholder="Nueva empresa..." class="flex-1 min-w-0 input-field rounded-md px-2 py-1 text-[11px]"/>
+              <button onclick="createTenantFromAdmin()" class="px-2.5 py-1 rounded-md font-semibold text-[11px] shrink-0" style="background:#d97706; color:white;">Agregar</button>
+            </div>
+            <div id="admin-tenants-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
           </div>
         </div>
 
@@ -412,7 +420,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
               <div class="lg:col-span-5 space-y-4 sm:space-y-6">
 
-                <!-- Fixed Costs Base (v5.2: seguro con UF toggle) -->
+                <!-- Fixed Costs Base -->
                 <div class="card p-4 sm:p-5 space-y-4">
                   <div class="flex items-center justify-between">
                     <h3 class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide flex items-center gap-2">
@@ -432,7 +440,6 @@
                       <input type="number" id="fix-leasing" value="749999" onchange="updateFixedCosts()" class="input-field w-full rounded-lg px-3 py-2 text-sm font-semibold"/>
                     </div>
 
-                    <!-- v5.2: Seguro con UF -->
                     <div class="relative">
                       <div class="flex items-center justify-between mb-1.5">
                         <label class="text-xs font-medium flex items-center gap-1" style="color:var(--text-secondary);">
@@ -798,13 +805,12 @@
   <script>
     /* =========================================================
        RUTA CONTROL v5.2.0
-       v5.2: Seguro en UF (auto-actualización) + Backup/Restore
        ========================================================= */
 
     const APP_VERSION = '5.2.0';
     const UF_API_URL = 'https://mindicador.cl/api/uf';
     const UF_CACHE_KEY = 'rutacontrol_uf_cache_v1';
-    const UF_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 horas
+    const UF_CACHE_TTL = 24 * 60 * 60 * 1000;
 
     if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     if (window.lucide) lucide.createIcons();
@@ -834,29 +840,42 @@
     const DEFAULT_FIXED = {
       leasing:749999, seguro:78371, tarjeta:20000, mant:100000,
       oneOffAmount:89809, oneOffMonth:9,
-      // v5.2: modo UF
-      seguroMode: 'clp', // 'clp' | 'uf'
-      seguroUF: 0        // valor en UF cuando modo='uf'
+      seguroMode: 'clp',
+      seguroUF: 0
     };
 
-    // Estado global de UF
-    let ufState = {
-      value: 0,
-      date: null,
-      lastFetch: 0,
-      source: 'none' // 'api' | 'cache' | 'manual'
-    };
+    function createDefaultMobiles() {
+      return [{ id:'movil-6326', name:'Móvil 6.326 · KDFG16-C', fixedCosts:{ ...DEFAULT_FIXED }, records:DEFAULT_RECORDS.map(r=>({...r})) }];
+    }
+
+    function slugTenantId(name) {
+      return 'emp-' + String(name || 'empresa').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('emp-' + Date.now());
+    }
+
+    let ufState = { value: 0, date: null, lastFetch: 0, source: 'none' };
 
     let appState = {
-      company:'SUV TRANSFER SpA', role:'empresa', activeMobileId:'movil-6326',
-      mobiles:[{ id:'movil-6326', name:'Móvil 6.326 · KDFG16-C', fixedCosts:{ ...DEFAULT_FIXED }, records:DEFAULT_RECORDS.map(r=>({...r})) }]
+      company:'SUV TRANSFER SpA',
+      role:'empresa',
+      activeMobileId:'movil-6326',
+      mobiles: createDefaultMobiles(),
+      tenants: [
+        {
+          id: 'emp-suv-transfer-spa',
+          name: 'SUV TRANSFER SpA',
+          active: true,
+          activeMobileId: 'movil-6326',
+          mobiles: createDefaultMobiles(),
+          updatedAt: Date.now()
+        }
+      ]
     };
     let lastCsvTotal = 0;
     let historyChartInstance = null, compositionChartInstance = null;
     let db = null, auth = null, currentUserUid = 'local_user';
     let sortConfig = { field:null, dir:'asc' };
 
-    // ========== UF FUNCTIONS (v5.2) ==========
+    // ========== UF FUNCTIONS ==========
     function updateUFDisplay() {
       const valEl = document.getElementById('uf-value-display');
       const dateEl = document.getElementById('uf-date-display');
@@ -888,49 +907,32 @@
 
     async function fetchUFValue(force = false) {
       const btn = document.getElementById('uf-refresh-btn');
-      if (btn) {
-        const icon = btn.querySelector('svg, i');
-        if (icon) icon.classList.add('animate-pulse-glow');
-      }
-
-      // Revisar cache local primero (a menos que sea refresh forzado)
+      if (btn) { const icon = btn.querySelector('svg, i'); if (icon) icon.classList.add('animate-pulse-glow'); }
       if (!force) {
         try {
           const cached = JSON.parse(localStorage.getItem(UF_CACHE_KEY) || 'null');
           if (cached && cached.value && cached.lastFetch && (Date.now() - cached.lastFetch) < UF_CACHE_TTL) {
             ufState = { ...cached, source: 'cache' };
-            updateUFDisplay();
-            onUFUpdated();
+            updateUFDisplay(); onUFUpdated();
             if (btn) { const icon = btn.querySelector('svg, i'); if (icon) icon.classList.remove('animate-pulse-glow'); }
             return;
           }
         } catch(e) {}
       }
-
       try {
         const res = await fetch(UF_API_URL, { cache: 'no-cache' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        // mindicador devuelve { version, autor, fecha, unidad, nombre, serie: [{fecha, valor}, ...] }
         const last = data.serie && data.serie[0];
         if (!last || !last.valor) throw new Error('Formato inválido');
-
-        ufState = {
-          value: Number(last.valor),
-          date: last.fecha,
-          lastFetch: Date.now(),
-          source: 'api'
-        };
+        ufState = { value: Number(last.valor), date: last.fecha, lastFetch: Date.now(), source: 'api' };
         localStorage.setItem(UF_CACHE_KEY, JSON.stringify(ufState));
-        updateUFDisplay();
-        onUFUpdated();
+        updateUFDisplay(); onUFUpdated();
         showToast(`UF actualizada: ${fmtCLP(ufState.value)}`, 'success');
       } catch (err) {
         console.warn('UF fetch error:', err);
-        // Si falla y no hay nada en cache, mantener valor manual previo
         if (!ufState.value) {
-          ufState.source = 'error';
-          updateUFDisplay();
+          ufState.source = 'error'; updateUFDisplay();
           showToast('No se pudo obtener la UF. Usa el valor manual.', 'warning');
         }
       } finally {
@@ -939,14 +941,9 @@
     }
 
     function onUFUpdated() {
-      // Recalcular el CLP del seguro si está en modo UF
       const f = getFixed();
-      if (f.seguroMode === 'uf') {
-        updateSeguroPreview();
-      }
-      updateFixedCosts(false);
-      renderHistory();
-      recalcPage2();
+      if (f.seguroMode === 'uf') updateSeguroPreview();
+      updateFixedCosts(false); renderHistory(); recalcPage2();
     }
 
     function toggleSeguroMode() {
@@ -959,9 +956,8 @@
       const isUF = toggle.checked;
 
       if (isUF) {
-        // Cambiar a modo UF: convertir CLP actual a UF usando UF actual
         const currentCLP = Number(input.value) || 0;
-        const ufVal = ufState.value || 38000; // fallback aproximado
+        const ufVal = ufState.value || 38000;
         const ufAmount = currentCLP / ufVal;
         f.seguroMode = 'uf';
         f.seguroUF = Math.round(ufAmount * 1000) / 1000;
@@ -969,13 +965,11 @@
         input.value = f.seguroUF.toFixed(3);
         input.step = '0.001';
         suffix.textContent = 'UF';
-        modeLabel.style.color = '#10b981';
-        modeLabel.style.fontWeight = '800';
+        modeLabel.style.color = '#10b981'; modeLabel.style.fontWeight = '800';
         preview.classList.remove('hidden');
         updateSeguroPreview();
         showToast(`Seguro convertido a ${f.seguroUF.toFixed(3)} UF`, 'info');
       } else {
-        // Cambiar a modo CLP: calcular CLP actual
         const currentUF = Number(input.value) || f.seguroUF || 0;
         const clpAmount = Math.round(currentUF * (ufState.value || 38000));
         f.seguroMode = 'clp';
@@ -983,12 +977,10 @@
         input.value = clpAmount;
         input.step = '1';
         suffix.textContent = 'CLP';
-        modeLabel.style.color = 'var(--text-secondary)';
-        modeLabel.style.fontWeight = '';
+        modeLabel.style.color = 'var(--text-secondary)'; modeLabel.style.fontWeight = '';
         preview.classList.add('hidden');
       }
-      saveLocal();
-      updateFixedCosts();
+      saveLocal(); updateFixedCosts();
     }
 
     function updateSeguroPreview() {
@@ -1005,7 +997,6 @@
       }
     }
 
-    // Obtener valor real del seguro en CLP (respetando modo UF)
     function getSeguroCLP(f) {
       if (!f) f = getFixed();
       if (f.seguroMode === 'uf') {
@@ -1046,7 +1037,6 @@
     }
     function getBaseFixed() {
       const f = getFixed();
-      // v5.2: usar CLP real del seguro
       return (Number(f.leasing) || 0) + getSeguroCLP(f) + (Number(f.tarjeta) || 0) + (Number(f.mant) || 0);
     }
     function getRecordFixedCosts(rec) {
@@ -1175,7 +1165,13 @@
         auth = firebase.auth(); db = firebase.firestore();
         el.innerHTML = `<i data-lucide="wifi" class="w-3 h-3"></i><span>${FIREBASE_CONFIG.projectId}</span>`;
         lucide.createIcons({ nodes: [el] });
-        auth.onAuthStateChanged(async (user) => { if (user) { currentUserUid = user.uid; openApp(); await syncAllFromFirebase(false); } });
+        auth.onAuthStateChanged(async (user) => {
+          if (user) {
+            currentUserUid = user.uid;
+            openApp();
+            await syncAllFromFirebase(false);
+          }
+        });
       } catch (e) {
         el.innerHTML = '<i data-lucide="database" class="w-3 h-3"></i><span>Modo local activo</span>';
         lucide.createIcons({ nodes: [el] });
@@ -1186,20 +1182,202 @@
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim();
       const pass = document.getElementById('login-pass').value;
-      appState.company = document.getElementById('login-tenant').value.trim() || 'SUV TRANSFER SpA';
+      const tenantName = document.getElementById('login-tenant').value.trim() || 'SUV TRANSFER SpA';
       appState.role = document.getElementById('login-role').value;
       const errEl = document.getElementById('login-error'); errEl.classList.add('hidden');
       if (auth) {
         try {
           const cred = await auth.signInWithEmailAndPassword(email, pass);
-          currentUserUid = cred.user.uid; openApp();
+          currentUserUid = cred.user.uid;
+          ensureTenantInState(tenantName, true);
+          openApp();
           await syncAllFromFirebase(true);
           showToast('Sesión iniciada', 'success'); return;
         } catch (err) {
           errEl.textContent = err.message || 'Error al autenticar.'; errEl.classList.remove('hidden'); return;
         }
       }
+      ensureTenantInState(tenantName, true);
       openApp(); renderAll();
+    }
+
+    // ========== TENANTS / ADMIN APP ==========
+    function normalizeTenants() {
+      if (!Array.isArray(appState.tenants)) appState.tenants = [];
+      if (!appState.tenants.length) {
+        appState.tenants.push({
+          id: slugTenantId(appState.company || 'SUV TRANSFER SpA'),
+          name: appState.company || 'SUV TRANSFER SpA',
+          active: true,
+          activeMobileId: appState.activeMobileId,
+          mobiles: appState.mobiles.map(m => ({ ...m, fixedCosts: { ...DEFAULT_FIXED, ...(m.fixedCosts || {}) }, records: sortChronologically(m.records || []) })),
+          updatedAt: Date.now()
+        });
+      }
+    }
+
+    function ensureTenantInState(name, selectAsCurrent = false) {
+      normalizeTenants();
+      const cleanName = String(name || '').trim();
+      if (!cleanName) return null;
+      let t = appState.tenants.find(item => item.name.toLowerCase() === cleanName.toLowerCase());
+      if (!t) {
+        const baseId = slugTenantId(cleanName);
+        const uniqueId = appState.tenants.some(item => item.id === baseId) ? `${baseId}-${Date.now().toString().slice(-4)}` : baseId;
+        const initialMobiles = selectAsCurrent && appState.mobiles?.length
+          ? appState.mobiles.map(m => ({ ...m, fixedCosts: { ...DEFAULT_FIXED, ...(m.fixedCosts || {}) }, records: sortChronologically(m.records || []) }))
+          : [{ id: `movil-${Date.now().toString().slice(-4)}`, name: 'Móvil Principal', fixedCosts: { ...DEFAULT_FIXED }, records: [] }];
+        t = {
+          id: uniqueId,
+          name: cleanName,
+          active: true,
+          activeMobileId: initialMobiles[0]?.id || '',
+          mobiles: initialMobiles,
+          updatedAt: Date.now()
+        };
+        appState.tenants.push(t);
+      } else if (t.active === false) {
+        t.active = true;
+      }
+      if (selectAsCurrent) {
+        switchToTenant(t.id, false);
+      }
+      return t;
+    }
+
+    function syncCurrentStateIntoTenant() {
+      normalizeTenants();
+      const currName = (appState.company || '').trim();
+      let t = appState.tenants.find(item => item.name.toLowerCase() === currName.toLowerCase());
+      if (!t) {
+        t = {
+          id: slugTenantId(currName || 'empresa'),
+          name: currName || 'SUV TRANSFER SpA',
+          active: true,
+          activeMobileId: appState.activeMobileId,
+          mobiles: appState.mobiles,
+          updatedAt: Date.now()
+        };
+        appState.tenants.push(t);
+      } else {
+        t.name = currName || t.name;
+        t.activeMobileId = appState.activeMobileId;
+        t.mobiles = appState.mobiles;
+        t.updatedAt = Date.now();
+      }
+    }
+
+    function switchToTenant(tenantId, shouldRender = true) {
+      normalizeTenants();
+      const t = appState.tenants.find(item => item.id === tenantId);
+      if (!t) return;
+      if (t.active === false) {
+        t.active = true;
+      }
+      appState.company = t.name;
+      appState.mobiles = Array.isArray(t.mobiles) && t.mobiles.length
+        ? t.mobiles.map(m => ({ ...m, fixedCosts: { ...DEFAULT_FIXED, ...(m.fixedCosts || {}) }, records: sortChronologically(m.records || []) }))
+        : [{ id: 'movil-' + Date.now(), name: 'Móvil Principal', fixedCosts: { ...DEFAULT_FIXED }, records: [] }];
+      appState.activeMobileId = t.activeMobileId && appState.mobiles.some(m => m.id === t.activeMobileId)
+        ? t.activeMobileId
+        : appState.mobiles[0].id;
+      document.getElementById('sidebar-company-label').textContent = appState.company;
+      renderMobileSelector();
+      applyFixedToInputs();
+      saveLocal();
+      if (shouldRender) {
+        renderAll();
+        showToast(`Empresa activa: ${t.name}`, 'info');
+      }
+    }
+
+    function toggleTenantActive(tenantId) {
+      normalizeTenants();
+      const t = appState.tenants.find(item => item.id === tenantId);
+      if (!t) return;
+      const activeCount = appState.tenants.filter(item => item.active !== false).length;
+      if (t.active !== false && activeCount <= 1) {
+        showToast('Debe existir al menos una empresa activa', 'warning');
+        return;
+      }
+      t.active = t.active === false ? true : false;
+      t.updatedAt = Date.now();
+      if (t.active === false && appState.company.toLowerCase() === t.name.toLowerCase()) {
+        const nextActive = appState.tenants.find(item => item.active !== false);
+        if (nextActive) switchToTenant(nextActive.id, false);
+      }
+      saveLocal();
+      renderAdminTenants();
+      showToast(`${t.name}: ${t.active ? 'Activa' : 'Inactiva'}`, 'info');
+    }
+
+    function deleteTenant(tenantId) {
+      normalizeTenants();
+      const t = appState.tenants.find(item => item.id === tenantId);
+      if (!t) return;
+      if (appState.tenants.length <= 1) {
+        showToast('No puedes eliminar la única empresa', 'warning');
+        return;
+      }
+      showModal({
+        title: 'Eliminar empresa',
+        content: `¿Eliminar la empresa <strong>${t.name}</strong> y sus datos asociados?`,
+        confirmText: 'Eliminar',
+        onConfirm: () => {
+          appState.tenants = appState.tenants.filter(item => item.id !== tenantId);
+          if (db && currentUserUid && currentUserUid !== 'local_user') {
+            db.collection('users').doc(currentUserUid).collection('tenants').doc(tenantId).delete().catch(() => {});
+          }
+          if (appState.company.toLowerCase() === t.name.toLowerCase()) {
+            const fallback = appState.tenants.find(item => item.active !== false) || appState.tenants[0];
+            if (fallback) switchToTenant(fallback.id, false);
+          }
+          saveLocal();
+          renderAdminTenants();
+          renderAll();
+          showToast(`Empresa "${t.name}" eliminada`, 'info');
+        }
+      });
+    }
+
+    function renderAdminTenants() {
+      const listEl = document.getElementById('admin-tenants-list');
+      const countEl = document.getElementById('admin-active-count');
+      if (!listEl) return;
+      normalizeTenants();
+      const activeCount = appState.tenants.filter(t => t.active !== false).length;
+      if (countEl) countEl.textContent = `${activeCount} activas`;
+
+      listEl.innerHTML = appState.tenants.map(t => {
+        const isActive = t.active !== false;
+        const isSelected = (appState.company || '').toLowerCase() === t.name.toLowerCase();
+        const mobileCount = Array.isArray(t.mobiles) ? t.mobiles.length : 0;
+        const recCount = Array.isArray(t.mobiles) ? t.mobiles.reduce((s, m) => s + (m.records?.length || 0), 0) : 0;
+        return `
+          <div class="rounded-lg p-2 space-y-1.5" style="background:var(--bg-card); border:1px solid ${isSelected ? 'var(--accent)' : 'var(--border)'}; opacity:${isActive ? '1' : '0.65'};">
+            <div class="flex items-center justify-between gap-1">
+              <button onclick="switchToTenant('${t.id}')" class="text-left font-bold truncate flex-1 hover:underline" style="color:${isSelected ? 'var(--accent)' : 'var(--text-primary)'};" title="Seleccionar empresa">
+                ${t.name}
+              </button>
+              <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style="background:${isActive ? 'rgba(16,185,129,.12)' : 'rgba(100,116,139,.15)'}; color:${isActive ? '#10b981' : 'var(--text-secondary)'};">
+                ${isActive ? 'Activa' : 'Inactiva'}
+              </span>
+            </div>
+            <div class="flex items-center justify-between text-[10px]" style="color:var(--text-secondary);">
+              <span>${mobileCount} móvil(es) · ${recCount} reg.</span>
+              <div class="flex items-center gap-1">
+                <button onclick="toggleTenantActive('${t.id}')" class="px-1.5 py-0.5 rounded text-[10px] font-semibold btn-ghost" title="${isActive ? 'Desactivar' : 'Activar'}">
+                  ${isActive ? 'Pausar' : 'Activar'}
+                </button>
+                <button onclick="deleteTenant('${t.id}')" class="p-1 rounded hover:bg-rose-50 dark:hover:bg-rose-950" style="color:#ef4444;" title="Eliminar">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons({ nodes: [listEl] });
     }
 
     function openApp() {
@@ -1207,7 +1385,9 @@
       document.getElementById('app-shell').classList.remove('hidden');
       document.getElementById('sidebar-company-label').textContent = appState.company;
       document.getElementById('role-badge-text').textContent = appState.role === 'admin' ? 'Admin' : 'Empresa';
-      document.getElementById('admin-box').classList.toggle('hidden', appState.role !== 'admin');
+      const isAdmin = appState.role === 'admin';
+      document.getElementById('admin-box').classList.toggle('hidden', !isAdmin);
+      if (isAdmin) renderAdminTenants();
       renderMobileSelector();
     }
     async function logoutSession() {
@@ -1219,10 +1399,12 @@
     function createTenantFromAdmin() {
       const val = document.getElementById('admin-new-tenant').value.trim();
       if (!val) return;
-      appState.company = val;
-      document.getElementById('sidebar-company-label').textContent = val;
+      ensureTenantInState(val, true);
       document.getElementById('admin-new-tenant').value = '';
-      saveLocal(); showToast(`Empresa ${val} registrada`, 'success');
+      saveLocal();
+      renderAdminTenants();
+      renderAll();
+      showToast(`Empresa "${val}" registrada y activa`, 'success');
     }
     function renderMobileSelector() {
       const sel = document.getElementById('sidebar-mobile-select'); sel.innerHTML = '';
@@ -1242,7 +1424,7 @@
       renderMobileSelector(); applyFixedToInputs(); saveLocal(); renderAll();
       showToast(`Móvil "${name}" agregado`, 'success');
     }
-    function switchMobile(id) { appState.activeMobileId = id; applyFixedToInputs(); renderAll(); }
+    function switchMobile(id) { appState.activeMobileId = id; applyFixedToInputs(); renderAll(); saveLocal(); }
 
     function loadLocal() {
       let saved = JSON.parse(localStorage.getItem(STORAGE_KEY_APP) || 'null');
@@ -1258,33 +1440,90 @@
           }))
         };
       }
+      normalizeTenants();
       applyFixedToInputs();
     }
+
+    async function saveToFirebaseCloud() {
+      if (!db || !currentUserUid || currentUserUid === 'local_user') return false;
+      try {
+        const payload = {
+          company: appState.company,
+          role: appState.role,
+          activeMobileId: appState.activeMobileId,
+          mobiles: appState.mobiles,
+          tenants: appState.tenants,
+          updatedAt: Date.now()
+        };
+        await db.collection('users').doc(currentUserUid).collection('state').doc('app_v5_2').set(payload, { merge: true });
+        return true;
+      } catch (e) {
+        console.warn('Firestore save warning:', e);
+        return false;
+      }
+    }
+
     function saveLocal() {
       appState.mobiles.forEach(m => { m.records = sortChronologically(m.records); });
+      syncCurrentStateIntoTenant();
       localStorage.setItem(STORAGE_KEY_APP, JSON.stringify(appState));
+      if (appState.role === 'admin') renderAdminTenants();
+      saveToFirebaseCloud();
     }
+
     async function syncAllFromFirebase(showNotice = false) {
       loadLocal();
       const statusEl = document.getElementById('sync-status-label');
       if (!db || !currentUserUid || currentUserUid === 'local_user') {
-        statusEl.innerHTML = `<i data-lucide="truck" class="w-3 h-3"></i><span>${getActiveMobile()?.name?.slice(0,20)} · ${getRecords().length}m</span>`;
-        lucide.createIcons({ nodes: [statusEl] }); renderAll(); return;
+        const cloudHint = (!window.firebase || !FIREBASE_CONFIG?.apiKey) ? 'Local' : 'Local (sin sesión)';
+        statusEl.innerHTML = `<i data-lucide="database" class="w-3 h-3"></i><span>${cloudHint} · ${getRecords().length}m</span>`;
+        lucide.createIcons({ nodes: [statusEl] });
+        renderAll();
+        if (showNotice) showToast('Sin sesión en la nube: guardado en modo local', 'info');
+        return;
       }
       try {
         const docSnap = await db.collection('users').doc(currentUserUid).collection('state').doc('app_v5_2').get();
-        if (docSnap.exists && Array.isArray(docSnap.data().mobiles) && docSnap.data().mobiles.length) {
-          const active = getActiveMobile();
-          if (active && (!active.records || active.records.length === 0)) {
-            appState.mobiles = docSnap.data().mobiles; saveLocal();
+        if (docSnap.exists) {
+          const cloud = docSnap.data();
+          const cloudUpdated = Number(cloud.updatedAt) || 0;
+          const localUpdated = Number(appState.tenants?.find(t => t.name === appState.company)?.updatedAt) || 0;
+          const hasCloudMobiles = Array.isArray(cloud.mobiles) && cloud.mobiles.length > 0;
+          if (hasCloudMobiles && (cloudUpdated >= localUpdated || getRecords().length === 0)) {
+            appState = {
+              ...appState,
+              company: cloud.company || appState.company,
+              activeMobileId: cloud.activeMobileId || appState.activeMobileId,
+              mobiles: cloud.mobiles.map(m => ({
+                ...m,
+                fixedCosts: { ...DEFAULT_FIXED, ...(m.fixedCosts || {}) },
+                records: sortChronologically(Array.isArray(m.records) ? m.records.map(r => ({ ...r, fixedCosts: r.fixedCosts || null })) : [])
+              })),
+              tenants: Array.isArray(cloud.tenants) && cloud.tenants.length ? cloud.tenants : appState.tenants
+            };
+            normalizeTenants();
+            localStorage.setItem(STORAGE_KEY_APP, JSON.stringify(appState));
+            renderMobileSelector();
+            applyFixedToInputs();
+            if (appState.role === 'admin') renderAdminTenants();
+          } else if (hasCloudMobiles) {
+            await saveToFirebaseCloud();
+          } else {
+            await saveToFirebaseCloud();
           }
+        } else {
+          await saveToFirebaseCloud();
         }
-        statusEl.innerHTML = `<i data-lucide="cloud" class="w-3 h-3"></i><span>Nube OK</span>`;
-        lucide.createIcons({ nodes: [statusEl] }); renderAll();
-        if (showNotice) showToast('Sincronizado', 'success');
+        statusEl.innerHTML = `<i data-lucide="cloud" class="w-3 h-3" style="color:#10b981;"></i><span>Nube OK · ${getRecords().length}m</span>`;
+        lucide.createIcons({ nodes: [statusEl] });
+        renderAll();
+        if (showNotice) showToast('Sincronizado con la nube', 'success');
       } catch (e) {
-        statusEl.innerHTML = `<i data-lucide="database" class="w-3 h-3"></i><span>Local</span>`;
-        lucide.createIcons({ nodes: [statusEl] }); renderAll();
+        console.warn('Firestore sync error:', e);
+        statusEl.innerHTML = `<i data-lucide="cloud-off" class="w-3 h-3" style="color:#f59e0b;"></i><span>Local (sin acceso nube)</span>`;
+        lucide.createIcons({ nodes: [statusEl] });
+        renderAll();
+        if (showNotice) showToast('No se pudo conectar a la nube. Datos locales activos.', 'warning');
       }
     }
 
@@ -1296,7 +1535,6 @@
       document.getElementById('annual-oneoff-amount').value = f.oneOffAmount;
       document.getElementById('annual-oneoff-month').value = f.oneOffMonth;
 
-      // v5.2: aplicar modo del seguro
       const toggle = document.getElementById('fix-seguro-uf-toggle');
       const input = document.getElementById('fix-seguro');
       const suffix = document.getElementById('fix-seguro-suffix');
@@ -1329,7 +1567,6 @@
       f.oneOffAmount = Number(document.getElementById('annual-oneoff-amount').value) || 0;
       f.oneOffMonth = Number(document.getElementById('annual-oneoff-month').value) || 9;
 
-      // v5.2: procesar seguro según modo
       const seguroInput = Number(document.getElementById('fix-seguro').value) || 0;
       if (f.seguroMode === 'uf') {
         f.seguroUF = seguroInput;
@@ -1526,7 +1763,7 @@
       });
     }
 
-    // ========== v5.2: BACKUP & RESTORE ==========
+    // ========== BACKUP & RESTORE ==========
     function exportBackup() {
       const backupData = {
         _meta: {
@@ -1559,7 +1796,6 @@
       reader.onload = (ev) => {
         try {
           const data = JSON.parse(ev.target.result);
-          // Validar estructura mínima
           if (!data.state || !Array.isArray(data.state.mobiles)) {
             throw new Error('Archivo de respaldo inválido: falta estructura de datos');
           }
@@ -1588,6 +1824,7 @@
                   records: sortChronologically(Array.isArray(m.records) ? m.records : [])
                 }))
               };
+              normalizeTenants();
               saveLocal();
               applyFixedToInputs();
               renderAll();
@@ -1599,7 +1836,7 @@
         }
       };
       reader.readAsText(file);
-      e.target.value = ''; // resetear input
+      e.target.value = '';
     }
 
     function getStats() {
@@ -1667,7 +1904,6 @@
       else if (netoChange < -10) insights.push({ icon:'trending-down', color:'#ef4444', text:`Caída ${Math.abs(netoChange).toFixed(1)}%` });
       const customCount = recs.filter(r => hasCustomFixed(r)).length;
       if (customCount > 0) insights.push({ icon:'edit-3', color:'#d97706', text:`${customCount} mes(es) con fijos custom` });
-      // v5.2: insight UF
       const f = getFixed();
       if (f.seguroMode === 'uf' && ufState.value) {
         insights.push({ icon:'trending-up', color:'#10b981', text:`Seguro: ${(Number(f.seguroUF) || 0).toFixed(3)} UF` });
@@ -1743,7 +1979,6 @@
       tbody.innerHTML = '';
       recs.forEach((r) => {
         const origIdx = getRecords().indexOf(r);
-        const totVar = r.comb + r.tag;
         const fijosMes = getMonthFixedTotal(r);
         const customFlag = hasCustomFixed(r);
         const monthOpts = MONTH_NAMES.slice(1).map((nm, i) => `<option value="${i + 1}" ${Number(r.monthNum) === i + 1 ? 'selected' : ''}>${nm.slice(0,3)}</option>`).join('');
@@ -2026,7 +2261,6 @@
       loadTheme();
       loadLocal();
       initFirebase();
-      // v5.2: iniciar UF y luego renderizar
       updateUFDisplay();
       fetchUFValue(false).finally(() => {
         renderAll();
